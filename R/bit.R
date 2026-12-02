@@ -2471,65 +2471,69 @@ extract_bit_by_filter <- function(x, i, nx) {
     i <- unclass(i)
   }
   if (is.logical(i)) {
-    if (length(i) != 1L || is.na(i))
-      stop("logical only scalar TRUE or FALSE allowed")
-    if (i) {
-      if (nv == 0L)
-        stop("replacement has length zero")
-      if (nx %% nv)
-        warning("number of items to replace is not a multiple of replacement length")
-      .Call(C_R_bit_set_logical, x, value, range=c(1L, nx))
-    } else {
-      x
-    }
-  } else if (is.numeric(i)) {
-    if (inherits(i, "ri")) {
-      if (i[1] < 1L)
-        stop("illegal range index 'ri'") # nocov
-      if (i[2] > nx)
-        length(x) <- i[2]
-      ni <- i[2] - i[1] + 1L
-      if (nv == 0L)
-        stop("replacement has length zero")
-      if (ni %% nv)
-        warning("number of items to replace is not a multiple of replacement length")
-      .Call(C_R_bit_set_logical, x, value, range=i)
-    } else {
-      if (inherits(i, "which")) {
-        ni <- length(i)
-        if (ni && i[ni] > nx)
-          length(x) <- i[ni]
-      } else {
-        i <- range_nanozero(as.integer(i))
-        r <- getsetattr(i, "range_na", NULL)
-        ni <- length(i)
-        if (ni) {
-          if (r[3] > 0L)
-            stop("NAs are not allowed in subscripted assignments")
-          if (r[1] > 0L) {
-            if (r[2] > nx)
-              length(x) <- r[2]
-          } else {
-            if (r[2] > 0L)
-              stop("only 0's may be mixed with negative subscripts")
-            # R_bit_replace expects sorted i if i is negative
-            i <- bit_sort_unique(i, range_na = r)
-            ni <- nx - length(i)
-          }
-        }
-      }
-      if (nv != ni) {
-        if (nv == 0L)
-          stop("replacement has length zero")
-        if (ni %% nv)
-          warning("number of items to replace is not a multiple of replacement length")
-
-      }
-      .Call(C_R_bit_replace, x, i, value)
-    }
-  } else {
-    stop("subscript must be integer (or double) or ri or bitwhich or TRUE or FALSE or missing")
+    return(replace_bit_by_filter(x, i, value, nx, nv))
   }
+  if (is.numeric(i)) {
+    return(replace_bit_by_index(x, i, value, nx, nv))
+  }
+  stop("subscript must be integer (or double) or ri or bitwhich or TRUE or FALSE or missing")
+}
+
+replace_bit_by_filter <- function(x, i, value, nx, nv) {
+  if (length(i) != 1L || is.na(i))
+    stop("logical only scalar TRUE or FALSE allowed")
+  if (!i)
+    return(x)
+  if (nv == 0L)
+    stop("replacement has length zero")
+  if (nx %% nv)
+    warning("number of items to replace is not a multiple of replacement length")
+  .Call(C_R_bit_set_logical, x, value, range=c(1L, nx))
+}
+
+replace_bit_by_index <- function(x, i, value, nx, nv) {
+  if (inherits(i, "ri")) {
+    if (i[1] < 1L)
+      stop("illegal range index 'ri'") # nocov
+    if (i[2] > nx)
+      length(x) <- i[2]
+    ni <- i[2] - i[1] + 1L
+    if (nv == 0L)
+      stop("replacement has length zero")
+    if (ni %% nv)
+      warning("number of items to replace is not a multiple of replacement length")
+    return(.Call(C_R_bit_set_logical, x, value, range=i))
+  }
+  if (inherits(i, "which")) {
+    ni <- length(i)
+    if (ni && i[ni] > nx)
+      length(x) <- i[ni]
+  } else {
+    i <- range_nanozero(as.integer(i))
+    r <- getsetattr(i, "range_na", NULL)
+    ni <- length(i)
+    if (ni) {
+      if (r[3] > 0L)
+        stop("NAs are not allowed in subscripted assignments")
+      if (r[1] > 0L) {
+        if (r[2] > nx)
+          length(x) <- r[2]
+      } else {
+        if (r[2] > 0L)
+          stop("only 0's may be mixed with negative subscripts")
+        # R_bit_replace expects sorted i if i is negative
+        i <- bit_sort_unique(i, range_na = r)
+        ni <- nx - length(i)
+      }
+    }
+  }
+  if (nv != ni) {
+    if (nv == 0L)
+      stop("replacement has length zero")
+    if (ni %% nv)
+      warning("number of items to replace is not a multiple of replacement length")
+  }
+  .Call(C_R_bit_replace, x, i, value)
 }
 
 
@@ -2736,194 +2740,199 @@ in.bitwhich <- function(x, table, is.unsorted=NULL) {
     stop("please use unclass(bitwhich) or as.which(bitwhich) to clarify what you want")
   if (!length(i)) return(x)
   if (is.logical(i)) {
-    if (length(i) != 1L || is.na(i))
-      stop("logical only scalar TRUE or FALSE allowed")
-    if (i) {
-      if (nv == 1L) {
-        ret <- bitwhich(nx, value)
-      } else {
-        b <- as.bit(value)
-        if (nv == nx) {
-          ret <- as.bitwhich(b)
-        } else {
-          if (nv == 0L)
-            stop("replacement has length zero")
-          if (nx %% nv)
-            warning("number of items to replace is not a multiple of replacement length")
-          ret <- as.bitwhich(rep_len(b, nx))
-        }
-      }
-    } else {
-      return(x)
-    }
-  } else if (is.numeric(i)) {
-    if (nv > 1L) {
-      b <- as.bit(x)
-      b[i] <- value
-      ret <- as.bitwhich(b)
-    } else {
-      if (inherits(i, "ri")) {
-        if (i[1] < 1L)
-          stop("illegal range index 'ri'") # nocov
-        biggest_mentioned_index <- max(abs(i[1:2]))
-        i <- i[1]:i[2]
-        ni <- length(i)
-      } else if (inherits(i, "which")) {
-        ni <- length(i)
-        biggest_mentioned_index <- i[length(i)]
-      } else {
-        i <- range_nanozero(as.integer(i))
-        r <- getsetattr(i, "range_na", NULL)
-        if (length(i)) {
-          if (r[3] > 0L)
-            stop("NAs are not allowed in subscripted assignments")
-          if (r[1] > 0L) {
-            # since value is a scalar removing duplicates does not harm and speeds up
-            i <- bit_sort_unique(i, range_na = r)
-            ni <- length(i)
-          } else {
-            if (r[2] > 0L)
-              stop("only 0's may be mixed with negative subscripts")
-            i <- bit_sort_unique(i, range_na = r)
-            ni <- nx - length(i)
-          }
-          # since value is a scalar removing duplicates does not harm and speeds up
-          biggest_mentioned_index <- max(abs(i[1:2]), na.rm=TRUE)
-        } else {
-          ni <- 0L
-          biggest_mentioned_index <- 0L
-        }
-      }
-      if (!ni) {
-        return(x)
-      }
-      if (nv == 0L)
-        stop("replacement has length zero")
-      if (biggest_mentioned_index > nx) {
-        length(x) <- biggest_mentioned_index
-        nx <- biggest_mentioned_index
-      }
-      y <- bitwhich_representation(x)
-      if (is.logical(y)) {
-        if (value == y) {
-          # assignment doesn't change anything
-          return(x)
-        } else if (value) {
-          # assignment has first inclusions
-          if (i[1] < 0) {
-            # assignment enumerates those not included
-            ret <- bitwhich(nx, i, poslength=nx - length(i))
-          } else {
-            # assignment enumerates those included
-            ret <- bitwhich(nx, i, poslength=length(i))
-          }
-        } else {
-          # assignment has first exclusions
-          # nolint next: unnecessary_nesting_linter. Good parallelism.
-          if (i[1] < 0) {
-            # assignment enumerates those not excluded
-            ret <- bitwhich(nx, copy_vector(i, revx=TRUE), poslength=length(i))
-          } else {
-            # assignment enumerates those excluded
-            ret <- bitwhich(nx, copy_vector(i, revx=TRUE), poslength=nx - length(i))
-          }
-        }
-      } else if (y < 0) {
-        # object maintains exclusions
-        if (value) {
-          # assignment has inclusions
-          if (i[1] < 0) {
-            # assignment enumerates those not included
-            # w2 = w = bitwhich(12, -(1:3)); w2[-(3:5)] = TRUE
-            # cbind(as.logical(w), as.logical(w2))
-            ret <- bitwhich(nx,
-              merge_intersect(x, i, method='exact'),
-              xempty=TRUE,
-              is.unsorted = FALSE,
-              has.dup = FALSE
-            )
-          } else {
-            # assignment enumerates those included
-            # w2 = w = bitwhich(12, -(1:3)); w2[3:5] = TRUE; cbind(as.logical(w), as.logical(w2))
-            ret <- bitwhich(nx,
-              merge_setdiff(x, i, revy=TRUE, method='exact'),
-              xempty=TRUE,
-              is.unsorted = FALSE,
-              has.dup = FALSE
-            )
-          }
-        } else {
-          # assignment has exclusions
-          # nolint next: unnecessary_nesting_linter. Good parallelism.
-          if (i[1] < 0) {
-            # assignment enumerates those not excluded
-            # w2 = w = bitwhich(12, -(1:3)); w2[-(3:5)] = FALSE;
-            # cbind(as.logical(w), as.logical(w2))
-            ret <- bitwhich(nx,
-              merge_setdiff(i, x, revx=TRUE, revy=TRUE, method='exact'),
-              xempty=FALSE,
-              is.unsorted = FALSE,
-              has.dup = FALSE
-            )
-          } else {
-            # assignment enumerates those excluded
-            # w2 = w = bitwhich(12, -(1:3)); w2[3:5] = FALSE; cbind(as.logical(w), as.logical(w2))
-            ret <- bitwhich(nx,
-              merge_union(x, i, revy=TRUE, method='exact'),
-              is.unsorted = FALSE,
-              has.dup = FALSE
-            )
-          }
-        }
-        # object maintains inclusions
-      } else if (value) {
-        # assignment has inclusions
-        if (i[1] < 0) {
-          # assignment enumerates those not included
-          # w2 = w = bitwhich(12, (1:3)); w2[-(3:5)] = TRUE; cbind(as.logical(w), as.logical(w2))
-          ret <- bitwhich(nx,
-            merge_setdiff(i, x, revy = TRUE, method='exact'),
-            xempty=TRUE,
-            is.unsorted = FALSE,
-            has.dup = FALSE
-          )
-        } else {
-          # assignment enumerates those included
-          # w2 = w = bitwhich(12, (1:3)); w2[(3:5)] = TRUE; cbind(as.logical(w), as.logical(w2))
-          ret <-
-            bitwhich(nx, merge_union(x, i, method='exact'), is.unsorted = FALSE, has.dup = FALSE)
-        }
-      } else {
-        # assignment has exclusions
-        # nolint next: unnecessary_nesting_linter. Good parallelism.
-        if (i[1] < 0) {
-          # assignment enumerates those not excluded
-          # w2 = w = bitwhich(12, (1:3)); w2[-(3:5)] = FALSE; cbind(as.logical(w), as.logical(w2))
-          ret <- bitwhich(nx,
-            merge_intersect(x, i, revy=TRUE, method='exact'),
-            xempty=FALSE,
-            is.unsorted = FALSE,
-            has.dup = FALSE
-          )
-        } else {
-          # assignment enumerates those excluded
-          # w2 = w = bitwhich(12, (1:3)); w2[(3:5)] = FALSE; cbind(as.logical(w), as.logical(w2))
-          ret <- bitwhich(nx,
-            merge_setdiff(x, i, method='exact'),
-            xempty=FALSE,
-            is.unsorted = FALSE,
-            has.dup = FALSE
-          )
-        }
-      }
-    }
-  } else {
-    stop("subscript must be integer (or double) or ri or bitwhich or TRUE or FALSE or missing")
+    return(replace_bitwhich_by_filter(x, i, value, nx, nv))
   }
+  if (is.numeric(i)) {
+    return(replace_bitwhich_by_index(x, i, value, nx, nv))
+  }
+  stop("subscript must be integer (or double) or ri or bitwhich or TRUE or FALSE or missing")
+}
+
+finalize_bitwhich_replace <- function(x, ret) {
   a <- attributes(x)
   a$poslength <- sum(ret)
   setattributes(ret, a)
   ret
+}
+
+replace_bitwhich_by_filter <- function(x, i, value, nx, nv) {
+  if (length(i) != 1L || is.na(i))
+    stop("logical only scalar TRUE or FALSE allowed")
+  if (!i)
+    return(x)
+  if (nv == 1L) {
+    ret <- bitwhich(nx, value)
+  } else {
+    b <- as.bit(value)
+    if (nv == nx) {
+      ret <- as.bitwhich(b)
+    } else {
+      if (nv == 0L)
+        stop("replacement has length zero")
+      if (nx %% nv)
+        warning("number of items to replace is not a multiple of replacement length")
+      ret <- as.bitwhich(rep(b, length.out=nx))
+    }
+  }
+  finalize_bitwhich_replace(x, ret)
+}
+
+normalize_bitwhich_index <- function(i, nx) {
+  if (inherits(i, "ri")) {
+    if (i[1] < 1L)
+      stop("illegal range index 'ri'") # nocov
+    biggest_mentioned_index <- max(abs(i[1:2]))
+    i <- i[1]:i[2]
+    return(list(i = i, ni = length(i), biggest = biggest_mentioned_index))
+  }
+  if (inherits(i, "which")) {
+    return(list(i = i, ni = length(i), biggest = i[length(i)]))
+  }
+  i <- range_nanozero(as.integer(i))
+  r <- getsetattr(i, "range_na", NULL)
+  if (!length(i)) {
+    return(list(i = i, ni = 0L, biggest = 0L))
+  }
+  if (r[3] > 0L)
+    stop("NAs are not allowed in subscripted assignments")
+  if (r[1] > 0L) {
+    # since value is a scalar removing duplicates does not harm and speeds up
+    i <- bit_sort_unique(i, range_na = r)
+    ni <- length(i)
+  } else {
+    if (r[2] > 0L)
+      stop("only 0's may be mixed with negative subscripts")
+    i <- bit_sort_unique(i, range_na = r)
+    ni <- nx - length(i)
+  }
+  # since value is a scalar removing duplicates does not harm and speeds up
+  list(i = i, ni = ni, biggest = max(abs(i[1:2]), na.rm=TRUE))
+}
+
+replace_bitwhich_by_index <- function(x, i, value, nx, nv) {
+  if (nv > 1L) {
+    b <- as.bit(x)
+    b[i] <- value
+    return(finalize_bitwhich_replace(x, as.bitwhich(b)))
+  }
+  idx <- normalize_bitwhich_index(i, nx)
+  if (!idx$ni) {
+    return(x)
+  }
+  if (nv == 0L)
+    stop("replacement has length zero")
+  if (idx$biggest > nx) {
+    length(x) <- idx$biggest
+    nx <- idx$biggest
+  }
+  y <- bitwhich_representation(x)
+  if (is.logical(y) && value == y) {
+    # assignment doesn't change anything
+    return(x)
+  }
+  ret <- replace_bitwhich_scalar(x, idx$i, value, nx, y)
+  finalize_bitwhich_replace(x, ret)
+}
+
+replace_bitwhich_scalar <- function(x, i, value, nx, y) {
+  if (is.logical(y)) {
+    if (value) {
+      # assignment has first inclusions
+      poslength <- if (i[1] < 0) nx - length(i) else length(i)
+      return(bitwhich(nx, i, poslength=poslength))
+    }
+    # assignment has first exclusions
+    poslength <- if (i[1] < 0) length(i) else nx - length(i)
+    return(bitwhich(nx, copy_vector(i, revx=TRUE), poslength=poslength))
+  }
+  if (y < 0) {
+    return(replace_bitwhich_neg(x, i, value, nx))
+  }
+  replace_bitwhich_pos(x, i, value, nx)
+}
+
+replace_bitwhich_neg <- function(x, i, value, nx) {
+  # object maintains exclusions
+  if (value) {
+    # assignment has inclusions
+    if (i[1] < 0) {
+      # assignment enumerates those not included
+      # w2 = w = bitwhich(12, -(1:3)); w2[-(3:5)] = TRUE
+      # cbind(as.logical(w), as.logical(w2))
+      bitwhich(nx,
+        merge_intersect(x, i, method='exact'),
+        xempty=TRUE,
+        is.unsorted = FALSE,
+        has.dup = FALSE
+      )
+    } else {
+      # assignment enumerates those included
+      # w2 = w = bitwhich(12, -(1:3)); w2[3:5] = TRUE; cbind(as.logical(w), as.logical(w2))
+      bitwhich(nx,
+        merge_setdiff(x, i, revy=TRUE, method='exact'),
+        xempty=TRUE,
+        is.unsorted = FALSE,
+        has.dup = FALSE
+      )
+    }
+  } else if (i[1] < 0) {
+    # assignment enumerates those not excluded
+    # w2 = w = bitwhich(12, -(1:3)); w2[-(3:5)] = FALSE;
+    # cbind(as.logical(w), as.logical(w2))
+    bitwhich(nx,
+      merge_setdiff(i, x, revx=TRUE, revy=TRUE, method='exact'),
+      xempty=FALSE,
+      is.unsorted = FALSE,
+      has.dup = FALSE
+    )
+  } else {
+    # assignment enumerates those excluded
+    # w2 = w = bitwhich(12, -(1:3)); w2[3:5] = FALSE; cbind(as.logical(w), as.logical(w2))
+    bitwhich(nx,
+      merge_union(x, i, revy=TRUE, method='exact'),
+      is.unsorted = FALSE,
+      has.dup = FALSE
+    )
+  }
+}
+
+replace_bitwhich_pos <- function(x, i, value, nx) {
+  # object maintains inclusions
+  if (value) {
+    # assignment has inclusions
+    if (i[1] < 0) {
+      # assignment enumerates those not included
+      # w2 = w = bitwhich(12, (1:3)); w2[-(3:5)] = TRUE; cbind(as.logical(w), as.logical(w2))
+      bitwhich(nx,
+        merge_setdiff(i, x, revy = TRUE, method='exact'),
+        xempty=TRUE,
+        is.unsorted = FALSE,
+        has.dup = FALSE
+      )
+    } else {
+      # assignment enumerates those included
+      # w2 = w = bitwhich(12, (1:3)); w2[(3:5)] = TRUE; cbind(as.logical(w), as.logical(w2))
+      bitwhich(nx, merge_union(x, i, method='exact'), is.unsorted = FALSE, has.dup = FALSE)
+    }
+  } else if (i[1] < 0) {
+    # assignment enumerates those not excluded
+    # w2 = w = bitwhich(12, (1:3)); w2[-(3:5)] = FALSE; cbind(as.logical(w), as.logical(w2))
+    bitwhich(nx,
+      merge_intersect(x, i, revy=TRUE, method='exact'),
+      xempty=FALSE,
+      is.unsorted = FALSE,
+      has.dup = FALSE
+    )
+  } else {
+    # assignment enumerates those excluded
+    # w2 = w = bitwhich(12, (1:3)); w2[(3:5)] = FALSE; cbind(as.logical(w), as.logical(w2))
+    bitwhich(nx,
+      merge_setdiff(x, i, method='exact'),
+      xempty=FALSE,
+      is.unsorted = FALSE,
+      has.dup = FALSE
+    )
+  }
 }
 
 
