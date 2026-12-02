@@ -3,6 +3,7 @@
 ## BUG FIXES
 
 1. Avoid some 0-length accesses in coercions to/from bit, #44.
+1. `xor.logical()` preserves attributes such as matrix `dim`, `dimnames`, and `names`, matching `base::xor()`; `xor.default()` no longer prints `"default"`, #8. Thanks @seblucie for the report.
 
 # bit 4.6.0
 

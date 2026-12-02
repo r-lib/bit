@@ -1410,14 +1410,16 @@ is.na.bitwhich <- function(x) bitwhich(length(x))
 #' @describeIn xor default method for [xor()]
 #' @export
 xor.default <- function(x, y) {
-  cat("default\n")
-  (x | y) & !(x & y)
+  base::xor(x, y)
 }
 
 #' @describeIn xor [logical()] method for [xor()]
 #' @export
 xor.logical <- function(x, y) {
-  as.logical(x) != as.logical(y)
+  if (is.logical(y) && !is.object(y))
+    x != y
+  else
+    base::xor(x, y)
 }
 
 #' @describeIn xor [bit()] method for [`!`][Logic]
