@@ -2,8 +2,10 @@ linters = all_linters(
   packages = "lintr",
   infix_spaces_linter(exclude_operators=c('EQ_SUB', 'EQ_FORMALS')),
   line_length_linter(100L),
-  # TODO(org/repo#000) or TODO(#000) allowed as canonical TODO comments.
-  todo_comment_linter(except_regex = "TODO\\((?:[a-zA-Z0-9-]+/[a-zA-Z0-9._-]+)?#[0-9]+\\)"),
+  # TODO(org/repo#000), TODO(#000), or TODO(R>=0.0.0) allowed as canonical TODO comments.
+  todo_comment_linter(
+    except_regex = "TODO\\((?:(?:[a-zA-Z0-9-]+/[a-zA-Z0-9._-]+)?#[0-9]+|R>=[0-9.]+)\\)"
+  ),
   commented_code_linter = NULL,
   condition_call_linter = NULL,
   # TODO(#34): Activate with limit of 25.
@@ -12,8 +14,6 @@ linters = all_linters(
   nonportable_path_linter = NULL,
   object_name_linter = NULL,
   quotes_linter = NULL,
-  # TODO(#19): Activate this; it's not trivial to replace on some old R versions.
-  rep_len_linter = NULL,
   unreachable_code_linter = NULL,
   # TODO(#2441): Activate this when it supports = for assignments
   assignment_linter = NULL,

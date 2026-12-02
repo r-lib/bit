@@ -1708,11 +1708,15 @@ xor.bitwhich <- function(x, y) x != y
     if (n1 < n2) {
       if (n2 %% n1)
         warning("longer object length is not a multiple of shorter object length")
+      # TODO(R>=4.0.0): just use rep_len()
+      # nolint next: rep_len_linter.
       e1 <- rep(e1, length.out=n2)
       n1 <- n2
     } else if (n2 < n1) {
       if (n1 %% n2)
         warning("longer object length is not a multiple of shorter object length")
+      # TODO(R>=4.0.0): just use rep_len()
+      # nolint next: rep_len_linter.
       e2 <- rep(e2, length.out=n1)
     }
   }
@@ -1741,11 +1745,15 @@ xor.bitwhich <- function(x, y) x != y
     if (n1 < n2) {
       if (n2 %% n1)
         warning("longer object length is not a multiple of shorter object length")
+      # TODO(R>=4.0.0): just use rep_len()
+      # nolint next: rep_len_linter.
       e1 <- rep(e1, length.out=n2)
       n1 <- n2
     } else if (n2 < n1) {
       if (n1 %% n2)
         warning("longer object length is not a multiple of shorter object length")
+      # TODO(R>=4.0.0): just use rep_len()
+      # nolint next: rep_len_linter.
       e2 <- rep(e2, length.out=n1)
     }
   }
@@ -1774,11 +1782,15 @@ xor.bitwhich <- function(x, y) x != y
     if (n1 < n2) {
       if (n2 %% n1)
         warning("longer object length is not a multiple of shorter object length")
+      # TODO(R>=4.0.0): just use rep_len()
+      # nolint next: rep_len_linter.
       e1 <- rep(e1, length.out=n2)
       n1 <- n2
     } else if (n2 < n1) {
       if (n1 %% n2)
         warning("longer object length is not a multiple of shorter object length")
+      # TODO(R>=4.0.0): just use rep_len()
+      # nolint next: rep_len_linter.
       e2 <- rep(e2, length.out=n1)
     }
   }
@@ -1807,11 +1819,15 @@ xor.bitwhich <- function(x, y) x != y
     if (n1 < n2) {
       if (n2 %% n1)
         warning("longer object length is not a multiple of shorter object length")
+      # TODO(R>=4.0.0): just use rep_len()
+      # nolint next: rep_len_linter.
       e1 <- rep(e1, length.out=n2)
       n1 <- n2
     } else if (n2 < n1) {
       if (n1 %% n2)
         warning("longer object length is not a multiple of shorter object length")
+      # TODO(R>=4.0.0): just use rep_len()
+      # nolint next: rep_len_linter.
       e2 <- rep(e2, length.out=n1)
     }
   }
@@ -2729,6 +2745,8 @@ in.bitwhich <- function(x, table, is.unsorted=NULL) {
             stop("replacement has length zero")
           if (nx %% nv)
             warning("number of items to replace is not a multiple of replacement length")
+          # TODO(R>=4.0.0): just use rep_len()
+          # nolint next: rep_len_linter.
           ret <- as.bitwhich(rep(b, length.out=nx))
         }
       }
