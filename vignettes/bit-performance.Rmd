@@ -12,17 +12,35 @@ vignette: >
 
 ```{r, echo = FALSE, results = "hide", message = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+if (!requireNamespace("microbenchmark", quietly = TRUE)) {
+  knitr::knit_exit(paste(
+    "\nThis vignette requires the `{microbenchmark}` package to run benchmarks.",
+    "Install `{microbenchmark}` and rebuild the vignette to see the full performance report.\n"
+  ))
+}
 library(bit)
 library(microbenchmark)
 # rmarkdown::render("vignettes/bit-performance.Rmd")
 # these are the real settings for the performance vignette
 times <- 5
-Domain <- c(small=1e3, big=1e6)
-Sample <- c(small=1e3, big=1e6)
+Domain <- c(small=1e3, big=5e5)
+Sample <- c(small=1e3, big=5e5)
 # these are the settings to keep the cost of CRAN low
 #times <- 5
 #Domain <- c(small=1e1, big=1e3)
 #Sample <- c(small=1e1, big=1e3)
+
+median_time <- function(expr, times = 5L) {
+  expr <- substitute(expr)
+  env <- parent.frame()
+  elapsed <- numeric(times)
+  for (k in seq_len(times)) {
+    t0 <- get_nanotime()
+    eval(expr, envir = env)
+    elapsed[k] <- get_nanotime() - t0
+  }
+  median(elapsed)
+}
 
 pagebreak <- function() {
   if (knitr::is_latex_output())
@@ -104,10 +122,10 @@ for (g in names(G)) {
       X[[b, g]] <- as.booltype(x, b)
       if (g %in% c("coin", "often", "rare") && b %in% c("logical", "bit", "bitwhich")) {
         l <- as.booltype(logical(Sample[["big"]]), b)
-        tim[b, "[which]", g] <- median(microbenchmark(l[w], times=times)$time)
-        tim[b, "[which]<-TRUE", g] <- median(microbenchmark(l[w] <- TRUE, times=times)$time)
-        tim[b, "[]", g] <- median(microbenchmark(l[], times=times)$time)
-        tim[b, "[]<-logical", g] <- median(microbenchmark(l[] <- x, times=times)$time)
+        tim[b, "[which]", g] <- median_time(l[w], times=times)
+        tim[b, "[which]<-TRUE", g] <- median_time(l[w] <- TRUE, times=times)
+        tim[b, "[]", g] <- median_time(l[], times=times)
+        tim[b, "[]<-logical", g] <- median_time(l[] <- x, times=times)
       }
       tim[b, "size", g] <- object.size(X[[b, g]])
     }
@@ -117,12 +135,12 @@ for (g in names(G)) {
   for (b in c("logical", "bit", "bitwhich")) {
     x <- X[[b, g]]
     if (!is.null(x)) {
-      tim[b, "!", g] <- median(microbenchmark(!x, times=times)$time)
-      tim[b, "&", g] <- median(microbenchmark(x & x, times=times)$time)
-      tim[b, "|", g] <- median(microbenchmark(x | x, times=times)$time)
-      tim[b, "==", g] <- median(microbenchmark(x == x, times=times)$time)
-      tim[b, "!=", g] <- median(microbenchmark(x != x, times=times)$time)
-      tim[b, "summary", g] <- median(microbenchmark(summary.booltype(x), times=times)$time)
+      tim[b, "!", g] <- median_time(!x, times=times)
+      tim[b, "&", g] <- median_time(x & x, times=times)
+      tim[b, "|", g] <- median_time(x | x, times=times)
+      tim[b, "==", g] <- median_time(x == x, times=times)
+      tim[b, "!=", g] <- median_time(x != x, times=times)
+      tim[b, "summary", g] <- median_time(summary.booltype(x), times=times)
     }
   }
 }
@@ -291,14 +309,14 @@ for (n in names(Domain)) {
   d <- "unsorted"
   for (m in c("R", "bit")) {
     for (g in G) {
-      timsort[m, g, d, n] <- median(microbenchmark(sortM[[m, g]](x), times=times)$time)
+      timsort[m, g, d, n] <- median_time(sortM[[m, g]](x), times=times)
     }
   }
   x <- bit_sort(x)
   d <- "sorted"
   for (m in 1:2) {
     for (g in G) {
-      timsort[m, g, d, n] <- median(microbenchmark(sortM[[m, g]](x), times=times)$time)
+      timsort[m, g, d, n] <- median_time(sortM[[m, g]](x), times=times)
     }
   }
 }
@@ -379,7 +397,7 @@ for (n in names(binaryDomain)) {
       for (m in setdiff(M, "merge")) {
         f <- unaryM[[m, u]]
         if (!is.null(f))
-          tim[m, u, n, d] <- median(microbenchmark(f(x), times=times)$time)
+          tim[m, u, n, d] <- median_time(f(x), times=times)
       }
     }
   }
@@ -387,7 +405,7 @@ for (n in names(binaryDomain)) {
     for (m in setdiff(M, "merge")) {
       f <- binaryM[[m, u]]
       if (!is.null(f))
-        tim[m, u, n, d] <- median(microbenchmark(f(x, y), times=times)$time)
+        tim[m, u, n, d] <- median_time(f(x, y), times=times)
     }
   }
   x <- bit_sort(x)
@@ -398,7 +416,7 @@ for (n in names(binaryDomain)) {
       for (m in M) {
         f <- unaryM[[m, u]]
         if (!is.null(f)) {
-          tim[m, u, n, d] <- median(microbenchmark(f(x), times=times)$time)
+          tim[m, u, n, d] <- median_time(f(x), times=times)
           # now plug-in measures for unsorted merge
           if (m == "merge") {
             tim["merge", u, n, "unsorted"] <-
@@ -412,7 +430,7 @@ for (n in names(binaryDomain)) {
     for (m in M) {
       f <- binaryM[[m, u]]
       if (!is.null(f)) {
-        tim[m, u, n, d] <- median(microbenchmark(f(x, y), times=times)$time)
+        tim[m, u, n, d] <- median_time(f(x, y), times=times)
         # now plug-in measures for unsorted merge
         if (m == "merge") {
           tim["merge", u, n, "unsorted"] =
