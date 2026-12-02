@@ -507,6 +507,32 @@ test_that("subscript operations work", {
 })
 
 
+expect_same_aggregations <- function(x, y, funs) {
+  for (s in names(funs)) {
+    expect_identical(funs[[s]](x), funs[[s]](y))
+  }
+}
+
+agg_min <- function(x) {
+  if (booltype(x) != "logical") return(min(x))
+  if (!any(x)) return(NA_integer_)
+  which.max(x)
+}
+
+agg_max <- function(x) {
+  if (booltype(x) != "logical") return(max(x))
+  if (!any(x)) return(NA_integer_)
+  length(x) - which.max(rev(x)) + 1L
+}
+
+agg_range <- function(x) {
+  if (booltype(x) == "logical") range.booltype(x) else range(x)
+}
+
+agg_summary <- function(x) {
+  if (booltype(x) == "logical") summary.booltype(x) else summary(x)
+}
+
 test_that("aggregation functions work", {
   D <- list(
     full_range=ri(1, 128, 128),
@@ -514,13 +540,6 @@ test_that("aggregation functions work", {
     end_range=ri(99, 128, 128),
     begin_scalar=ri(1, 1, 128),
     end_scalar=ri(128, 128, 128)
-  )
-  R <- list(
-    norange=NULL,
-    begin_range=ri(1, 64, 128),
-    end_range=ri(65, 128, 128),
-    mid_range=ri(32, 96, 128),
-    full_range=ri(1, 128, 128)
   )
   I <- list(id=function(x) x, not=function(x) !x)
   A <- list(
@@ -531,20 +550,7 @@ test_that("aggregation functions work", {
     ri=function(x) x
   )
   S1 <- list(any=any, all=all, sum=sum)
-  S2 <- list(
-    min=function(x) {
-      if (booltype(x) != "logical") return(min(x))
-      if (!any(x)) return(NA_integer_)
-      which.max(x)
-    },
-    max=function(x) {
-      if (booltype(x) != "logical") return(max(x))
-      if (!any(x)) return(NA_integer_)
-      length(x) - which.max(rev(x)) + 1L
-    },
-    range=function(x) if (booltype(x) == "logical") range.booltype(x) else range(x),
-    summary=function(x) if (booltype(x) == "logical") summary.booltype(x) else summary(x)
-  )
+  S2 <- list(min=agg_min, max=agg_max, range=agg_range, summary=agg_summary)
   S3 <- list(
     sum=sum.booltype,
     min=min.booltype,
@@ -555,16 +561,13 @@ test_that("aggregation functions work", {
   for (d in names(D)) {
     for (i in names(I)) {
       x <- I[[i]](as.logical(D[[d]]))
-      for (a in names(A)) if (! (i == "not" && a %in% c("which", "ri"))) {
+      for (a in names(A)) {
+        if (i == "not" && a %in% c("which", "ri")) next
         y <- I[[i]](A[[a]](D[[d]]))
-        for (s in names(S1)) {
-          expect_identical(S1[[s]](x), S1[[s]](y))
-        }
-        if (a != "which") for (s in names(S2)) {
-          expect_identical(S2[[s]](x), S2[[s]](y))
-        }
-        if (a != "which") for (s in names(S3)) {
-          expect_identical(S3[[s]](x), S3[[s]](y))
+        expect_same_aggregations(x, y, S1)
+        if (a != "which") {
+          expect_same_aggregations(x, y, S2)
+          expect_same_aggregations(x, y, S3)
         }
       }
     }
