@@ -2416,17 +2416,11 @@ NULL
       if (poslength(i) == 0L) {
         ret <- logical()
       } else {
-        if (inherits(i, "bitwhich")) {
-          i <- unclass(i)
-        } else if (length(i) != 1 || is.na(i)) {
+        if (length(i) != 1 || is.na(i)) {
           stop("only scalar TRUE or FALSE allowed")
         }
-        if (i) {
-          ret <- logical(nx)
-          .Call(C_R_bit_get_logical, x, ret, range=c(1L, nx))
-        } else {
-          ret <- logical()
-        }
+        ret <- logical(nx)
+        .Call(C_R_bit_get_logical, x, ret, range=c(1L, nx))
       }
     } else {
       stop("subscript must be ri or integer (or double) or  TRUE (or missing) or FALSE")
