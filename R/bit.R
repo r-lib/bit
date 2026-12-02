@@ -232,38 +232,43 @@ bitwhich <- function(
   if (maxindex == 0L) {
     if ((!is.null(poslength) && poslength) || (length(x) && (!is.logical(x) || x[[1]])))
       stop("maxindex=0 given with poslength or x")
-    poslength <- 0L
-    ret <- logical()
-    setattributes(ret,
-      list(maxindex = maxindex, poslength = poslength, class = c("booltype", "bitwhich"))
-    )
-    return(ret)
+    return(make_bitwhich_(logical(), maxindex, 0L))
   }
   stopifnot(maxindex > 0L)
 
   if (length(x)) {
     if (is.logical(x)) {
-      ret <- bitwhich_logical_(x, poslength, maxindex)
-    } else {
-      ret <- bitwhich_integer_(as.integer(x), poslength, maxindex)
+      return(bitwhich_logical_(x, poslength, maxindex))
     }
-  } else if (is.null(poslength)) {
-    if (!is.logical(xempty) || length(xempty) != 1 || is.na(xempty))
+    x <- as.integer(x)
+    if (is.null(poslength)) {
+      return(bitwhich_integer_auto_(x, maxindex, is.unsorted = is.unsorted, has.dup = has.dup))
+    }
+    return(bitwhich_integer_fixed_(x, poslength, maxindex))
+  }
+
+  bitwhich_empty_(xempty, poslength, maxindex)
+}
+
+bitwhich_empty_ <- function(xempty, poslength, maxindex) {
+  if (is.null(poslength)) {
+    if (!is.logical(xempty) || length(xempty) != 1L || is.na(xempty))
       stop("xempty must be FALSE or TRUE")
-    if (xempty)
-      poslength <- maxindex
-    else
-      poslength <- 0L
+    poslength <- if (xempty) maxindex else 0L
     ret <- copy_vector(xempty)
   } else {
     poslength <- as.integer(poslength)
-    if (poslength == 0)
+    if (poslength == 0L)
       ret <- copy_vector(FALSE)
     else if (poslength == maxindex)
       ret <- copy_vector(TRUE)
     else
       stop("need x with extreme poslength")
   }
+  make_bitwhich_(ret, maxindex, poslength)
+}
+
+make_bitwhich_ <- function(ret, maxindex, poslength) {
   setattributes(ret,
     list(maxindex = maxindex, poslength = poslength, class = c("booltype", "bitwhich"))
   )
@@ -287,70 +292,72 @@ bitwhich_logical_ <- function(x, poslength, maxindex) {
       stop("x == FALSE implies poslength == 0")
     ret <- copy_vector(FALSE)
   }
-  ret
+  make_bitwhich_(ret, maxindex, poslength)
 }
 
-bitwhich_integer_ <- function(x, poslength, maxindex) {
-  if (is.null(poslength)) {
-    ret <- range_nanozero(x)
-    r <- getsetattr(ret, "range_na", NULL)
-    if (r[3L] > 0L)
-      stop("NA positions not allowed (neither positive nor negative)")
-    if (r[1L] < 0L) {
-      if (r[2L] > 0L)
-        stop("mixed negative and positive subscripts not allowed")
-      if (-r[1L] > maxindex)
-        stop("index value outside -maxindex..-1")
-    } else if (r[2L] > maxindex) {
-      stop("index value outside 1..maxindex")
-    }
-    if (is.unsorted)
-      ret <- bit_sort_unique(ret, na.last=NA, range_na=r)
-    else if (has.dup)
-      ret <- bit_unique(ret, na.rm = FALSE, range_na=r)
-    if (ret[1] < 0) {
-      poslength <- maxindex - length(ret)
-      if (poslength) {
-        if (poslength <= maxindex %/% 2L)
-          ret <- merge_rangediff(c(1L, maxindex), ret, revx=FALSE, revy=TRUE)
-      } else {
-        ret <- copy_vector(FALSE)
-      }
+bitwhich_integer_auto_ <- function(x, maxindex, is.unsorted, has.dup) {
+  ret <- range_nanozero(x)
+  r <- getsetattr(ret, "range_na", NULL)
+  if (r[3L] > 0L)
+    stop("NA positions not allowed (neither positive nor negative)")
+  if (r[1L] < 0L) {
+    if (r[2L] > 0L)
+      stop("mixed negative and positive subscripts not allowed")
+    if (-r[1L] > maxindex)
+      stop("index value outside -maxindex..-1")
+  } else if (r[2L] > maxindex) {
+    stop("index value outside 1..maxindex")
+  }
+  if (is.unsorted)
+    ret <- bit_sort_unique(ret, na.last=NA, range_na=r)
+  else if (has.dup)
+    ret <- bit_unique(ret, na.rm = FALSE, range_na=r)
+  if (ret[1L] < 0L) {
+    poslength <- maxindex - length(ret)
+    if (poslength) {
+      if (poslength <= maxindex %/% 2L)
+        ret <- merge_rangediff(c(1L, maxindex), ret, revx=FALSE, revy=TRUE)
     } else {
-      poslength <- length(ret)
-      if (poslength < maxindex) {
-        if (poslength > maxindex %/% 2L)
-          ret <- merge_rangediff(c(1L, maxindex), ret, revx=TRUE, revy=TRUE)
-      } else {
-        ret <- copy_vector(TRUE)
-      }
+      ret <- copy_vector(FALSE)
     }
   } else {
-    poslength <- as.integer(poslength)
-    if (poslength == 0L) {
-      ret <- copy_vector(FALSE)
-    } else if (poslength == maxindex) {
-      ret <- copy_vector(TRUE)
+    poslength <- length(ret)
+    if (poslength < maxindex) {
+      if (poslength > maxindex %/% 2L)
+        ret <- merge_rangediff(c(1L, maxindex), ret, revx=TRUE, revy=TRUE)
     } else {
-      if (length(x) > 2 && x[1] >= x[2])
-        stop("x is not sorted unique")
-      if (x[1] < 0L) {
-        if (poslength != maxindex - length(x))
-          stop("wrong poslength")
-        if (poslength <= maxindex %/% 2L)
-          ret <- merge_rangediff(c(1L, maxindex), x, revx=FALSE, revy=TRUE)
-        else
-          ret <- copy_vector(x)
-      } else {
-        if (poslength != length(x))
-          stop("wrong poslength")
-        if (poslength > maxindex %/% 2L)
-          ret <- merge_rangediff(c(1L, maxindex), x, revx=TRUE, revy=TRUE)
-        else
-          ret <- copy_vector(x)
-      }
+      ret <- copy_vector(TRUE)
     }
   }
+  make_bitwhich_(ret, maxindex, poslength)
+}
+
+bitwhich_integer_fixed_ <- function(x, poslength, maxindex) {
+  poslength <- as.integer(poslength)
+  if (poslength == 0L) {
+    ret <- copy_vector(FALSE)
+  } else if (poslength == maxindex) {
+    ret <- copy_vector(TRUE)
+  } else {
+    if (length(x) > 2L && x[1L] >= x[2L])
+      stop("x is not sorted unique")
+    if (x[1L] < 0L) {
+      if (poslength != maxindex - length(x))
+        stop("wrong poslength")
+      if (poslength <= maxindex %/% 2L)
+        ret <- merge_rangediff(c(1L, maxindex), x, revx=FALSE, revy=TRUE)
+      else
+        ret <- copy_vector(x)
+    } else {
+      if (poslength != length(x))
+        stop("wrong poslength")
+      if (poslength > maxindex %/% 2L)
+        ret <- merge_rangediff(c(1L, maxindex), x, revx=TRUE, revy=TRUE)
+      else
+        ret <- copy_vector(x)
+    }
+  }
+  make_bitwhich_(ret, maxindex, poslength)
 }
 
 #' Diagnose representation of bitwhich
