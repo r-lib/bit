@@ -397,61 +397,56 @@ tim <- array(NA_integer_,
   dimnames=list(M=M, U=c(unaryU, binaryU), N=names(binaryDomain), D=D)
 )
 
+bench_unary_setops <- function(tim, x, methods, n, d, xnam) {
+  for (u in unaryU) {
+    for (m in methods) {
+      f <- unaryM[[m, u]]
+      if (is.null(f)) next
+      tim[m, u, n, d] <- median_time(f(x), times=times)
+      if (d == "sorted" && m == "merge") {
+        # plug-in measure for unsorted merge
+        tim["merge", u, n, "unsorted"] <-
+          timsort["bit", "sort", "unsorted", xnam] + tim["merge", u, n, "sorted"]
+      }
+    }
+  }
+  tim
+}
+
+bench_binary_setops <- function(tim, x, y, methods, n, d, xnam, ynam) {
+  for (u in binaryU) {
+    for (m in methods) {
+      f <- binaryM[[m, u]]
+      if (is.null(f)) next
+      tim[m, u, n, d] <- median_time(f(x, y), times=times)
+      if (d == "sorted" && m == "merge") {
+        # plug-in measure for unsorted merge
+        tim["merge", u, n, "unsorted"] <-
+          timsort["bit", "sort", "unsorted", xnam] +
+          timsort["bit", "sort", "unsorted", ynam] +
+          tim["merge", u, n, "sorted"]
+      }
+    }
+  }
+  tim
+}
+
 for (n in names(binaryDomain)) {
   xnam <- names(binaryDomain[[n]])[1]
   ynam <- names(binaryDomain[[n]])[2]
   x <- sample(binaryDomain[[n]][1], binarySample[[n]][1], replace = FALSE)
   y <- sample(binaryDomain[[n]][2], binarySample[[n]][2], replace = FALSE)
-  d <- "unsorted"
+  unsorted_methods <- setdiff(M, "merge")
   if (length(x) == length(y)) {
-    for (u in unaryU) {
-      for (m in setdiff(M, "merge")) {
-        f <- unaryM[[m, u]]
-        if (!is.null(f))
-          tim[m, u, n, d] <- median_time(f(x), times=times)
-      }
-    }
+    tim <- bench_unary_setops(tim, x, unsorted_methods, n, "unsorted", xnam)
   }
-  for (u in binaryU) {
-    for (m in setdiff(M, "merge")) {
-      f <- binaryM[[m, u]]
-      if (!is.null(f))
-        tim[m, u, n, d] <- median_time(f(x, y), times=times)
-    }
-  }
+  tim <- bench_binary_setops(tim, x, y, unsorted_methods, n, "unsorted", xnam, ynam)
   x <- bit_sort(x)
   y <- bit_sort(y)
-  d <- "sorted"
   if (length(x) == length(y)) {
-    for (u in unaryU) {
-      for (m in M) {
-        f <- unaryM[[m, u]]
-        if (!is.null(f)) {
-          tim[m, u, n, d] <- median_time(f(x), times=times)
-          # now plug-in measures for unsorted merge
-          if (m == "merge") {
-            tim["merge", u, n, "unsorted"] <-
-              timsort["bit", "sort", "unsorted", xnam] +  tim["merge", u, n, "sorted"]
-          }
-        }
-      }
-    }
+    tim <- bench_unary_setops(tim, x, M, n, "sorted", xnam)
   }
-  for (u in binaryU) {
-    for (m in M) {
-      f <- binaryM[[m, u]]
-      if (!is.null(f)) {
-        tim[m, u, n, d] <- median_time(f(x, y), times=times)
-        # now plug-in measures for unsorted merge
-        if (m == "merge") {
-          tim["merge", u, n, "unsorted"] =
-            timsort["bit", "sort", "unsorted", xnam] +
-            timsort["bit", "sort", "unsorted", ynam] +
-            tim["merge", u, n, "sorted"]
-        }
-      }
-    }
-  }
+  tim <- bench_binary_setops(tim, x, y, M, n, "sorted", xnam, ynam)
 }
 ```
 
