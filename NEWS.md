@@ -3,6 +3,7 @@
 ## BUG FIXES
 
 1. Avoid some 0-length accesses in coercions to/from bit, #44.
+1. `range_sortna()` now documents `decreasing = TRUE` as officially supported (matching its C implementation) and validates that `decreasing` is a non-missing scalar logical, #49. Thanks @SantoshMettu for the report.
 
 # bit 4.6.0
 

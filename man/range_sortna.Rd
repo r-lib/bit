@@ -9,13 +9,13 @@ range_sortna(x, decreasing = FALSE, na.last = NA)
 \arguments{
 \item{x}{an integer vector}
 
-\item{decreasing}{(currently only \code{FALSE} is supported)}
+\item{decreasing}{\code{FALSE} (ascending) or \code{TRUE} (descending)}
 
-\item{na.last}{\code{NA} removes NAs, \code{FALSE} puts NAs at the beginning,
-\code{TRUE} puts NAs at the end}
+\item{na.last}{\code{NA} removes NAs, \code{FALSE} puts NAs at the beginning, \code{TRUE} puts NAs at
+the end}
 }
 \value{
-an integer vector with \code{NA}s are treated and an \code{attribute} \code{\link[=range_na]{range_na()}}  with
+an integer vector with \code{NA}s treated and a \code{range_sortna} attribute with
 four elements:
 \enumerate{
 \item min integer
@@ -36,6 +36,8 @@ range_sortna(c(0L, 1L, NA, 2L), na.last=TRUE)
 range_sortna(c(2L, NA, 1L, 0L), na.last=TRUE)
 range_sortna(c(0L, 1L, NA, 2L), na.last=FALSE)
 range_sortna(c(2L, NA, 1L, 0L), na.last=FALSE)
+range_sortna(c(0L, 1L, NA, 2L), decreasing = TRUE)
+range_sortna(c(2L, NA, 1L, 0L), decreasing = TRUE)
 }
 \seealso{
 \code{\link[=range_na]{range_na()}} and \code{\link[=range_nanozero]{range_nanozero()}}
