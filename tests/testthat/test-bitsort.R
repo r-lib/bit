@@ -273,3 +273,58 @@ test_that("bit_in works", {
   expect_identical(bit_in(x_na, y_na), as.bit(x_na %in% y_na))
   expect_identical(bit_in(y_na, x_na), as.bit(y_na %in% x_na))
 })
+
+test_that("range_sortna() supports decreasing = TRUE and validates decreasing (#49)", {
+  cases <- list(
+    integer(),
+    NA_integer_,
+    c(NA_integer_, NA_integer_),
+    1L,
+    c(2L, 1L, 0L),
+    c(2L, 2L, 1L, 0L),
+    c(0L, 1L, 2L),
+    c(0L, 2L, 1L),
+    c(2L, NA_integer_, 1L, 0L),
+    c(0L, NA_integer_, 1L, 2L),
+    c(NA_integer_, 3L, 1L, 2L, NA_integer_),
+    c(3L, 2L, NA_integer_, 2L, 1L)
+  )
+
+  for (x in cases) {
+    non_na <- x[!is.na(x)]
+    for (na.last in c(NA, FALSE, TRUE)) {
+      res <- range_sortna(x, decreasing = TRUE, na.last = na.last)
+      r <- attr(res, "range_sortna")
+
+      if (is.na(na.last)) {
+        expected_vals <- non_na
+        expected_na <- 0L
+      } else if (na.last) {
+        expected_vals <- c(non_na, rep(NA_integer_, sum(is.na(x))))
+        expected_na <- sum(is.na(x))
+      } else {
+        expected_vals <- c(rep(NA_integer_, sum(is.na(x))), non_na)
+        expected_na <- sum(is.na(x))
+      }
+      expected_range <- if (length(non_na)) range(non_na) else c(NA_integer_, NA_integer_)
+      expected_unsorted <- as.integer(is.unsorted(rev(non_na)))
+
+      expect_identical(as.vector(res), expected_vals)
+      expect_identical(r, c(expected_range, expected_na, expected_unsorted))
+    }
+  }
+
+  expect_identical(
+    attr(range_sortna(factor(c("b", "a")), decreasing = TRUE), "range_sortna"),
+    c(1L, 2L, 0L, 0L)
+  )
+
+  expect_error(range_sortna("a"), "x must be integer")
+  expect_error(range_sortna(1:3, decreasing = NA), "decreasing must be scalar FALSE or TRUE")
+  expect_error(range_sortna(1:3, decreasing = logical()), "decreasing must be scalar FALSE or TRUE")
+  expect_error(
+    range_sortna(1:3, decreasing = c(TRUE, FALSE)),
+    "decreasing must be scalar FALSE or TRUE"
+  )
+  expect_error(range_sortna(1:3, decreasing = "bad"), "decreasing must be scalar FALSE or TRUE")
+})

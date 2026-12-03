@@ -50,15 +50,15 @@ range_nanozero <- function(x) {
 #' number of `NA`s and unsortedness is determined.
 #'
 #' @param x an integer vector
-#' @inheritParams bit_sort
+#' @inheritParams bit_sort_unique
 #'
-#' @return an integer vector with `NA`s are treated and an `attribute` [range_na()]  with
+#' @return an integer vector with `NA`s treated and a `range_sortna` attribute with
 #'   four elements:
 #'
 #'   1. min integer
 #'   2. max integer
 #'   3. number of NAs
-#'   3. 0 for sorted vector and 1 for [is.unsorted()]
+#'   4. 0 for sorted vector and 1 for [is.unsorted()]
 #'
 #' @seealso [range_na()] and [range_nanozero()]
 #'
@@ -69,11 +69,16 @@ range_nanozero <- function(x) {
 #' range_sortna(c(2L, NA, 1L, 0L), na.last=TRUE)
 #' range_sortna(c(0L, 1L, NA, 2L), na.last=FALSE)
 #' range_sortna(c(2L, NA, 1L, 0L), na.last=FALSE)
+#' range_sortna(c(0L, 1L, NA, 2L), decreasing = TRUE)
+#' range_sortna(c(2L, NA, 1L, 0L), decreasing = TRUE)
 #' @export
 range_sortna <- function(x, decreasing = FALSE, na.last=NA) {
   if (!(is.integer(x) || is.factor(x)))
     stop("x must be integer (or factor)")
-  .Call(C_R_range_sortna, x, as.logical(decreasing), as.logical(na.last))
+  decreasing <- as.logical(decreasing)
+  if (length(decreasing) != 1L || is.na(decreasing))
+    stop("decreasing must be scalar FALSE or TRUE")
+  .Call(C_R_range_sortna, x, decreasing, as.logical(na.last))
 }
 
 
