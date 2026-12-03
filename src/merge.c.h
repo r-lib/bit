@@ -395,7 +395,7 @@ int FUNCNAME(int_merge_setequal_unique)(const ValueT *a, IndexT na, const ValueT
   }
   fina:
   finb:
-  if (DONE_A(ia, na)==DONE_A(ib, nb))
+  if (DONE_A(ia, na)==DONE_B(ib, nb))
     return TRUE;
   else
     return FALSE;
