@@ -20,11 +20,17 @@ patrick::with_parameters_test_that(
   decreasing = c(FALSE, TRUE)
 )
 
+test_that("generics without methods signal no applicable method", {
+  x <- 1:3
+  expect_error(keysortorder(x, seq_along(x)), "no applicable method")
+  expect_error(nunique(x) <- 3L, "no applicable method")
+  expect_error(nties(x) <- 0L, "no applicable method")
+})
+
+skip_if_not_installed("bit64", "4.0.0")
 patrick::with_parameters_test_that(
   "sorting generics dispatch to bit64 methods:",
   {
-    skip_if_not_installed("bit64", "4.0.0")
-
     x <- bit64::as.integer64(c(3L, 1L, 2L, 1L))
     expected_sorted <- bit64::as.integer64(c(1L, 1L, 2L, 3L))
     xc <- clone(x)
@@ -37,8 +43,6 @@ patrick::with_parameters_test_that(
 patrick::with_parameters_test_that(
   "ordering generics dispatch to bit64 methods:",
   {
-    skip_if_not_installed("bit64", "4.0.0")
-
     x <- bit64::as.integer64(c(3L, 1L, 2L, 1L))
     expected_order <- c(2L, 4L, 3L, 1L)
     ic <- seq_along(x)
@@ -51,8 +55,6 @@ patrick::with_parameters_test_that(
 patrick::with_parameters_test_that(
   "sortorder generics dispatch to bit64 methods:",
   {
-    skip_if_not_installed("bit64", "4.0.0")
-
     x <- bit64::as.integer64(c(3L, 1L, 2L, 1L))
     expected_sorted <- bit64::as.integer64(c(1L, 1L, 2L, 3L))
     expected_order <- c(2L, 4L, 3L, 1L)
@@ -66,19 +68,10 @@ patrick::with_parameters_test_that(
 )
 
 test_that("metadata generics dispatch to bit64 methods", {
-  skip_if_not_installed("bit64", "4.0.0")
-
   x_na <- bit64::as.integer64(c(1L, 2L, 2L, NA_integer_))
   expect_false(is.sorted(x_na))
   expect_identical(na.count(x_na), 1L)
   expect_identical(nvalid(x_na), 3L)
   expect_identical(nunique(x_na), 3L)
   expect_identical(nties(x_na), 2L)
-})
-
-test_that("generics without methods signal no applicable method", {
-  x <- 1:3
-  expect_error(keysortorder(x, seq_along(x)), "no applicable method")
-  expect_error(nunique(x) <- 3L, "no applicable method")
-  expect_error(nties(x) <- 0L, "no applicable method")
 })
