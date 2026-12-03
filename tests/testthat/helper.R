@@ -192,3 +192,47 @@ expect_bool_ops <- function(x, x2, l, l2) {
   }
   invisible(x)
 }
+
+expect_binary_bool_ops <- function(x, x2, coerce) {
+  act_lab <- deparse1(substitute(x))
+  act_lab2 <- deparse1(substitute(x2))
+  coerce_lab <- deparse1(substitute(coerce))
+  cx <- coerce(x)
+  cx2 <- coerce(x2)
+  checks <- list(
+    "&" = list(act = x & x2, exp = cx & cx2),
+    "|" = list(act = x | x2, exp = cx | cx2),
+    "==" = list(act = x == x2, exp = cx == cx2),
+    "!=" = list(act = x != x2, exp = cx != cx2),
+    xor = list(act = xor(x, x2), exp = xor(cx, cx2))
+  )
+  failures <- character()
+  for (op in names(checks)) {
+    if (!identical(checks[[op]]$act, checks[[op]]$exp)) {
+      failures <- c(
+        failures,
+        sprintf(
+          "op '%s' mismatch:\n  Actual:   %s\n  Expected: %s",
+          op,
+          deparse1(checks[[op]]$act, width.cutoff = 80L),
+          deparse1(checks[[op]]$exp, width.cutoff = 80L)
+        )
+      )
+    }
+  }
+  if (length(failures)) {
+    testthat::fail(paste(
+      c(
+        sprintf(
+          "Expected binary boolean ops on (%s, %s) to match %s-coerced operands:",
+          act_lab, act_lab2, coerce_lab
+        ),
+        failures
+      ),
+      collapse = "\n"
+    ))
+  } else {
+    pass()
+  }
+  invisible(x)
+}

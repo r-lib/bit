@@ -239,30 +239,14 @@ patrick::with_parameters_test_that(
     b1 <- as.bit(l1)
     b2 <- as.bit(l2)
 
-    expect_unary_and_binary <- function(a, b, f) {
-      expect_identical(f(!a), !f(a))
-      expect_identical(f(a & b), f(a) & f(b))
-      expect_identical(f(a | b), f(a) | f(b))
-      expect_identical(f(a == b), f(a) == f(b))
-      expect_identical(f(a != b), f(a) != f(b))
-      expect_identical(f(xor(a, b)), xor(f(a), f(b)))
-    }
-    expect_binary_typed <- function(a, b, f) {
-      expect_identical(a & b, f(a) & f(b))
-      expect_identical(a | b, f(a) | f(b))
-      expect_identical(a == b, f(a) == f(b))
-      expect_identical(a != b, f(a) != f(b))
-      expect_identical(xor(a, b), xor(f(a), f(b)))
-    }
-
-    expect_unary_and_binary(w1, w2, as.logical)
-    expect_unary_and_binary(b1, b2, as.logical)
-    expect_binary_typed(b1, w2, as.bit)
-    expect_binary_typed(w1, b2, as.bit)
-    expect_binary_typed(b1, l2, as.logical)
-    expect_binary_typed(l1, b2, as.logical)
-    expect_binary_typed(l1, w2, as.logical)
-    expect_binary_typed(w1, l2, as.logical)
+    expect_bool_ops(w1, w2, l1, l2)
+    expect_bool_ops(b1, b2, l1, l2)
+    expect_binary_bool_ops(b1, w2, as.bit)
+    expect_binary_bool_ops(w1, b2, as.bit)
+    expect_binary_bool_ops(b1, l2, as.logical)
+    expect_binary_bool_ops(l1, b2, as.logical)
+    expect_binary_bool_ops(l1, w2, as.logical)
+    expect_binary_bool_ops(w1, l2, as.logical)
   },
   .cases = bool_op_cases
 )
