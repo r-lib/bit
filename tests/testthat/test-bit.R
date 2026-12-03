@@ -660,9 +660,14 @@ test_that("bitwhich() validates arguments and edge cases", {
   expect_identical(as.logical(bitwhich(4L, FALSE, poslength = 0L)), rep(FALSE, 4L))
   expect_identical(as.logical(bitwhich(4L, c(1L, 3L), poslength = 2L)), c(TRUE, FALSE, TRUE, FALSE))
   expect_identical(
+    as.logical(bitwhich(4L, c(1L, 2L, 3L), poslength = 3L)),
+    c(TRUE, TRUE, TRUE, FALSE)
+  )
+  expect_identical(
     as.logical(bitwhich(4L, c(-4L, -2L), poslength = 2L)),
     c(TRUE, FALSE, TRUE, FALSE)
   )
+  expect_identical(as.logical(bitwhich(4L, -4L, poslength = 3L)), c(TRUE, TRUE, TRUE, FALSE))
 })
 
 test_that("[.bit handles bit/bitwhich subscripts, sparse negatives, and invalid inputs", {
