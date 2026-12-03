@@ -215,6 +215,8 @@ patrick::with_parameters_test_that(
 )
 
 test_that("unary merge_* functions handle empty inputs and ordered factors", {
+  expect_identical(merge_unique(integer()), integer())
+  expect_identical(merge_unique(integer(), revx = TRUE), integer())
   expect_identical(merge_first(integer()), NA_integer_)
   expect_identical(merge_first(integer(), revx = TRUE), NA_integer_)
   expect_identical(merge_last(integer()), NA_integer_)
@@ -296,7 +298,6 @@ patrick::with_parameters_test_that(
   "merge_firstin/lastin/firstnotin/lastnotin work across revx/revy:",
   {
     rng <- if (revx) c(-7L, -2L) else c(2L, 7L)
-    r_obj <- ri(rng[1L], rng[2L], if (revx) NA else 10L)
 
     y_mid <- c(1L, 4L, 5L, 9L)
     y_full <- 1:8
@@ -328,10 +329,53 @@ patrick::with_parameters_test_that(
     expect_identical(merge_lastnotin(rng, integer(), revx = revx, revy = revy), 7L)
 
     if (!revx) {
+      r_obj <- ri(rng[1L], rng[2L], 10L)
       expect_identical(merge_firstin(r_obj, conv(y_mid), revy = revy), 4L)
       expect_identical(merge_lastin(r_obj, conv(y_mid), revy = revy), 5L)
       expect_identical(merge_firstnotin(r_obj, conv(y_mid), revy = revy), 2L)
       expect_identical(merge_lastnotin(r_obj, conv(y_mid), revy = revy), 7L)
+    }
+  },
+  .cases = expand.grid(revx = c(FALSE, TRUE), revy = c(FALSE, TRUE))
+)
+
+patrick::with_parameters_test_that(
+  "merge_union() and merge_symdiff() handle empty inputs across revx/revy:",
+  {
+    x <- c(1L, 1L, 2L)
+    rx <- if (revx) merge_rev(x) else x
+    ry <- if (revy) merge_rev(x) else x
+
+    for (method in c("unique", "exact", "all")) {
+      expected <- if (method == "unique") unique(x) else x
+      expect_identical(
+        merge_union(integer(), ry, revx = revx, revy = revy, method = method),
+        expected
+      )
+      expect_identical(
+        merge_union(rx, integer(), revx = revx, revy = revy, method = method),
+        expected
+      )
+      expect_identical(
+        merge_union(integer(), integer(), revx = revx, revy = revy, method = method),
+        integer()
+      )
+    }
+
+    for (method in c("unique", "exact")) {
+      expected <- if (method == "unique") unique(x) else x
+      expect_identical(
+        merge_symdiff(integer(), ry, revx = revx, revy = revy, method = method),
+        expected
+      )
+      expect_identical(
+        merge_symdiff(rx, integer(), revx = revx, revy = revy, method = method),
+        expected
+      )
+      expect_identical(
+        merge_symdiff(integer(), integer(), revx = revx, revy = revy, method = method),
+        integer()
+      )
     }
   },
   .cases = expand.grid(revx = c(FALSE, TRUE), revy = c(FALSE, TRUE))
@@ -343,6 +387,8 @@ test_that("merge_* functions handle disjoint ranges and validate argument types 
   expect_identical(merge_setdiff(integer(), 1:3), integer())
   expect_identical(merge_intersect(integer(), 1:3), integer())
   expect_identical(merge_symdiff(integer(), 1:3, method = "exact"), 1:3)
+  expect_identical(merge_symdiff(1:2, 1:4, method = "exact"), 3:4)
+  expect_identical(merge_symdiff(1:4, 1:2, method = "exact"), 3:4)
   expect_identical(merge_symdiff(1:3, integer(), method = "exact"), 1:3)
 
   for (fn in list(

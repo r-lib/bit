@@ -360,7 +360,7 @@ test_that("bit_sort_unique() handles huge integer ranges and multi-word decreasi
 test_that("bit_in() covers empty, sparse fallback, and multi-word C paths", {
   expect_identical(as.logical(bit_in(integer(), 1:5)), logical())
   expect_identical(as.logical(bit_in(1:3, integer())), rep(FALSE, 3L))
-  expect_identical(as.logical(bit_in(c(NA_integer_, NA_integer_), c(NA_integer_))), c(TRUE, TRUE))
+  expect_identical(as.logical(bit_in(c(NA_integer_, NA_integer_), NA_integer_)), c(TRUE, TRUE))
   expect_identical(bit_in(c(1L, 1000L), c(1L, 500L), retFUN = as.logical), c(TRUE, FALSE))
 
   x_long <- c(1:40, NA_integer_, 100L)
