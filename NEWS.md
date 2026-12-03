@@ -16,6 +16,8 @@
 
 1. `merge_symdiff()`, `merge_union()`, and `merge_unique()` handle empty inputs without dropping elements or accessing out-of-bounds memory, #74.
 
+1. `bit_union()`, `bit_intersect()`, and `bit_symdiff()` handle empty and all-`NA` inputs without erroring on `NA` range comparisons, #75.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).

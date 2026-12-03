@@ -492,3 +492,23 @@ test_that("bit_in() and bit_rangediff() validate non-integer arguments", {
   expect_error(bit_in(1L, 1), "table must be integer")
   expect_error(bit_rangediff(c(1L, 5L), 1), "y must be integer")
 })
+
+patrick::with_parameters_test_that(
+  "bit setops handle empty and all-NA inputs (#75):",
+  {
+    expect_identical(bit_union(x, y), union(x, y))
+    expect_identical(bit_intersect(x, y), intersect(x, y))
+    expect_identical(bit_setdiff(x, y), setdiff(x, y))
+    expect_identical(bit_symdiff(x, y), symdiff(x, y))
+    expect_identical(bit_setequal(x, y), setequal(x, y))
+  },
+  .cases = patrick::cases(
+    both_empty = list(x = integer(), y = integer()),
+    x_empty = list(x = integer(), y = 1:3),
+    y_empty = list(x = 1:3, y = integer()),
+    both_na = list(x = NA_integer_, y = c(NA_integer_, NA_integer_)),
+    x_na = list(x = NA_integer_, y = 1:3),
+    y_na = list(x = 1:3, y = NA_integer_),
+    empty_na = list(x = integer(), y = NA_integer_)
+  )
+)
