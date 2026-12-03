@@ -57,10 +57,7 @@ bit <- function(length=0L) {
     n <- length %/% .BITS + 1L
   else
     n <- length %/% .BITS
-  if (.BITS == 64L)
-    x <- integer(2L * n)
-  else
-    x <- integer(n)
+  x <- integer(n)
   #physical(x) <- list(vmode="boolean")
   #virtual(x)  <- list(Length=length)
   #class(x) <- "bit"
@@ -2687,10 +2684,7 @@ in.bitwhich <- function(x, table, is.unsorted=NULL) {
         if (i[1] < 1L || i[2] > nx)
           stop("illegal range index 'ri'")
         if (is.logical(x)) {
-          if (length(x))
-            ret <- rep(copy_vector(x), i[2] - i[1] + 1L)
-          else
-            ret <- rep(NA, i[2] - i[1] + 1L)
+          ret <- rep(copy_vector(x), i[2] - i[1] + 1L)
         } else {
           #y <- unclass(x)
           y <- bitwhich_representation(x)
@@ -3035,4 +3029,4 @@ print.virtual <- function(x, ...) {
 }
 
 # not exported - just here to avoid cross calling the dll from ff
-R_bit_as_hi <- function(x, range, offset) .Call(C_R_bit_as_hi, x, range, offset)
+R_bit_as_hi <- function(x, range, offset) .Call(C_R_bit_as_hi, x, range, offset) # nocov

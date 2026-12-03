@@ -37,7 +37,7 @@ repeat.time <- function(expr, gcFirst = TRUE, minSec=0.5, envir=parent.frame()) 
     y[1L:3L]
   }
   if (!exists("proc.time"))
-    return(rep(NA_real_, 5L))
+    return(rep(NA_real_, 5L)) # nocov
   if (gcFirst)
     gc(FALSE)
   time0 <- proc.time()
