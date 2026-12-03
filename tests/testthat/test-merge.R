@@ -340,48 +340,64 @@ patrick::with_parameters_test_that(
 )
 
 patrick::with_parameters_test_that(
-  "merge_union() and merge_symdiff() handle empty inputs across revx/revy:",
+  "merge_union() handles empty inputs across revx/revy and method:",
   {
     x <- c(1L, 1L, 2L)
     rx <- if (revx) merge_rev(x) else x
     ry <- if (revy) merge_rev(x) else x
+    expected <- if (method == "unique") unique(x) else x
 
-    for (method in c("unique", "exact", "all")) {
-      expected <- if (method == "unique") unique(x) else x
-      expect_identical(
-        merge_union(integer(), ry, revx = revx, revy = revy, method = method),
-        expected
-      )
-      expect_identical(
-        merge_union(rx, integer(), revx = revx, revy = revy, method = method),
-        expected
-      )
-      expect_identical(
-        merge_union(integer(), integer(), revx = revx, revy = revy, method = method),
-        integer()
-      )
-    }
-
-    for (method in c("unique", "exact")) {
-      expected <- if (method == "unique") unique(x) else x
-      expect_identical(
-        merge_symdiff(integer(), ry, revx = revx, revy = revy, method = method),
-        expected
-      )
-      expect_identical(
-        merge_symdiff(rx, integer(), revx = revx, revy = revy, method = method),
-        expected
-      )
-      expect_identical(
-        merge_symdiff(integer(), integer(), revx = revx, revy = revy, method = method),
-        integer()
-      )
-    }
+    expect_identical(
+      merge_union(integer(), ry, revx = revx, revy = revy, method = method),
+      expected
+    )
+    expect_identical(
+      merge_union(rx, integer(), revx = revx, revy = revy, method = method),
+      expected
+    )
+    expect_identical(
+      merge_union(integer(), integer(), revx = revx, revy = revy, method = method),
+      integer()
+    )
   },
-  .cases = expand.grid(revx = c(FALSE, TRUE), revy = c(FALSE, TRUE))
+  .cases = expand.grid(
+    revx = c(FALSE, TRUE),
+    revy = c(FALSE, TRUE),
+    method = c("unique", "exact", "all"),
+    stringsAsFactors = FALSE
+  )
 )
 
-test_that("merge_* functions handle disjoint ranges and validate argument types and methods", {
+patrick::with_parameters_test_that(
+  "merge_symdiff() handles empty inputs across revx/revy and method:",
+  {
+    x <- c(1L, 1L, 2L)
+    rx <- if (revx) merge_rev(x) else x
+    ry <- if (revy) merge_rev(x) else x
+    expected <- if (method == "unique") unique(x) else x
+
+    expect_identical(
+      merge_symdiff(integer(), ry, revx = revx, revy = revy, method = method),
+      expected
+    )
+    expect_identical(
+      merge_symdiff(rx, integer(), revx = revx, revy = revy, method = method),
+      expected
+    )
+    expect_identical(
+      merge_symdiff(integer(), integer(), revx = revx, revy = revy, method = method),
+      integer()
+    )
+  },
+  .cases = expand.grid(
+    revx = c(FALSE, TRUE),
+    revy = c(FALSE, TRUE),
+    method = c("unique", "exact"),
+    stringsAsFactors = FALSE
+  )
+)
+
+test_that("merge_* functions handle disjoint ranges and exact symdiff", {
   expect_identical(merge_rangesect(c(2L, 4L), c(5L, 6L)), integer())
   expect_identical(merge_rangediff(c(2L, 4L), c(5L, 6L)), 2:4)
   expect_identical(merge_setdiff(integer(), 1:3), integer())
@@ -390,30 +406,41 @@ test_that("merge_* functions handle disjoint ranges and validate argument types 
   expect_identical(merge_symdiff(1:2, 1:4, method = "exact"), 3:4)
   expect_identical(merge_symdiff(1:4, 1:2, method = "exact"), 3:4)
   expect_identical(merge_symdiff(1:3, integer(), method = "exact"), 1:3)
-
-  for (fn in list(
-    merge_duplicated, merge_anyDuplicated, merge_sumDuplicated,
-    merge_unique, merge_first, merge_last
-  )) {
-    expect_error(fn(1), "x must be integer")
-  }
-
-  for (fn in list(
-    merge_match, merge_in, merge_notin, merge_union,
-    merge_setdiff, merge_symdiff, merge_intersect, merge_setequal
-  )) {
-    expect_error(fn(1, 1L), "x must be integer")
-    expect_error(fn(1L, 1), "y must be integer")
-  }
-
-  for (fn in list(
-    merge_rangein, merge_rangenotin, merge_rangesect, merge_rangediff,
-    merge_firstin, merge_lastin, merge_firstnotin, merge_lastnotin
-  )) {
-    expect_error(fn(c(1L, 3L), 1), "y must be integer")
-  }
-
-  for (fn in list(merge_setdiff, merge_symdiff, merge_intersect, merge_setequal)) {
-    expect_error(fn(1:2, 1:2, method = "bad"), "illegal method")
-  }
 })
+
+patrick::with_parameters_test_that(
+  "unary merge_* functions validate x:",
+  expect_error(match.fun(fn)(1), "x must be integer"),
+  fn = c(
+    "merge_duplicated", "merge_anyDuplicated", "merge_sumDuplicated",
+    "merge_unique", "merge_first", "merge_last"
+  )
+)
+
+patrick::with_parameters_test_that(
+  "binary merge_* functions validate x and y:",
+  {
+    fun <- match.fun(fn)
+    expect_error(fun(1, 1L), "x must be integer")
+    expect_error(fun(1L, 1), "y must be integer")
+  },
+  fn = c(
+    "merge_match", "merge_in", "merge_notin", "merge_union",
+    "merge_setdiff", "merge_symdiff", "merge_intersect", "merge_setequal"
+  )
+)
+
+patrick::with_parameters_test_that(
+  "merge_range* and merge_*in functions validate y:",
+  expect_error(match.fun(fn)(c(1L, 3L), 1), "y must be integer"),
+  fn = c(
+    "merge_rangein", "merge_rangenotin", "merge_rangesect", "merge_rangediff",
+    "merge_firstin", "merge_lastin", "merge_firstnotin", "merge_lastnotin"
+  )
+)
+
+patrick::with_parameters_test_that(
+  "binary merge_* functions validate method:",
+  expect_error(match.fun(fn)(1:2, 1:2, method = "bad"), "illegal method"),
+  fn = c("merge_setdiff", "merge_symdiff", "merge_intersect", "merge_setequal")
+)

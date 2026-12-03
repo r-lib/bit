@@ -289,32 +289,36 @@ test_that("range_sortna() handles factors and validates arguments (#49)", {
 })
 
 patrick::with_parameters_test_that(
-  "quicksort2(), quicksort3(), countsort(), and bitsort() work on large and edge-case inputs:",
+  "sorting algorithms work on large and edge-case inputs:",
   {
+    fun <- match.fun(fn)
     set.seed(42L)
     x_large <- c(NA_integer_, sample(25L, 80L, replace = TRUE), NA_integer_)
     expected <- sort.int(x_large, na.last = na.last, method = "quick")
-
-    expect_identical(quicksort2(x_large, na.last = na.last), expected)
-    expect_identical(quicksort3(x_large, na.last = na.last), expected)
-    expect_identical(countsort(x_large, na.last = na.last), expected)
-    expect_identical(bitsort(x_large, na.last = na.last), expected)
-
-    x_wide <- c(NA_integer_, rep(sample(45L), 3L), NA_integer_)
-    exp_wide <- sort.int(x_wide, na.last = na.last, method = "quick")
-    expect_identical(bitsort(x_wide, na.last = na.last, depth = 1L), exp_wide)
-    expect_identical(bitsort(x_wide, na.last = na.last, depth = 2L), exp_wide)
-    expect_identical(bitsort(x_wide, na.last = na.last, depth = 3L), exp_wide)
+    expect_identical(fun(x_large, na.last = na.last), expected)
 
     all_na <- c(NA_integer_, NA_integer_)
     exp_na <- if (is.na(na.last)) integer() else all_na
-    for (fn in list(quicksort2, quicksort3, countsort, bitsort)) {
-      expect_identical(fn(integer(), na.last = na.last), integer())
-      expect_identical(fn(all_na, na.last = na.last), exp_na)
-      expect_identical(fn(1:5, na.last = na.last), 1:5)
-    }
+    expect_identical(fun(integer(), na.last = na.last), integer())
+    expect_identical(fun(all_na, na.last = na.last), exp_na)
+    expect_identical(fun(1:5, na.last = na.last), 1:5)
   },
-  na.last = c(NA, FALSE, TRUE)
+  .cases = expand.grid(
+    fn = c("quicksort2", "quicksort3", "countsort", "bitsort"),
+    na.last = c(NA, FALSE, TRUE),
+    stringsAsFactors = FALSE
+  )
+)
+
+patrick::with_parameters_test_that(
+  "bitsort() works across recursion depths and na.last:",
+  {
+    set.seed(42L)
+    x_wide <- c(NA_integer_, rep(sample(45L), 3L), NA_integer_)
+    exp_wide <- sort.int(x_wide, na.last = na.last, method = "quick")
+    expect_identical(bitsort(x_wide, na.last = na.last, depth = depth), exp_wide)
+  },
+  .cases = expand.grid(depth = 1:3, na.last = c(NA, FALSE, TRUE))
 )
 
 test_that("bit_sort() covers all density/range dispatch paths and errors", {
@@ -339,20 +343,24 @@ test_that("bit_sort() covers all density/range dispatch paths and errors", {
   expect_identical(bit_sort(x_dense), sort.int(x_dense, method = "quick"))
 })
 
-test_that("bit_sort_unique() handles huge integer ranges and multi-word decreasing results", {
-  x_huge <- c(.Machine$integer.max, 0L, -.Machine$integer.max, 0L, NA_integer_)
-  for (dec in c(FALSE, TRUE)) {
-    for (nl in c(NA, FALSE, TRUE)) {
-      for (dup in c(TRUE, FALSE)) {
-        x_in <- if (dup) x_huge else unique(x_huge)
-        expect_identical(
-          bit_sort_unique(x_in, decreasing = dec, na.last = nl, has.dup = dup),
-          sort(unique(x_in), decreasing = dec, na.last = nl)
-        )
-      }
-    }
-  }
+patrick::with_parameters_test_that(
+  "bit_sort_unique() handles huge integer ranges:",
+  {
+    x_huge <- c(.Machine$integer.max, 0L, -.Machine$integer.max, 0L, NA_integer_)
+    x_in <- if (has.dup) x_huge else unique(x_huge)
+    expect_identical(
+      bit_sort_unique(x_in, decreasing = decreasing, na.last = na.last, has.dup = has.dup),
+      sort(unique(x_in), decreasing = decreasing, na.last = na.last)
+    )
+  },
+  .cases = expand.grid(
+    decreasing = c(FALSE, TRUE),
+    na.last = c(NA, FALSE, TRUE),
+    has.dup = c(TRUE, FALSE)
+  )
+)
 
+test_that("bit_sort_unique() handles multi-word decreasing results", {
   x_wide <- sample(70L)
   expect_identical(bit_sort_unique(x_wide, decreasing = TRUE), 70:1)
 })
@@ -475,19 +483,28 @@ test_that("bit_rangediff() covers multi-word C paths and sparse fallback", {
   expect_identical(bit_rangediff(c(200L, 1L), c(10L, 50L)), setdiff(200:1, c(10L, 50L)))
 })
 
-test_that("bitsort family validates non-integer arguments", {
-  for (fn in list(
-    range_na, range_nanozero, quicksort2, quicksort3, countsort, bitsort,
-    bit_sort, bit_sort_unique, bit_unique, bit_duplicated,
-    bit_anyDuplicated, bit_sumDuplicated
-  )) {
-    expect_error(fn(1), "x must be integer")
-  }
+patrick::with_parameters_test_that(
+  "unary bitsort functions validate non-integer x:",
+  expect_error(match.fun(fn)(1), "x must be integer"),
+  fn = c(
+    "range_na", "range_nanozero", "quicksort2", "quicksort3", "countsort", "bitsort",
+    "bit_sort", "bit_sort_unique", "bit_unique", "bit_duplicated",
+    "bit_anyDuplicated", "bit_sumDuplicated"
+  )
+)
+
+patrick::with_parameters_test_that(
+  "binary bit setops validate non-integer x and y:",
+  {
+    fun <- match.fun(fn)
+    expect_error(fun(1, 1L), "x must be integer")
+    expect_error(fun(1L, 1), "y must be integer")
+  },
+  fn = c("bit_union", "bit_intersect", "bit_setdiff", "bit_symdiff", "bit_setequal")
+)
+
+test_that("bit_in() and bit_rangediff() validate non-integer arguments", {
   expect_error(bit_in(1, 1L), "x must be integer")
   expect_error(bit_in(1L, 1), "table must be integer")
-  for (fn in list(bit_union, bit_intersect, bit_setdiff, bit_symdiff, bit_setequal)) {
-    expect_error(fn(1, 1L), "x must be integer")
-    expect_error(fn(1L, 1), "y must be integer")
-  }
   expect_error(bit_rangediff(c(1L, 5L), 1), "y must be integer")
 })
