@@ -585,3 +585,39 @@ test_that("as.integer method for bit works", {
 test_that("sum() works for bits", {
   expect_identical(sum(bit()), 0L)
 })
+
+test_that("xor.logical() preserves dimensions and names, and matches base::xor()", {
+  m <- matrix(c(TRUE, FALSE, TRUE, NA), nrow = 2L, dimnames = list(c("r1", "r2"), c("c1", "c2")))
+  m2 <- matrix(c(FALSE, FALSE, TRUE, TRUE), nrow = 2L)
+  expect_identical(xor(m, m), base::xor(m, m))
+  expect_identical(xor(m, m2), base::xor(m, m2))
+  expect_identical(xor(m, TRUE), base::xor(m, TRUE))
+  expect_identical(xor(TRUE, m), base::xor(TRUE, m))
+
+  a <- array(c(TRUE, FALSE), dim = c(2L, 2L, 2L))
+  expect_identical(xor(a, a), base::xor(a, a))
+
+  v <- c(a = TRUE, b = FALSE, c = NA)
+  expect_identical(xor(v, c(TRUE, TRUE, FALSE)), base::xor(v, c(TRUE, TRUE, FALSE)))
+
+  # Mixed logical + numeric/integer matrices and booltype inputs
+  mi <- matrix(c(0L, 2L, 1L, 0L), nrow = 2L)
+  expect_identical(xor(m, mi), base::xor(m, mi))
+  expect_identical(xor(c(TRUE, FALSE, TRUE, FALSE), mi), base::xor(c(TRUE, FALSE, TRUE, FALSE), mi))
+  expect_identical(
+    xor(c(TRUE, FALSE, NA), as.bit(c(TRUE, TRUE, FALSE))),
+    c(FALSE, TRUE, NA)
+  )
+  expect_identical(
+    xor(c(TRUE, FALSE), as.bitwhich(c(TRUE, TRUE))),
+    c(FALSE, TRUE)
+  )
+})
+
+test_that("xor.default() matches base::xor() silently", {
+  m <- matrix(c(0L, 1L, 2L, 0L), nrow = 2L)
+  expect_silent(res <- xor(m, m))
+  expect_identical(res, base::xor(m, m))
+  expect_silent(res_raw <- xor(as.raw(1L), as.raw(3L)))
+  expect_identical(res_raw, base::xor(as.raw(1L), as.raw(3L)))
+})

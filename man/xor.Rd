@@ -88,7 +88,7 @@ Boolean operations on \code{\link[=bit]{bit()}} vectors are extremely fast becau
 implemented using C's bitwise operators. Boolean operations on or \code{\link[=bitwhich]{bitwhich()}}
 vectors are even faster, if they represent very skewed selections.
 
-The \code{xor} function has been made generic and \code{xor.default} has
+The \code{xor} function has been made generic and \code{xor.logical} has
 been implemented much faster than R's standard \code{\link[=xor]{xor()}}.
 This was possible because actually boolean function \code{xor} and
 comparison operator \code{!=} do the same (even with NAs), and \code{!=} is

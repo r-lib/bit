@@ -173,7 +173,7 @@ as.ri <- function(x, ...) UseMethod("as.ri")
 #' implemented using C's bitwise operators. Boolean operations on or [bitwhich()]
 #' vectors are even faster, if they represent very skewed selections.
 #'
-#' The `xor` function has been made generic and `xor.default` has
+#' The `xor` function has been made generic and `xor.logical` has
 #' been implemented much faster than R's standard [xor()].
 #' This was possible because actually boolean function `xor` and
 #' comparison operator ` != ` do the same (even with NAs), and ` != ` is
