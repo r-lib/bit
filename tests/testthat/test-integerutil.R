@@ -30,6 +30,7 @@ patrick::with_parameters_test_that(
     integer = list(x = 1:3),
     double = list(x = c(1, 2, 3)),
     complex = list(x = c(1 + 1i, 2 + 2i, 3 + 3i)),
+    character = list(x = c("a", "b", "c")),
     raw = list(x = as.raw(1:3))
   )
 )
@@ -37,10 +38,6 @@ patrick::with_parameters_test_that(
 test_that("still.identical() validates input types", {
   expect_error(still.identical(list(1L), list(1L)), "SEXP is not atomic vector")
   expect_error(still.identical(1L, 1), "vectors don't have identical type")
-  expect_error(
-    still.identical("a", "a"),
-    "Strings no longer implemented in still.identical"
-  )
 })
 
 test_that("copy_vector() copies, strips attributes, optionally reverses/negates, and validates", {

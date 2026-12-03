@@ -1,5 +1,9 @@
 # bit 4.6.99 (in development)
 
+## NEW FEATURES
+
+1. `still.identical()` supports character vectors again via `DATAPTR_RO()`.
+
 ## BUG FIXES
 
 1. Avoid some 0-length accesses in coercions to/from bit, #44.

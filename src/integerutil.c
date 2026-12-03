@@ -69,47 +69,13 @@ SEXP R_still_identical(
   , SEXP y_
 )
 {
-  SEXP ret_;
-  Rboolean ret;
   if (!isVectorAtomic(x_)) {
     error("SEXP is not atomic vector");
   }
   if (TYPEOF(x_) != TYPEOF(y_)) {
     error("vectors don't have identical type");
   }
-  //somehow is DATAPTR not declared: ret = DATAPTR(x_)==DATAPTR(y_) ? TRUE : FALSE;
-  switch (TYPEOF(x_)) {
-  case LGLSXP:
-    ret = LOGICAL(x_)==LOGICAL(y_) ? TRUE : FALSE;
-    break;
-  case INTSXP:
-    ret = INTEGER(x_)==INTEGER(y_) ? TRUE : FALSE;
-    break;
-  case REALSXP:
-    ret = REAL(x_)==REAL(y_) ? TRUE : FALSE;
-    break;
-  case CPLXSXP:
-    ret = COMPLEX(x_)==COMPLEX(y_) ? TRUE : FALSE;
-    break;
-  case STRSXP:
-    //ret = STRING_PTR(x_)==STRING_PTR(y_) ? TRUE : FALSE;
-    error("Strings no longer implemented in still.identical (STRING_PTR is disallowed by CRAN checks)");
-    break;
-  case RAWSXP:
-    ret = RAW(x_)==RAW(y_) ? TRUE : FALSE;
-    break;
-  // # nocov start
-  default:
-    error("unimplemented type in still.identical");
-  // # nocov end
-  }
-  if (LENGTH(x_)!=LENGTH(y_)){
-    ret = FALSE;
-  }
-  PROTECT( ret_ = allocVector(LGLSXP, 1) );
-  INTEGER(ret_)[0] = ret;
-  UNPROTECT(1);
-  return ret_;
+  return ScalarLogical(XLENGTH(x_) == XLENGTH(y_) && DATAPTR_RO(x_) == DATAPTR_RO(y_));
 }
 
 
