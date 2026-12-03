@@ -822,21 +822,6 @@ test_that("coercion methods cover bit, bitwhich, which, ri, and error paths", {
   expect_identical(as.integer(bit(0L)), integer())
   expect_identical(as.double(as.bit(c(FALSE, TRUE, FALSE))), c(0, 1, 0))
 
-  coercion_inputs <- list(
-    logical(),
-    c(FALSE, FALSE),
-    c(TRUE, TRUE),
-    c(TRUE, FALSE, FALSE, FALSE),
-    c(TRUE, TRUE, TRUE, FALSE)
-  )
-  for (l in coercion_inputs) {
-    w <- as.bitwhich(l)
-    expect_identical(as.integer(w), as.integer(l))
-    expect_identical(as.double(w), as.double(l))
-    expect_identical(as.logical(as.which(w)), l)
-    expect_identical(as.bitwhich(as.which(w)), w)
-  }
-
   r <- ri(2L, 4L, 5L)
   expect_identical(as.integer(r), c(0L, 1L, 1L, 1L, 0L))
   expect_identical(as.double(r), c(0, 1, 1, 1, 0))
@@ -881,6 +866,24 @@ test_that("coercion methods cover bit, bitwhich, which, ri, and error paths", {
   expect_error(as.bitwhich(b, poslength = 10L), "poslength > maxindex")
 })
 
+patrick::with_parameters_test_that(
+  "bitwhich coercions round-trip across representations:",
+  {
+    w <- as.bitwhich(l)
+    expect_identical(as.integer(w), as.integer(l))
+    expect_identical(as.double(w), as.double(l))
+    expect_identical(as.logical(as.which(w)), l)
+    expect_identical(as.bitwhich(as.which(w)), w)
+  },
+  .cases = patrick::cases(
+    empty = list(l = logical()),
+    all_false = list(l = c(FALSE, FALSE)),
+    all_true = list(l = c(TRUE, TRUE)),
+    sparse_pos = list(l = c(TRUE, FALSE, FALSE, FALSE)),
+    sparse_neg = list(l = c(TRUE, TRUE, TRUE, FALSE))
+  )
+)
+
 test_that("is.na(), zero-length boolean ops, and non-multiple recycling warnings work", {
   expect_identical(is.na(bitwhich(6L, TRUE)), bitwhich(6L, FALSE))
   expect_identical(!bit(0L), bit(0L))
@@ -920,7 +923,7 @@ test_that("is.na(), zero-length boolean ops, and non-multiple recycling warnings
   expect_identical(as.logical(res), c(FALSE, FALSE, FALSE))
 })
 
-test_that("summaries handle range arguments, anyNA, which, nobool, and multi-word bit early exits", {
+test_that("summaries handle range arguments, anyNA, which, nobool, and multi-word bit", {
   b100 <- bit(100L)
   b100[45L] <- TRUE
   expect_false(all(b100))
@@ -931,7 +934,7 @@ test_that("summaries handle range arguments, anyNA, which, nobool, and multi-wor
   b100_all[45L] <- FALSE
   expect_false(all(b100_all))
 
-  # Valid and invalid range arguments on bit
+  # Valid range arguments on bit
   b <- as.bit(c(FALSE, TRUE, TRUE, FALSE, FALSE))
   expect_true(all(b, range = c(2L, 3L)))
   expect_true(any(b, range = c(1L, 2L)))
@@ -943,34 +946,6 @@ test_that("summaries handle range arguments, anyNA, which, nobool, and multi-wor
     summary(b, range = c(2L, 4L)),
     c(`FALSE` = 1L, `TRUE` = 2L, Min. = 2L, Max. = 3L)
   )
-  for (fn in list(all, any, sum, min, max, range, summary)) {
-    expect_error(fn(b, range = c(0L, 5L)), "illegal range")
-  }
-
-  # range argument on bitwhich across all representations
-  for (l in list(
-    c(FALSE, FALSE, FALSE, FALSE, FALSE),
-    c(TRUE, TRUE, TRUE, TRUE, TRUE),
-    c(FALSE, TRUE, FALSE, FALSE, FALSE),
-    c(TRUE, TRUE, TRUE, FALSE, TRUE)
-  )) {
-    w <- as.bitwhich(l)
-    rng <- c(2L, 4L)
-    sub_l <- l[2:4]
-    expect_identical(all(w, range = rng), all(sub_l))
-    expect_identical(any(w, range = rng), any(sub_l))
-    expect_identical(sum(w, range = rng), sum(sub_l))
-    if (is.integer(unclass(w))) {
-      expect_identical(min(w, range = rng), if (any(sub_l)) which(sub_l)[1L] + 1L else NA_integer_)
-      expect_identical(
-        max(w, range = rng),
-        if (any(sub_l)) tail(which(sub_l), 1L) + 1L else NA_integer_
-      )
-    } else {
-      expect_identical(min(w, range = rng), if (all(l)) 1L else NA_integer_)
-      expect_identical(max(w, range = rng), if (all(l)) 5L else NA_integer_)
-    }
-  }
 
   # which summaries with and without range
   wh <- as.which(c(FALSE, TRUE, FALSE, TRUE, FALSE))
@@ -989,15 +964,73 @@ test_that("summaries handle range arguments, anyNA, which, nobool, and multi-wor
   expect_identical(max(wh, range = c(1L, 3L)), 2L)
   expect_identical(range(wh, range = c(2L, 4L)), c(2L, 4L))
 
-  # anyNA across booltypes and *.booltype on nobool/logical/which
+  # anyNA across booltypes and summary.booltype on which
   r <- ri(2L, 4L, 5L)
   expect_false(anyNA(b))
   expect_false(anyNA(as.bitwhich(b)))
   expect_false(anyNA(r))
-  for (obj in list(0:1, c(FALSE, TRUE), b, as.bitwhich(b), wh, r)) {
-    expect_false(anyNA.booltype(obj))
-  }
-  for (obj in list(c(0L, 1L, 0L), c(FALSE, TRUE, FALSE))) {
+  expect_identical(
+    summary.booltype(wh),
+    c(`FALSE` = 3L, `TRUE` = 2L, Min. = 2L, Max. = 4L)
+  )
+})
+
+patrick::with_parameters_test_that(
+  "bit summaries reject illegal range:",
+  {
+    b <- as.bit(c(FALSE, TRUE, TRUE, FALSE, FALSE))
+    expect_error(match.fun(fn)(b, range = c(0L, 5L)), "illegal range")
+  },
+  fn = c("all", "any", "sum", "min", "max", "range", "summary")
+)
+
+patrick::with_parameters_test_that(
+  "bitwhich summaries handle range across representations:",
+  {
+    w <- as.bitwhich(l)
+    rng <- c(2L, 4L)
+    sub_l <- l[2:4]
+    expect_identical(all(w, range = rng), all(sub_l))
+    expect_identical(any(w, range = rng), any(sub_l))
+    expect_identical(sum(w, range = rng), sum(sub_l))
+    if (is.integer(unclass(w))) {
+      expect_identical(
+        min(w, range = rng),
+        if (any(sub_l)) which(sub_l)[1L] + 1L else NA_integer_
+      )
+      expect_identical(
+        max(w, range = rng),
+        if (any(sub_l)) tail(which(sub_l), 1L) + 1L else NA_integer_
+      )
+    } else {
+      expect_identical(min(w, range = rng), if (all(l)) 1L else NA_integer_)
+      expect_identical(max(w, range = rng), if (all(l)) 5L else NA_integer_)
+    }
+  },
+  .cases = patrick::cases(
+    all_false = list(l = c(FALSE, FALSE, FALSE, FALSE, FALSE)),
+    all_true = list(l = c(TRUE, TRUE, TRUE, TRUE, TRUE)),
+    sparse_pos = list(l = c(FALSE, TRUE, FALSE, FALSE, FALSE)),
+    sparse_neg = list(l = c(TRUE, TRUE, TRUE, FALSE, TRUE))
+  )
+)
+
+patrick::with_parameters_test_that(
+  "anyNA.booltype() returns FALSE across booltype inputs:",
+  expect_false(anyNA.booltype(obj)),
+  .cases = patrick::cases(
+    integer = list(obj = 0:1),
+    logical = list(obj = c(FALSE, TRUE)),
+    bit = list(obj = as.bit(c(FALSE, TRUE, TRUE, FALSE, FALSE))),
+    bitwhich = list(obj = as.bitwhich(c(FALSE, TRUE, TRUE, FALSE, FALSE))),
+    which = list(obj = as.which(c(FALSE, TRUE, FALSE, TRUE, FALSE))),
+    ri = list(obj = ri(2L, 4L, 5L))
+  )
+)
+
+patrick::with_parameters_test_that(
+  "*.booltype() summaries handle nobool and logical inputs:",
+  {
     expect_false(all.booltype(obj))
     expect_true(any.booltype(obj))
     expect_identical(sum.booltype(obj), 1L)
@@ -1008,17 +1041,21 @@ test_that("summaries handle range arguments, anyNA, which, nobool, and multi-wor
       summary.booltype(obj),
       c(`FALSE` = 2L, `TRUE` = 1L, Min. = 2L, Max. = 2L)
     )
-  }
-  expect_identical(
-    summary.booltype(wh),
-    c(`FALSE` = 3L, `TRUE` = 2L, Min. = 2L, Max. = 4L)
+  },
+  .cases = patrick::cases(
+    integer = list(obj = c(0L, 1L, 0L)),
+    logical = list(obj = c(FALSE, TRUE, FALSE))
   )
+)
 
-  # ri rejects range parameter
-  for (fn in list(sum, min, max, range, summary)) {
-    expect_error(fn(r, range = c(1L, 3L)), "parameter 'range' allowed only for 'bit'")
-  }
-})
+patrick::with_parameters_test_that(
+  "ri summaries reject range parameter:",
+  {
+    r <- ri(2L, 4L, 5L)
+    expect_error(match.fun(fn)(r, range = c(1L, 3L)), "parameter 'range' allowed only for 'bit'")
+  },
+  fn = c("sum", "min", "max", "range", "summary")
+)
 
 test_that("[[, [[<-, [, in.bitwhich, ri(), and multi-word bit ops cover all branches", {
   # [[.bit and [[<-.bit validation & growth
