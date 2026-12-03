@@ -648,6 +648,21 @@ test_that("bitwhich() validates arguments and edge cases", {
   expect_error(bitwhich(10L, xempty = NA), "xempty must be FALSE or TRUE")
   expect_error(bitwhich(10L, xempty = c(TRUE, FALSE)), "xempty must be FALSE or TRUE")
   expect_error(bitwhich(10L, poslength = 5L), "need x with extreme poslength")
+
+  # Valid edge-case constructions via public accessors
+  expect_identical(as.logical(bitwhich(0L)), logical())
+  expect_identical(as.logical(bitwhich(0L, FALSE, poslength = 0L)), logical())
+  expect_identical(as.logical(bitwhich(4L, xempty = TRUE)), rep(TRUE, 4L))
+  expect_identical(as.logical(bitwhich(4L, xempty = FALSE)), rep(FALSE, 4L))
+  expect_identical(as.logical(bitwhich(4L, poslength = 4L)), rep(TRUE, 4L))
+  expect_identical(as.logical(bitwhich(4L, poslength = 0L)), rep(FALSE, 4L))
+  expect_identical(as.logical(bitwhich(4L, TRUE, poslength = 4L)), rep(TRUE, 4L))
+  expect_identical(as.logical(bitwhich(4L, FALSE, poslength = 0L)), rep(FALSE, 4L))
+  expect_identical(as.logical(bitwhich(4L, c(1L, 3L), poslength = 2L)), c(TRUE, FALSE, TRUE, FALSE))
+  expect_identical(
+    as.logical(bitwhich(4L, c(-4L, -2L), poslength = 2L)),
+    c(TRUE, FALSE, TRUE, FALSE)
+  )
 })
 
 test_that("[.bit handles bit/bitwhich subscripts, sparse negatives, and invalid inputs", {
