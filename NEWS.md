@@ -3,11 +3,14 @@
 ## BUG FIXES
 
 1. Avoid some 0-length accesses in coercions to/from bit, #44.
+
 1. `xor.logical()` preserves attributes such as matrix `dim`, `dimnames`, and `names`, matching `base::xor()`, #8. Thanks @seblucie for the report.
 
 ## NOTES
 
 1. `range_sortna()` now documents `decreasing = TRUE` as officially supported (matching its C implementation), #49. Thanks @SantoshMettu for the report.
+
+1. `vignette("bit-performance")` exits cleanly when {microbenchmark} is not installed, and renders substantially faster, #40.
 
 # bit 4.6.0
 
