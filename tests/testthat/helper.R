@@ -51,3 +51,144 @@ expect_same_aggregations <- function(object, expected, funs) {
   }
   invisible(object)
 }
+
+expect_bit_summaries <- function(object, expected) {
+  act_lab <- deparse1(substitute(object))
+  act_lgl <- c(all = all(object), any = any(object))
+  exp_lgl <- c(all = all(expected), any = any(expected))
+  if (any(expected)) {
+    w <- as.which(expected)
+    exp_num <- c(
+      min = min(w),
+      max = max(w),
+      range = range(w),
+      sum = sum(expected),
+      summary = c(
+        `FALSE` = length(expected) - sum(expected),
+        `TRUE` = sum(expected),
+        Min. = min(w),
+        Max. = max(w)
+      )
+    )
+  } else {
+    exp_num <- c(
+      min = NA_integer_,
+      max = NA_integer_,
+      range = c(NA_integer_, NA_integer_),
+      sum = sum(expected),
+      summary = c(
+        `FALSE` = length(expected) - sum(expected),
+        `TRUE` = sum(expected),
+        Min. = NA_integer_,
+        Max. = NA_integer_
+      )
+    )
+  }
+  act_num <- c(
+    min = min(object),
+    max = max(object),
+    range = range(object),
+    sum = sum(object),
+    summary = summary(object)
+  )
+
+  failures <- character()
+  if (!identical(act_lgl, exp_lgl)) {
+    failures <- c(
+      failures,
+      sprintf(
+        "all/any mismatch:\n  Actual:   %s\n  Expected: %s",
+        deparse1(act_lgl, width.cutoff = 80L),
+        deparse1(exp_lgl, width.cutoff = 80L)
+      )
+    )
+  }
+  if (!identical(act_num, exp_num)) {
+    failures <- c(
+      failures,
+      sprintf(
+        "min/max/range/sum/summary mismatch:\n  Actual:   %s\n  Expected: %s",
+        deparse1(act_num, width.cutoff = 80L),
+        deparse1(exp_num, width.cutoff = 80L)
+      )
+    )
+  }
+  if (length(failures)) {
+    testthat::fail(paste(
+      c(sprintf("Expected %s summaries to match logical reference:", act_lab), failures),
+      collapse = "\n"
+    ))
+  } else {
+    pass()
+  }
+  invisible(object)
+}
+
+expect_bitwhich_vector <- function(object, expected) {
+  act_lab <- deparse1(substitute(object))
+  n <- length(expected)
+  s <- sum(expected)
+  if (s == 0L) {
+    exp_vec <- FALSE
+  } else if (s == n) {
+    exp_vec <- TRUE
+  } else if (s > n %/% 2L) {
+    exp_vec <- -rev(which(!expected))
+  } else {
+    exp_vec <- which(expected)
+  }
+  act_vec <- as.vector(object)
+  if (identical(act_vec, exp_vec)) {
+    pass()
+  } else {
+    testthat::fail(sprintf(
+      "Expected as.vector(%s) to match compact bitwhich storage.\n  Actual:   %s\n  Expected: %s",
+      act_lab,
+      deparse1(act_vec, width.cutoff = 80L),
+      deparse1(exp_vec, width.cutoff = 80L)
+    ))
+  }
+  invisible(object)
+}
+
+expect_bool_ops <- function(x, x2, l, l2) {
+  act_lab <- deparse1(substitute(x))
+  act_lab2 <- deparse1(substitute(x2))
+  checks <- list(
+    "!" = list(act = as.logical(!x), exp = !l),
+    "&" = list(act = as.logical(x & x2), exp = l & l2),
+    "|" = list(act = as.logical(x | x2), exp = l | l2),
+    xor = list(act = as.logical(xor(x, x2)), exp = xor(l, l2)),
+    "!=" = list(act = as.logical(x != x2), exp = l != l2),
+    "==" = list(act = as.logical(x == x2), exp = l == l2)
+  )
+  failures <- character()
+  for (op in names(checks)) {
+    if (!identical(checks[[op]]$act, checks[[op]]$exp)) {
+      failures <- c(
+        failures,
+        sprintf(
+          "op '%s' mismatch:\n  Actual:   %s\n  Expected: %s",
+          op,
+          deparse1(checks[[op]]$act, width.cutoff = 80L),
+          deparse1(checks[[op]]$exp, width.cutoff = 80L)
+        )
+      )
+    }
+  }
+  if (length(failures)) {
+    testthat::fail(paste(
+      c(
+        sprintf(
+          "Expected boolean ops on (%s, %s) to match logical reference:",
+          act_lab, act_lab2
+        ),
+        failures
+      ),
+      collapse = "\n"
+    ))
+  } else {
+    pass()
+  }
+  invisible(x)
+}

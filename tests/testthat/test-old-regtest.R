@@ -1,50 +1,3 @@
-expect_bit_summaries <- function(l, b) {
-  testthat::expect_identical(c(all=all(b), any=any(b)), c(all=all(l), any=any(l)))
-  if (any(l)) {
-    w <- as.which(l)
-    expected <- c(
-      min=min(w),
-      max=max(w),
-      range=range(w),
-      sum=sum(l),
-      summary=c(`FALSE`=length(l) - sum(l), `TRUE`=sum(l), Min.=min(w), Max.=max(w))
-    )
-  } else {
-    expected <- c(
-      min=NA_integer_,
-      max=NA_integer_,
-      range=c(NA_integer_, NA_integer_),
-      sum=sum(l),
-      summary=c(`FALSE`=length(l) - sum(l), `TRUE`=sum(l), Min.=NA_integer_, Max.=NA_integer_)
-    )
-  }
-  actual <- c(min=min(b), max=max(b), range=range(b), sum=sum(b), summary=summary(b))
-  testthat::expect_identical(actual, expected)
-}
-
-expect_bitwhich_vector <- function(l, n) {
-  s <- sum(l)
-  if (s == 0L) {
-    expected <- FALSE
-  } else if (s == n) {
-    expected <- TRUE
-  } else if (s > n %/% 2L) {
-    expected <- -rev(which(!l))
-  } else {
-    expected <- which(l)
-  }
-  testthat::expect_identical(as.vector(as.bitwhich(as.bit(l))), expected)
-}
-
-expect_bool_ops <- function(l, l2, x, x2) {
-  testthat::expect_identical(as.logical(!x), !l)
-  testthat::expect_identical(as.logical(x & x2), l & l2)
-  testthat::expect_identical(as.logical(x | x2), l | l2)
-  testthat::expect_identical(as.logical(xor(x, x2)), xor(l, l2))
-  testthat::expect_identical(as.logical(x != x2), l != l2)
-  testthat::expect_identical(as.logical(x == x2), l == l2)
-}
-
 test_that("basic coercion and subscript regression tests for bit pass", {
   expect_identical(unattr(as.bit(c(FALSE, NA, TRUE))[]), c(FALSE, FALSE, TRUE))
 
@@ -77,15 +30,15 @@ test_that("randomized regression tests for bit and bitwhich pass", {
     l <- sample(pool, n, TRUE)
     b <- as.bit(l)
     expect_identical(as.logical(b), l)
-    expect_bit_summaries(l, b)
+    expect_bit_summaries(b, l)
 
     w <- as.which(l)
     expect_identical(as.which(as.bit(w, n)), w)
-    expect_bitwhich_vector(l, n)
+    expect_bitwhich_vector(as.bitwhich(b), l)
 
     l2 <- sample(pool, n, TRUE)
-    expect_bool_ops(l, l2, b, as.bit(l2))
-    expect_bool_ops(l, l2, as.bitwhich(l), as.bitwhich(l2))
+    expect_bool_ops(b, as.bit(l2), l, l2)
+    expect_bool_ops(as.bitwhich(l), as.bitwhich(l2), l, l2)
 
     n2 <- sample(seq_len(n), 1L)
     j <- sample(seq_len(n), n2)
