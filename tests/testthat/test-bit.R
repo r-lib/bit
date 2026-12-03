@@ -515,6 +515,14 @@ test_that("xor.default() matches base::xor() silently", {
   expect_identical(res_raw, base::xor(as.raw(1L), as.raw(3L)))
 })
 
+test_that("is.na.bit() is registered and returns all-FALSE bit vectors (#64)", {
+  expect_identical(is.na(bit(0L)), bit(0L))
+  expect_identical(is.na(bit(6L)), bit(6L))
+  expect_identical(is.na(!bit(64L)), bit(64L))
+  # Regression: bit 32 set alone has raw int32 value NA_integer_ (-2^31)
+  expect_identical(is.na(as.bit(c(rep(FALSE, 31L), TRUE))), bit(32L))
+})
+
 test_that("bitwhich() validates arguments and edge cases", {
   expect_error(bitwhich(0L, poslength = 1L), "maxindex=0 given with poslength or x")
   expect_error(bitwhich(0L, TRUE), "maxindex=0 given with poslength or x")

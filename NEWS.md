@@ -6,6 +6,8 @@
 
 1. `xor.logical()` preserves attributes such as matrix `dim`, `dimnames`, and `names`, matching `base::xor()`, #8. Thanks @seblucie for the report.
 
+1. `is.na()` now dispatches to `is.na.bit()` for `bit` vectors (returning an all-`FALSE` `bit` vector of the same length instead of inspecting the underlying `int32` storage), #64.
+
 ## NOTES
 
 1. `range_sortna()` now documents `decreasing = TRUE` as officially supported (matching its C implementation), #49. Thanks @SantoshMettu for the report.
