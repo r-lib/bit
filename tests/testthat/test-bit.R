@@ -507,12 +507,6 @@ test_that("subscript operations work", {
 })
 
 
-expect_same_aggregations <- function(x, y, funs) {
-  for (s in names(funs)) {
-    testthat::expect_identical(funs[[s]](x), funs[[s]](y))
-  }
-}
-
 agg_min <- function(x) {
   if (booltype(x) != "logical") return(min(x))
   if (!any(x)) return(NA_integer_)
@@ -564,10 +558,10 @@ test_that("aggregation functions work", {
       for (a in names(A)) {
         if (i == "not" && a %in% c("which", "ri")) next
         y <- I[[i]](A[[a]](D[[d]]))
-        expect_same_aggregations(x, y, S1)
+        expect_same_aggregations(y, x, S1)
         if (a != "which") {
-          expect_same_aggregations(x, y, S2)
-          expect_same_aggregations(x, y, S3)
+          expect_same_aggregations(y, x, S2)
+          expect_same_aggregations(y, x, S3)
         }
       }
     }
