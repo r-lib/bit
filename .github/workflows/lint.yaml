@@ -22,6 +22,7 @@ jobs:
         with:
           extra-packages: |
             r-lib/lintr
+            any::cyclocomp
             local::.
           needs: lint
 
