@@ -18,6 +18,8 @@
 
 1. `bit_union()`, `bit_intersect()`, and `bit_symdiff()` handle empty and all-`NA` inputs without erroring on `NA` range comparisons, #75.
 
+1. `bit_intersect()`, `bit_symdiff()`, and `bit_union()` handle `NA` properly when inputs have disjoint non-`NA` ranges, #76.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
