@@ -175,3 +175,199 @@ patrick::with_parameters_test_that(
   },
   .cases = expand.grid(i = 1:12, revx = c(FALSE, TRUE), revy = c(FALSE, TRUE))
 )
+
+test_that("merge_rev() reverses and negates supported atomic types and validates input", {
+  expect_identical(merge_rev(1:5), -5:-1)
+  expect_identical(merge_rev(integer()), integer())
+  expect_identical(merge_rev(c(1.5, -2.5, 3)), c(-3, 2.5, -1.5))
+  expect_identical(merge_rev(c(FALSE, FALSE, TRUE)), c(FALSE, TRUE, TRUE))
+
+  expect_error(merge_rev("a"), "non-implemented type in merge_rev")
+  expect_error(merge_rev(1 + 1i), "non-implemented type in merge_rev")
+  expect_error(merge_rev(as.raw(1L)), "non-implemented type in merge_rev")
+})
+
+test_that("symdiff() computes symmetric difference", {
+  expect_identical(symdiff(c(1L, 2L, 2L), c(2L, 3L)), c(1L, 3L))
+  expect_identical(symdiff(1:3, 1:3), integer())
+  expect_identical(symdiff(1:2, 3:4), 1:4)
+})
+
+patrick::with_parameters_test_that(
+  "unary merge_* duplicate and endpoint functions work:",
+  {
+    x_in <- if (revx) merge_rev(x) else x
+    expect_identical(merge_unique(x_in, revx = revx), unique(x))
+    expect_identical(merge_duplicated(x_in, revx = revx), duplicated(x))
+    expect_identical(merge_anyDuplicated(x_in, revx = revx), anyDuplicated(x) > 0L)
+    expect_identical(merge_sumDuplicated(x_in, revx = revx), sum(duplicated(x)))
+    expect_identical(merge_first(x_in, revx = revx), x[1L])
+    expect_identical(merge_last(x_in, revx = revx), x[length(x)])
+  },
+  .cases = patrick::cases(
+    unique_fwd = list(x = 1:5, revx = FALSE),
+    unique_rev = list(x = 1:5, revx = TRUE),
+    dups_fwd = list(x = c(1L, 1L, 2L, 3L, 3L, 3L), revx = FALSE),
+    dups_rev = list(x = c(1L, 1L, 2L, 3L, 3L, 3L), revx = TRUE),
+    single_fwd = list(x = 7L, revx = FALSE),
+    single_rev = list(x = 7L, revx = TRUE)
+  )
+)
+
+test_that("unary merge_* functions handle empty inputs and ordered factors", {
+  expect_identical(merge_first(integer()), NA_integer_)
+  expect_identical(merge_first(integer(), revx = TRUE), NA_integer_)
+  expect_identical(merge_last(integer()), NA_integer_)
+  expect_identical(merge_last(integer(), revx = TRUE), NA_integer_)
+  expect_identical(merge_duplicated(integer()), logical())
+  expect_false(merge_anyDuplicated(integer()))
+  expect_identical(merge_sumDuplicated(integer()), 0L)
+
+  ord <- ordered(c("a", "a", "b", "c"))
+  expect_identical(merge_unique(ord), 1:3)
+  expect_identical(merge_duplicated(ord), c(FALSE, TRUE, FALSE, FALSE))
+  expect_true(merge_anyDuplicated(ord))
+  expect_identical(merge_sumDuplicated(ord), 1L)
+  expect_identical(merge_first(ord), 1L)
+  expect_identical(merge_last(ord), 3L)
+})
+
+patrick::with_parameters_test_that(
+  "merge_match(), merge_in(), and merge_notin() work across revx/revy:",
+  {
+    x <- c(1L, 2L, 3L, 3L, 5L, 8L, 9L)
+    y <- c(2L, 3L, 3L, 4L, 6L, 7L)
+    rx <- if (revx) merge_rev(x) else x
+    ry <- if (revy) merge_rev(y) else y
+
+    expect_identical(merge_match(rx, ry, revx = revx, revy = revy), match(x, y))
+    expect_identical(
+      merge_match(rx, ry, revx = revx, revy = revy, nomatch = 0L),
+      match(x, y, nomatch = 0L)
+    )
+    expect_identical(merge_in(rx, ry, revx = revx, revy = revy), x %in% y)
+    expect_identical(merge_notin(rx, ry, revx = revx, revy = revy), !(x %in% y))
+
+    # Empty y exercises trailing unmatched loop
+    expect_identical(merge_match(rx, integer(), revx = revx, revy = revy), rep(NA_integer_, 7L))
+    expect_identical(merge_in(rx, integer(), revx = revx, revy = revy), rep(FALSE, 7L))
+    expect_identical(merge_notin(rx, integer(), revx = revx, revy = revy), rep(TRUE, 7L))
+
+    # x fully exhausted before y
+    x_small <- 1:3
+    rx_small <- if (revx) merge_rev(x_small) else x_small
+    expect_identical(merge_match(rx_small, ry, revx = revx, revy = revy), match(x_small, y))
+    expect_identical(merge_in(rx_small, ry, revx = revx, revy = revy), x_small %in% y)
+    expect_identical(merge_notin(rx_small, ry, revx = revx, revy = revy), !(x_small %in% y))
+  },
+  .cases = expand.grid(revx = c(FALSE, TRUE), revy = c(FALSE, TRUE))
+)
+
+patrick::with_parameters_test_that(
+  "merge_setequal() works for unique and exact methods across revx/revy:",
+  {
+    x <- c(1L, 2L, 2L, 3L)
+    y_uniq <- c(1L, 2L, 3L)
+    y_diff <- c(1L, 2L, 4L)
+    y_short <- c(1L, 2L)
+
+    rx <- if (revx) merge_rev(x) else x
+    ry_same <- if (revy) merge_rev(x) else x
+    ry_uniq <- if (revy) merge_rev(y_uniq) else y_uniq
+    ry_diff <- if (revy) merge_rev(y_diff) else y_diff
+    ry_short <- if (revy) merge_rev(y_short) else y_short
+
+    expect_true(merge_setequal(rx, ry_same, revx = revx, revy = revy, method = "unique"))
+    expect_true(merge_setequal(rx, ry_uniq, revx = revx, revy = revy, method = "unique"))
+    expect_false(merge_setequal(rx, ry_diff, revx = revx, revy = revy, method = "unique"))
+    expect_false(merge_setequal(rx, ry_short, revx = revx, revy = revy, method = "unique"))
+    expect_true(merge_setequal(integer(), integer(), revx = revx, revy = revy, method = "unique"))
+    expect_false(merge_setequal(rx, integer(), revx = revx, revy = revy, method = "unique"))
+
+    expect_true(merge_setequal(rx, ry_same, revx = revx, revy = revy, method = "exact"))
+    expect_false(merge_setequal(rx, ry_uniq, revx = revx, revy = revy, method = "exact"))
+    expect_false(merge_setequal(rx, ry_diff, revx = revx, revy = revy, method = "exact"))
+    expect_true(merge_setequal(integer(), integer(), revx = revx, revy = revy, method = "exact"))
+  },
+  .cases = expand.grid(revx = c(FALSE, TRUE), revy = c(FALSE, TRUE))
+)
+
+patrick::with_parameters_test_that(
+  "merge_firstin/lastin/firstnotin/lastnotin work across revx/revy:",
+  {
+    rng <- if (revx) c(-7L, -2L) else c(2L, 7L)
+    r_obj <- ri(rng[1L], rng[2L], if (revx) NA else 10L)
+
+    y_mid <- c(1L, 4L, 5L, 9L)
+    y_full <- 1:8
+    y_low <- c(0L, 1L)
+    y_high <- c(8L, 9L)
+    y_straddle <- c(1L, 9L)
+    y_prefix <- 2:4
+
+    conv <- function(v) if (revy) merge_rev(v) else v
+
+    expect_identical(merge_firstin(rng, conv(y_mid), revx = revx, revy = revy), 4L)
+    expect_identical(merge_lastin(rng, conv(y_mid), revx = revx, revy = revy), 5L)
+    expect_identical(merge_firstin(rng, conv(y_low), revx = revx, revy = revy), NA_integer_)
+    expect_identical(merge_lastin(rng, conv(y_low), revx = revx, revy = revy), NA_integer_)
+    expect_identical(merge_firstin(rng, conv(y_high), revx = revx, revy = revy), NA_integer_)
+    expect_identical(merge_lastin(rng, conv(y_high), revx = revx, revy = revy), NA_integer_)
+    expect_identical(merge_firstin(rng, conv(y_straddle), revx = revx, revy = revy), NA_integer_)
+    expect_identical(merge_lastin(rng, conv(y_straddle), revx = revx, revy = revy), NA_integer_)
+    expect_identical(merge_firstin(rng, integer(), revx = revx, revy = revy), NA_integer_)
+    expect_identical(merge_lastin(rng, integer(), revx = revx, revy = revy), NA_integer_)
+
+    expect_identical(merge_firstnotin(rng, conv(y_mid), revx = revx, revy = revy), 2L)
+    expect_identical(merge_lastnotin(rng, conv(y_mid), revx = revx, revy = revy), 7L)
+    expect_identical(merge_firstnotin(rng, conv(y_prefix), revx = revx, revy = revy), 5L)
+    expect_identical(merge_lastnotin(rng, conv(y_prefix), revx = revx, revy = revy), 7L)
+    expect_identical(merge_firstnotin(rng, conv(y_full), revx = revx, revy = revy), NA_integer_)
+    expect_identical(merge_lastnotin(rng, conv(y_full), revx = revx, revy = revy), NA_integer_)
+    expect_identical(merge_firstnotin(rng, integer(), revx = revx, revy = revy), 2L)
+    expect_identical(merge_lastnotin(rng, integer(), revx = revx, revy = revy), 7L)
+
+    if (!revx) {
+      expect_identical(merge_firstin(r_obj, conv(y_mid), revy = revy), 4L)
+      expect_identical(merge_lastin(r_obj, conv(y_mid), revy = revy), 5L)
+      expect_identical(merge_firstnotin(r_obj, conv(y_mid), revy = revy), 2L)
+      expect_identical(merge_lastnotin(r_obj, conv(y_mid), revy = revy), 7L)
+    }
+  },
+  .cases = expand.grid(revx = c(FALSE, TRUE), revy = c(FALSE, TRUE))
+)
+
+test_that("merge_* functions handle disjoint ranges and validate argument types and methods", {
+  expect_identical(merge_rangesect(c(2L, 4L), c(5L, 6L)), integer())
+  expect_identical(merge_rangediff(c(2L, 4L), c(5L, 6L)), 2:4)
+  expect_identical(merge_setdiff(integer(), 1:3), integer())
+  expect_identical(merge_intersect(integer(), 1:3), integer())
+  expect_identical(merge_symdiff(integer(), 1:3, method = "exact"), 1:3)
+  expect_identical(merge_symdiff(1:3, integer(), method = "exact"), 1:3)
+
+  for (fn in list(
+    merge_duplicated, merge_anyDuplicated, merge_sumDuplicated,
+    merge_unique, merge_first, merge_last
+  )) {
+    expect_error(fn(1), "x must be integer")
+  }
+
+  for (fn in list(
+    merge_match, merge_in, merge_notin, merge_union,
+    merge_setdiff, merge_symdiff, merge_intersect, merge_setequal
+  )) {
+    expect_error(fn(1, 1L), "x must be integer")
+    expect_error(fn(1L, 1), "y must be integer")
+  }
+
+  for (fn in list(
+    merge_rangein, merge_rangenotin, merge_rangesect, merge_rangediff,
+    merge_firstin, merge_lastin, merge_firstnotin, merge_lastnotin
+  )) {
+    expect_error(fn(c(1L, 3L), 1), "y must be integer")
+  }
+
+  for (fn in list(merge_setdiff, merge_symdiff, merge_intersect, merge_setequal)) {
+    expect_error(fn(1:2, 1:2, method = "bad"), "illegal method")
+  }
+})

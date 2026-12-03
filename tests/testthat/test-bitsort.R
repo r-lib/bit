@@ -287,3 +287,207 @@ test_that("range_sortna() handles factors and validates arguments (#49)", {
   )
   expect_error(range_sortna(1:3, decreasing = "bad"), "decreasing must be scalar FALSE or TRUE")
 })
+
+patrick::with_parameters_test_that(
+  "quicksort2(), quicksort3(), countsort(), and bitsort() work on large and edge-case inputs:",
+  {
+    set.seed(42L)
+    x_large <- c(NA_integer_, sample(25L, 80L, replace = TRUE), NA_integer_)
+    expected <- sort.int(x_large, na.last = na.last, method = "quick")
+
+    expect_identical(quicksort2(x_large, na.last = na.last), expected)
+    expect_identical(quicksort3(x_large, na.last = na.last), expected)
+    expect_identical(countsort(x_large, na.last = na.last), expected)
+    expect_identical(bitsort(x_large, na.last = na.last), expected)
+
+    x_wide <- c(NA_integer_, rep(sample(45L), 3L), NA_integer_)
+    exp_wide <- sort.int(x_wide, na.last = na.last, method = "quick")
+    expect_identical(bitsort(x_wide, na.last = na.last, depth = 1L), exp_wide)
+    expect_identical(bitsort(x_wide, na.last = na.last, depth = 2L), exp_wide)
+    expect_identical(bitsort(x_wide, na.last = na.last, depth = 3L), exp_wide)
+
+    all_na <- c(NA_integer_, NA_integer_)
+    exp_na <- if (is.na(na.last)) integer() else all_na
+    for (fn in list(quicksort2, quicksort3, countsort, bitsort)) {
+      expect_identical(fn(integer(), na.last = na.last), integer())
+      expect_identical(fn(all_na, na.last = na.last), exp_na)
+      expect_identical(fn(1:5, na.last = na.last), 1:5)
+    }
+  },
+  na.last = c(NA, FALSE, TRUE)
+)
+
+test_that("bit_sort() covers all density/range dispatch paths and errors", {
+  expect_error(bit_sort(1:3, decreasing = TRUE), "decreasing=TRUE not implemented")
+  expect_identical(bit_sort(1:10), 1:10)
+
+  # nr <= 65536, d < 0.5 -> quicksort3
+  x_small_sparse <- c(200L, 1L, 100L, 50L, NA_integer_)
+  expect_identical(bit_sort(x_small_sparse, na.last = FALSE), c(NA_integer_, 1L, 50L, 100L, 200L))
+
+  # nr > 65536, d < 0.03125 -> quicksort3
+  x_big_sparse <- c(100000L, 1L, 50000L, 25000L)
+  expect_identical(bit_sort(x_big_sparse), c(1L, 25000L, 50000L, 100000L))
+
+  # nr > 65536, 0.03125 <= d <= 0.25 -> bitsort
+  set.seed(1L)
+  x_mid <- c(1L, 70000L, sample(70000L, 5000L, replace = TRUE))
+  expect_identical(bit_sort(x_mid), sort.int(x_mid, method = "quick"))
+
+  # nr > 65536, d > 0.25 -> countsort
+  x_dense <- c(1L, 70000L, sample(70000L, 20000L, replace = TRUE))
+  expect_identical(bit_sort(x_dense), sort.int(x_dense, method = "quick"))
+})
+
+test_that("bit_sort_unique() handles huge integer ranges and multi-word decreasing results", {
+  x_huge <- c(.Machine$integer.max, 0L, -.Machine$integer.max, 0L, NA_integer_)
+  for (dec in c(FALSE, TRUE)) {
+    for (nl in c(NA, FALSE, TRUE)) {
+      for (dup in c(TRUE, FALSE)) {
+        x_in <- if (dup) x_huge else unique(x_huge)
+        expect_identical(
+          bit_sort_unique(x_in, decreasing = dec, na.last = nl, has.dup = dup),
+          sort(unique(x_in), decreasing = dec, na.last = nl)
+        )
+      }
+    }
+  }
+
+  x_wide <- sample(70L)
+  expect_identical(bit_sort_unique(x_wide, decreasing = TRUE), 70:1)
+})
+
+test_that("bit_in() covers empty, sparse fallback, and multi-word C paths", {
+  expect_identical(as.logical(bit_in(integer(), 1:5)), logical())
+  expect_identical(as.logical(bit_in(1:3, integer())), rep(FALSE, 3L))
+  expect_identical(as.logical(bit_in(c(NA_integer_, NA_integer_), c(NA_integer_))), c(TRUE, TRUE))
+  expect_identical(bit_in(c(1L, 1000L), c(1L, 500L), retFUN = as.logical), c(TRUE, FALSE))
+
+  x_long <- c(1:40, NA_integer_, 100L)
+  t_short <- c(NA_integer_, 5L, 20L, 35L)
+  expect_identical(as.logical(bit_in(x_long, t_short)), x_long %in% t_short)
+  expect_identical(as.logical(bit_in(x_long, c(5L, 20L, 35L))), x_long %in% c(5L, 20L, 35L))
+
+  # reverse = TRUE (nx < nt) with length(x) > .BITS and table having NA before non-NAs
+  t_long <- c(NA_integer_, 1:50, 200L)
+  expect_identical(as.logical(bit_in(x_long, t_long)), x_long %in% t_long)
+  expect_identical(as.logical(bit_in(1:40, 1:50)), (1:40) %in% (1:50))
+})
+
+test_that("bit_unique/duplicated/anyDuplicated/sumDuplicated cover duplicates, range_na, sparse", {
+  x_dup <- c(2L, 1L, 2L, 3L, 1L, NA_integer_, NA_integer_)
+  r_dup <- range_na(x_dup)
+
+  expect_identical(bit_unique(x_dup, na.rm = NA, range_na = r_dup), unique(x_dup))
+  expect_identical(bit_unique(x_dup, na.rm = TRUE, range_na = r_dup), c(2L, 1L, 3L))
+  expect_identical(
+    bit_unique(x_dup, na.rm = FALSE, range_na = r_dup),
+    unique(x_dup, incomparables = NA)
+  )
+
+  expect_identical(
+    as.logical(bit_duplicated(x_dup, na.rm = NA, range_na = r_dup)),
+    duplicated(x_dup)
+  )
+  expect_identical(
+    as.logical(bit_duplicated(x_dup, na.rm = TRUE, range_na = r_dup)),
+    duplicated(x_dup) | is.na(x_dup)
+  )
+  expect_identical(
+    as.logical(bit_duplicated(x_dup, na.rm = FALSE, range_na = r_dup)),
+    duplicated(x_dup, incomparables = NA)
+  )
+
+  expect_identical(bit_anyDuplicated(x_dup, na.rm = NA, range_na = r_dup), 3L)
+  expect_identical(bit_anyDuplicated(x_dup, na.rm = TRUE, range_na = r_dup), 3L)
+  expect_identical(bit_anyDuplicated(x_dup, na.rm = FALSE, range_na = r_dup), 3L)
+
+  expect_identical(bit_sumDuplicated(x_dup, na.rm = NA, range_na = r_dup), 3L)
+  expect_identical(bit_sumDuplicated(x_dup, na.rm = TRUE, range_na = r_dup), 4L)
+  expect_identical(bit_sumDuplicated(x_dup, na.rm = FALSE, range_na = r_dup), 2L)
+
+  # Sparse fallback (d < 1/64)
+  x_sparse <- c(1000L, 1L, 1000L, NA_integer_, NA_integer_)
+  expect_identical(bit_unique(x_sparse, na.rm = NA), unique(x_sparse))
+  expect_identical(bit_unique(x_sparse, na.rm = TRUE), c(1000L, 1L))
+  expect_identical(bit_unique(x_sparse, na.rm = FALSE), unique(x_sparse, incomparables = NA))
+
+  expect_identical(as.logical(bit_duplicated(x_sparse, na.rm = NA)), duplicated(x_sparse))
+  expect_identical(
+    as.logical(bit_duplicated(x_sparse, na.rm = TRUE)),
+    duplicated(x_sparse) | is.na(x_sparse)
+  )
+  expect_identical(
+    as.logical(bit_duplicated(x_sparse, na.rm = FALSE)),
+    duplicated(x_sparse, incomparables = NA)
+  )
+
+  expect_identical(bit_anyDuplicated(x_sparse, na.rm = NA), 3L)
+  expect_identical(bit_anyDuplicated(x_sparse, na.rm = TRUE), 3L)
+  expect_identical(bit_anyDuplicated(x_sparse, na.rm = FALSE), 3L)
+
+  expect_identical(bit_sumDuplicated(x_sparse, na.rm = NA), 2L)
+  expect_identical(bit_sumDuplicated(x_sparse, na.rm = TRUE), 3L)
+  expect_identical(bit_sumDuplicated(x_sparse, na.rm = FALSE), 1L)
+})
+
+test_that("bit setops cover disjoint ranges, empty/NA, sparse fallback, and setequal mismatches", {
+  # Disjoint ranges (with and without NA)
+  expect_identical(bit_union(1:3, 10:12), c(1:3, 10:12))
+  expect_identical(bit_union(c(1:3, NA_integer_), 10:12), c(1:3, NA_integer_, 10:12))
+  expect_identical(bit_intersect(1:3, 10:12), integer())
+  expect_identical(bit_symdiff(1:3, 10:12), c(1:3, 10:12))
+  expect_identical(bit_symdiff(c(1:3, NA_integer_), 10:12), c(1:3, NA_integer_, 10:12))
+
+  # Empty / all-NA (nr == 0L)
+  expect_identical(bit_union(integer(), integer()), integer())
+  expect_identical(bit_intersect(integer(), integer()), integer())
+  expect_identical(bit_setdiff(integer(), 1:3), integer())
+  expect_identical(bit_symdiff(integer(), integer()), integer())
+  expect_true(bit_setequal(integer(), integer()))
+  expect_true(bit_setequal(NA_integer_, c(NA_integer_, NA_integer_)))
+
+  # Sparse fallback (d < 1/64 or d < 1/256)
+  expect_identical(bit_union(c(1L, 1000L), c(1L, 500L)), c(1L, 1000L, 500L))
+  expect_identical(bit_intersect(c(1L, 1000L), c(1L, 500L)), 1L)
+  expect_identical(bit_setdiff(c(1L, 1000L), c(1L, 500L)), 1000L)
+  expect_identical(bit_symdiff(c(1L, 1000L), c(1L, 500L)), c(1000L, 500L))
+  expect_true(bit_setequal(c(1L, 2000L), c(2000L, 1L)))
+
+  # Same min/max/hasNA but different interior elements (C FALSE branch)
+  expect_false(bit_setequal(c(1L, 2L, 5L), c(1L, 3L, 5L)))
+  expect_false(bit_setequal(c(1L, 2L, 5L, NA_integer_), c(1L, 3L, 5L, NA_integer_)))
+})
+
+test_that("bit_rangediff() covers multi-word C paths and sparse fallback", {
+  y <- c(3L, 4L, 35L, 68L)
+  expect_identical(bit_rangediff(c(1L, 70L), y), setdiff(1:70, y))
+  expect_identical(bit_rangediff(c(70L, 1L), y), setdiff(70:1, y))
+  expect_identical(bit_rangediff(c(1L, 70L), y, revx = TRUE), setdiff(-(70:1), y))
+  expect_identical(bit_rangediff(c(1L, 70L), y, revy = TRUE), setdiff(1:70, -y))
+  expect_identical(bit_rangediff(c(1L, 70L), y, revx = TRUE, revy = TRUE), setdiff(-(70:1), -y))
+  expect_identical(bit_rangediff(c(70L, 1L), y, revx = TRUE), setdiff(-(1:70), y))
+  expect_identical(bit_rangediff(c(70L, 1L), y, revy = TRUE), setdiff(70:1, -y))
+  expect_identical(bit_rangediff(c(70L, 1L), y, revx = TRUE, revy = TRUE), setdiff(-(1:70), -y))
+
+  # Sparse fallback (d < 1/64)
+  expect_identical(bit_rangediff(c(1L, 200L), c(10L, 50L)), setdiff(1:200, c(10L, 50L)))
+  expect_identical(bit_rangediff(c(200L, 1L), c(10L, 50L)), setdiff(200:1, c(10L, 50L)))
+})
+
+test_that("bitsort family validates non-integer arguments", {
+  for (fn in list(
+    range_na, range_nanozero, quicksort2, quicksort3, countsort, bitsort,
+    bit_sort, bit_sort_unique, bit_unique, bit_duplicated,
+    bit_anyDuplicated, bit_sumDuplicated
+  )) {
+    expect_error(fn(1), "x must be integer")
+  }
+  expect_error(bit_in(1, 1L), "x must be integer")
+  expect_error(bit_in(1L, 1), "table must be integer")
+  for (fn in list(bit_union, bit_intersect, bit_setdiff, bit_symdiff, bit_setequal)) {
+    expect_error(fn(1, 1L), "x must be integer")
+    expect_error(fn(1L, 1), "y must be integer")
+  }
+  expect_error(bit_rangediff(c(1L, 5L), 1), "y must be integer")
+})
