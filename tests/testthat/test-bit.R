@@ -509,7 +509,7 @@ test_that("subscript operations work", {
 
 expect_same_aggregations <- function(x, y, funs) {
   for (s in names(funs)) {
-    expect_identical(funs[[s]](x), funs[[s]](y))
+    testthat::expect_identical(funs[[s]](x), funs[[s]](y))
   }
 }
 
