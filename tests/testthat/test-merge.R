@@ -101,61 +101,49 @@ patrick::with_parameters_test_that(
 patrick::with_parameters_test_that(
   "reversed merging is OK (without NAs):",
   {
-    set.seed(1)
-    for (i in 1:24) {
-      x <- sort.int(sample(9L, replace = TRUE), na.last = FALSE, method = "quick")
-      y <- sort.int(sample(9L, replace = TRUE), na.last = FALSE, method = "quick")
-      rx <- if (revx) rev(-x) else x
-      ry <- if (revy) rev(-y) else y
-      info <- sprintf("i=%d, x=c(%s), y=c(%s)", i, toString(x), toString(y))
-      expect_identical(
-        merge_union(rx, ry, revx = revx, revy = revy, method = "all"),
-        sort.int(c(x, y), na.last = FALSE, method = "quick"),
-        info = info
-      )
-      expect_identical(
-        merge_union(rx, ry, revx = revx, revy = revy, method = "exact"),
-        rep(c(NA, 1:9), pmax(NAtab(x, 9L), NAtab(y, 9L))),
-        info = info
-      )
-      expect_identical(
-        merge_intersect(rx, ry, revx = revx, revy = revy, method = "exact"),
-        rep(c(NA, 1:9), pmin(NAtab(x, 9L), NAtab(y, 9L))),
-        info = info
-      )
-      expect_identical(
-        merge_setdiff(rx, ry, revx = revx, revy = revy, method = "exact"),
-        rep(c(NA, 1:9), pmax(0L, NAtab(x, 9L) - NAtab(y, 9L))),
-        info = info
-      )
-      expect_identical(
-        merge_symdiff(rx, ry, revx = revx, revy = revy, method = "exact"),
-        rep(c(NA, 1:9), abs(NAtab(x, 9L) - NAtab(y, 9L))),
-        info = info
-      )
-      expect_identical(
-        merge_union(rx, ry, revx = revx, revy = revy),
-        sort.int(union(x, y), na.last = FALSE, method = "quick"),
-        info = info
-      )
-      expect_identical(
-        merge_intersect(rx, ry, revx = revx, revy = revy),
-        sort.int(intersect(x, y), na.last = FALSE, method = "quick"),
-        info = info
-      )
-      expect_identical(
-        merge_setdiff(rx, ry, revx = revx, revy = revy),
-        sort.int(setdiff(x, y), na.last = FALSE, method = "quick"),
-        info = info
-      )
-      expect_identical(
-        merge_symdiff(rx, ry, revx = revx, revy = revy),
-        sort.int(union(setdiff(x, y), setdiff(y, x)), na.last = FALSE, method = "quick"),
-        info = info
-      )
-    }
+    set.seed(i)
+    x <- sort.int(sample(9L, replace = TRUE), na.last = FALSE, method = "quick")
+    y <- sort.int(sample(9L, replace = TRUE), na.last = FALSE, method = "quick")
+    rx <- if (revx) rev(-x) else x
+    ry <- if (revy) rev(-y) else y
+    expect_identical(
+      merge_union(rx, ry, revx = revx, revy = revy, method = "all"),
+      sort.int(c(x, y), na.last = FALSE, method = "quick")
+    )
+    expect_identical(
+      merge_union(rx, ry, revx = revx, revy = revy, method = "exact"),
+      rep(c(NA, 1:9), pmax(NAtab(x, 9L), NAtab(y, 9L)))
+    )
+    expect_identical(
+      merge_intersect(rx, ry, revx = revx, revy = revy, method = "exact"),
+      rep(c(NA, 1:9), pmin(NAtab(x, 9L), NAtab(y, 9L)))
+    )
+    expect_identical(
+      merge_setdiff(rx, ry, revx = revx, revy = revy, method = "exact"),
+      rep(c(NA, 1:9), pmax(0L, NAtab(x, 9L) - NAtab(y, 9L)))
+    )
+    expect_identical(
+      merge_symdiff(rx, ry, revx = revx, revy = revy, method = "exact"),
+      rep(c(NA, 1:9), abs(NAtab(x, 9L) - NAtab(y, 9L)))
+    )
+    expect_identical(
+      merge_union(rx, ry, revx = revx, revy = revy),
+      sort.int(union(x, y), na.last = FALSE, method = "quick")
+    )
+    expect_identical(
+      merge_intersect(rx, ry, revx = revx, revy = revy),
+      sort.int(intersect(x, y), na.last = FALSE, method = "quick")
+    )
+    expect_identical(
+      merge_setdiff(rx, ry, revx = revx, revy = revy),
+      sort.int(setdiff(x, y), na.last = FALSE, method = "quick")
+    )
+    expect_identical(
+      merge_symdiff(rx, ry, revx = revx, revy = revy),
+      sort.int(union(setdiff(x, y), setdiff(y, x)), na.last = FALSE, method = "quick")
+    )
   },
-  .cases = expand.grid(revx = c(FALSE, TRUE), revy = c(FALSE, TRUE))
+  .cases = expand.grid(i = 1:24, revx = c(FALSE, TRUE), revy = c(FALSE, TRUE))
 )
 
 patrick::with_parameters_test_that(
@@ -165,32 +153,25 @@ patrick::with_parameters_test_that(
     x <- seq_len(nx)
     rx <- if (revx) rev(-x) else x
     rnx <- if (revx) c(-nx, -1L) else c(1L, nx)
-    set.seed(1)
-    for (i in 1:12) {
-      y <- sort.int(sample(nx, replace = TRUE), na.last = FALSE, method = "quick")
-      ry <- if (revy) rev(-y) else y
-      info <- sprintf("i=%d, y=c(%s)", i, toString(y))
-      expect_identical(
-        merge_rangesect(rnx, ry, revx = revx, revy = revy),
-        merge_intersect(rx, ry, revx = revx, revy = revy),
-        info = info
-      )
-      expect_identical(
-        merge_rangediff(rnx, ry, revx = revx, revy = revy),
-        merge_setdiff(rx, ry, revx = revx, revy = revy),
-        info = info
-      )
-      expect_identical(
-        merge_rangein(rnx, ry, revx = revx, revy = revy),
-        copy_vector(rx, revx = revx) %in% copy_vector(ry, revx = revy),
-        info = info
-      )
-      expect_identical(
-        merge_rangenotin(rnx, ry, revx = revx, revy = revy),
-        !(copy_vector(rx, revx = revx) %in% copy_vector(ry, revx = revy)),
-        info = info
-      )
-    }
+    set.seed(i)
+    y <- sort.int(sample(nx, replace = TRUE), na.last = FALSE, method = "quick")
+    ry <- if (revy) rev(-y) else y
+    expect_identical(
+      merge_rangesect(rnx, ry, revx = revx, revy = revy),
+      merge_intersect(rx, ry, revx = revx, revy = revy)
+    )
+    expect_identical(
+      merge_rangediff(rnx, ry, revx = revx, revy = revy),
+      merge_setdiff(rx, ry, revx = revx, revy = revy)
+    )
+    expect_identical(
+      merge_rangein(rnx, ry, revx = revx, revy = revy),
+      copy_vector(rx, revx = revx) %in% copy_vector(ry, revx = revy)
+    )
+    expect_identical(
+      merge_rangenotin(rnx, ry, revx = revx, revy = revy),
+      !(copy_vector(rx, revx = revx) %in% copy_vector(ry, revx = revy))
+    )
   },
-  .cases = expand.grid(revx = c(FALSE, TRUE), revy = c(FALSE, TRUE))
+  .cases = expand.grid(i = 1:12, revx = c(FALSE, TRUE), revy = c(FALSE, TRUE))
 )

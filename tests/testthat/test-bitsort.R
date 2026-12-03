@@ -122,16 +122,14 @@ make_napos_sample <- function(s, napos, has.dup, n = 6L) {
 patrick::with_parameters_test_that(
   "bit_sort() matches sort() across NA positions:",
   {
-    for (s in 1:10) {
-      y <- make_napos_sample(s, napos, has.dup)
-      expect_identical(
-        bit_sort(y, na.last = na.last, has.dup = has.dup),
-        sort(y, na.last = na.last),
-        info = sprintf("s=%d, y=c(%s)", s, toString(y))
-      )
-    }
+    y <- make_napos_sample(s, napos, has.dup)
+    expect_identical(
+      bit_sort(y, na.last = na.last, has.dup = has.dup),
+      sort(y, na.last = na.last)
+    )
   },
   .cases = expand.grid(
+    s = 1:10,
     napos = c(-1L, 0L, 1L),
     has.dup = c(TRUE, FALSE),
     na.last = c(NA, FALSE, TRUE)
@@ -141,29 +139,25 @@ patrick::with_parameters_test_that(
 patrick::with_parameters_test_that(
   "bit_sort_unique() matches sort(unique()) across NA positions:",
   {
-    for (s in 1:10) {
-      y <- make_napos_sample(s, napos, has.dup)
-      expected <- sort(unique(y), decreasing = decreasing, na.last = na.last)
-      info <- sprintf("s=%d, y=c(%s)", s, toString(y))
-      expect_identical(
-        bit_sort_unique(y, decreasing = decreasing, na.last = na.last, has.dup = has.dup),
-        expected,
-        info = info
-      )
-      expect_identical(
-        bit_sort_unique(
-          y,
-          decreasing = decreasing,
-          na.last = na.last,
-          has.dup = has.dup,
-          range_na = range_na(y)
-        ),
-        expected,
-        info = info
-      )
-    }
+    y <- make_napos_sample(s, napos, has.dup)
+    expected <- sort(unique(y), decreasing = decreasing, na.last = na.last)
+    expect_identical(
+      bit_sort_unique(y, decreasing = decreasing, na.last = na.last, has.dup = has.dup),
+      expected
+    )
+    expect_identical(
+      bit_sort_unique(
+        y,
+        decreasing = decreasing,
+        na.last = na.last,
+        has.dup = has.dup,
+        range_na = range_na(y)
+      ),
+      expected
+    )
   },
   .cases = expand.grid(
+    s = 1:10,
     napos = c(-1L, 0L, 1L),
     has.dup = c(TRUE, FALSE),
     na.last = c(NA, FALSE, TRUE),

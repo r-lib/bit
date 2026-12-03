@@ -144,19 +144,25 @@ test_that("c() works", {
 })
 
 # nolint start: rep_len_linter. Specifically testing rep().
-test_that("rep() works", {
-  l <- c(FALSE, TRUE)
-  b <- as.bit(l)
-  w <- as.bitwhich(l)
-  for (k in 1:(3 * .BITS)) {
-    expect_identical(as.logical(rep(b, length.out=k)), rep(l, length.out=k))
-    expect_identical(as.logical(rep(w, length.out=k)), rep(l, length.out=k))
-  }
-  for (k in 1:(2 * .BITS)) {
-    expect_identical(as.logical(rep(b, k)), rep(l, k))
-    expect_identical(as.logical(rep(w, k)), rep(l, k))
-  }
-})
+patrick::with_parameters_test_that(
+  "rep(length.out = k) works:",
+  {
+    l <- c(FALSE, TRUE)
+    expect_identical(as.logical(rep(as.bit(l), length.out = k)), rep(l, length.out = k))
+    expect_identical(as.logical(rep(as.bitwhich(l), length.out = k)), rep(l, length.out = k))
+  },
+  k = seq_len(3L * .BITS)
+)
+
+patrick::with_parameters_test_that(
+  "rep(times = k) works:",
+  {
+    l <- c(FALSE, TRUE)
+    expect_identical(as.logical(rep(as.bit(l), k)), rep(l, k))
+    expect_identical(as.logical(rep(as.bitwhich(l), k)), rep(l, k))
+  },
+  k = seq_len(2L * .BITS)
+)
 # nolint end: rep_len_linter.
 
 test_that("NAs are coerced to FALSE", {
@@ -168,64 +174,57 @@ patrick::with_parameters_test_that(
   "coercions round-trip for 3-bit patterns and their random extensions:",
   {
     l <- c(i, j, k)
+    if (m > 0L) {
+      set.seed(m)
+      l <- sample(l, 3L * .BITS, TRUE)
+    }
     expect_identical(as.logical(as.bit(l)), l)
     expect_identical(as.logical(as.bitwhich(l)), l)
     expect_identical(as.logical(as.bit(as.bit(l))), l)
     expect_identical(as.logical(as.bitwhich(as.bitwhich(l))), l)
     expect_identical(as.logical(as.bit(as.bitwhich(l))), l)
     expect_identical(as.logical(as.bitwhich(as.bit(l))), l)
-    set.seed(1)
-    n_reps <- if (sum(l) %in% c(0L, 3L)) 1L else 24L
-    for (m in seq_len(n_reps)) {
-      l <- sample(l, 3L * .BITS, TRUE)
-      expect_identical(as.logical(as.bit(l)), l)
-      expect_identical(as.logical(as.bitwhich(l)), l)
-      expect_identical(as.logical(as.bit(as.bit(l))), l)
-      expect_identical(as.logical(as.bitwhich(as.bitwhich(l))), l)
-      expect_identical(as.logical(as.bit(as.bitwhich(l))), l)
-      expect_identical(as.logical(as.bitwhich(as.bit(l))), l)
-    }
   },
-  .cases = expand.grid(i = c(FALSE, TRUE), j = c(FALSE, TRUE), k = c(FALSE, TRUE))
+  .cases = subset(
+    expand.grid(i = c(FALSE, TRUE), j = c(FALSE, TRUE), k = c(FALSE, TRUE), m = 0:24),
+    m <= 1L | (i + j + k) %in% 1:2
+  )
 )
 
-test_that("coercions work across lengths 0..3*.BITS", {
-  set.seed(1)
-  for (k in 0:(3 * .BITS)) {
+patrick::with_parameters_test_that(
+  "coercions work across lengths 0..3*.BITS:",
+  {
+    set.seed(k + 1L)
     l <- sample(c(FALSE, TRUE), k, TRUE)
     expect_identical(as.logical(as.bit(l)), l)
     expect_identical(as.logical(as.bit(as.bit(l))), l)
     expect_identical(as.logical(as.bit(as.bitwhich(l))), l)
     expect_identical(as.logical(as.bitwhich(as.bit(l))), l)
     expect_identical(as.logical(as.bitwhich(as.bitwhich(l))), l)
-  }
-  set.seed(1)
-  for (k in 0:(3 * .BITS)) {
-    l <- sample(c(NA, FALSE, TRUE), k, TRUE)
-    b <- as.bit(l)
-    expect_identical(as.bit(as.bit(l)), b)
-    expect_identical(as.bit(as.bit(as.bit(l))), b)
-    expect_identical(as.bit(as.bit(as.bitwhich(l))), b)
-    expect_identical(as.bit(as.bitwhich(as.bit(l))), b)
-    expect_identical(as.bit(as.bitwhich(as.bitwhich(l))), b)
-  }
-  set.seed(1)
-  for (k in 0:(3 * .BITS)) {
+
+    l_na <- sample(c(NA, FALSE, TRUE), k, TRUE)
+    b <- as.bit(l_na)
+    expect_identical(as.bit(as.bit(l_na)), b)
+    expect_identical(as.bit(as.bit(as.bit(l_na))), b)
+    expect_identical(as.bit(as.bit(as.bitwhich(l_na))), b)
+    expect_identical(as.bit(as.bitwhich(as.bit(l_na))), b)
+    expect_identical(as.bit(as.bitwhich(as.bitwhich(l_na))), b)
+
     i <- sample(-2:2, k, TRUE)
     expect_identical(as.logical(as.bit(i)), as.logical(i))
     expect_identical(as.logical(as.bitwhich(i)), as.logical(i))
-    i <- as.double(i)
-    expect_identical(as.logical(as.bit(i)), as.logical(i))
-    expect_identical(as.logical(as.bitwhich(i)), as.logical(i))
-  }
-})
+    d <- as.double(i)
+    expect_identical(as.logical(as.bit(d)), as.logical(d))
+    expect_identical(as.logical(as.bitwhich(d)), as.logical(d))
+  },
+  k = 0:(3L * .BITS)
+)
 
 
 bool_op_cases <- local({
   N <- c(1L, .BITS - 1L, .BITS, .BITS + 1L)
   X <- c(rev(-N), N)
-  grid <- expand.grid(n = N, x1 = X, x2 = X)
-  grid[abs(grid$x1) <= grid$n & abs(grid$x2) <= grid$n, ]
+  subset(expand.grid(n = N, x1 = X, x2 = X), abs(x1) <= n & abs(x2) <= n)
 })
 
 patrick::with_parameters_test_that(
@@ -296,52 +295,82 @@ patrick::with_parameters_test_that(
 )
 
 
-subscript_cases <- local({
+subscript_index_cases <- local({
   N <- c(1L, .BITS - 1L, .BITS, .BITS + 1L)
   X <- c(rev(-N), N)
-  grid <- expand.grid(n = N, x = X)
-  grid[abs(grid$x) <= grid$n, ]
+  J <- c(rev(-N), 0L, N)
+  rbind(
+    subset(
+      expand.grid(
+        n = N, x = X, idx_type = c("FALSE", "TRUE"), j = NA_integer_,
+        stringsAsFactors = FALSE
+      ),
+      abs(x) <= n
+    ),
+    subset(
+      expand.grid(
+        n = N, x = X, idx_type = c("integer", "which"), j = J,
+        stringsAsFactors = FALSE
+      ),
+      abs(x) <= n & abs(j) <= n
+    )
+  )
 })
 
 patrick::with_parameters_test_that(
-  "subscript operations work:",
+  "subscript [ and [<- work for logical, integer, and which indices:",
   {
-    N <- c(1L, .BITS - 1L, .BITS, .BITS + 1L)
-    J <- c(rev(-N), 0L, N)
-    fx <- function(x, n) as.integer(sign(x)) * sample(n, abs(x), TRUE)
-    fi <- function(x, n) as.integer(sign(x)) * sample(0:n, abs(x), FALSE)
-
     set.seed(1)
-    w <- bitwhich(n, fx(x, n))
+    w <- bitwhich(n, as.integer(sign(x)) * sample(n, abs(x), TRUE))
     l <- as.logical(w)
     b <- as.bit(l)
-    I <- lapply(J[abs(J) <= n], fi, n = n)
-    I <- c(list(FALSE, TRUE), I, lapply(I, as.which, maxindex = n))
-    for (i in I) {
-      info <- paste("i =", deparse1(i))
-      v <- l[i]
-      expect_identical(b[i], v, ignore_attr = "vmode", info = info)
-      expect_identical(w[i], v, ignore_attr = "vmode", info = info)
+    i <- switch(
+      idx_type,
+      "FALSE" = FALSE,
+      "TRUE" = TRUE,
+      integer = as.integer(sign(j)) * sample(0:n, abs(j), FALSE),
+      which = as.which(as.integer(sign(j)) * sample(0:n, abs(j), FALSE), maxindex = n)
+    )
+
+    v <- l[i]
+    expect_identical(b[i], v, ignore_attr = "vmode")
+    expect_identical(w[i], v, ignore_attr = "vmode")
+    l2 <- l
+    l2[i] <- !v
+    b2 <- b
+    b2[i] <- !v
+    expect_identical(b2, as.bit(l2))
+    w2 <- w
+    w2[i] <- !v
+    expect_identical(w2, as.bitwhich(l2))
+    if (length(v) > 1L && (length(v) %% 2L) == 0L) {
+      v2 <- !v[seq_len(ceiling(length(v) / 2))]
       l2 <- l
-      l2[i] <- !v
+      l2[i] <- v2
       b2 <- b
-      b2[i] <- !v
-      expect_identical(b2, as.bit(l2), info = info)
+      b2[i] <- v2
+      expect_identical(b2, as.bit(l2))
       w2 <- w
-      w2[i] <- !v
-      expect_identical(w2, as.bitwhich(l2), info = info)
-      if (length(v) > 1L && (length(v) %% 2L) == 0L) {
-        v2 <- !v[seq_len(ceiling(length(v) / 2))]
-        l2 <- l
-        l2[i] <- v2
-        b2 <- b
-        b2[i] <- v2
-        expect_identical(b2, as.bit(l2), info = info)
-        w2 <- w
-        w2[i] <- v2
-        expect_identical(w2, as.bitwhich(l2), info = info)
-      }
+      w2[i] <- v2
+      expect_identical(w2, as.bitwhich(l2))
     }
+  },
+  .cases = subscript_index_cases
+)
+
+subscript_cases <- local({
+  N <- c(1L, .BITS - 1L, .BITS, .BITS + 1L)
+  X <- c(rev(-N), N)
+  subset(expand.grid(n = N, x = X), abs(x) <= n)
+})
+
+patrick::with_parameters_test_that(
+  "subscript operations work for ri and [[:",
+  {
+    set.seed(1)
+    w <- bitwhich(n, as.integer(sign(x)) * sample(n, abs(x), TRUE))
+    l <- as.logical(w)
+    b <- as.bit(l)
 
     rng <- quicksort2(sample(n, 2L, TRUE))
     i <- ri(rng[1L], rng[2L], n)
@@ -406,16 +435,6 @@ agg_summary <- function(x) {
   if (booltype(x) == "logical") summary.booltype(x) else summary(x)
 }
 
-aggregation_cases <- local({
-  grid <- expand.grid(
-    d = c("full_range", "begin_range", "end_range", "begin_scalar", "end_scalar"),
-    i = c("id", "not"),
-    a = c("logical", "bit", "bitwhich", "which", "ri"),
-    stringsAsFactors = FALSE
-  )
-  grid[!(grid$i == "not" & grid$a %in% c("which", "ri")), ]
-})
-
 patrick::with_parameters_test_that(
   "aggregation functions work:",
   {
@@ -451,7 +470,15 @@ patrick::with_parameters_test_that(
       expect_same_aggregations(y, x, S3)
     }
   },
-  .cases = aggregation_cases
+  .cases = subset(
+    expand.grid(
+      d = c("full_range", "begin_range", "end_range", "begin_scalar", "end_scalar"),
+      i = c("id", "not"),
+      a = c("logical", "bit", "bitwhich", "which", "ri"),
+      stringsAsFactors = FALSE
+    ),
+    !(i == "not" & a %in% c("which", "ri"))
+  )
 )
 
 test_that("rev() methods work", {
