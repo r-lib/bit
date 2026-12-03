@@ -20,32 +20,53 @@ patrick::with_parameters_test_that(
   decreasing = c(FALSE, TRUE)
 )
 
-test_that("sorting and metadata generics dispatch to bit64 methods", {
+patrick::with_parameters_test_that(
+  "sorting generics dispatch to bit64 methods:",
+  {
+    skip_if_not_installed("bit64", "4.0.0")
+
+    x <- bit64::as.integer64(c(3L, 1L, 2L, 1L))
+    expected_sorted <- bit64::as.integer64(c(1L, 1L, 2L, 3L))
+    xc <- clone(x)
+    expect_identical(match.fun(fn)(xc), 0L)
+    expect_identical(xc, expected_sorted)
+  },
+  fn = c("ramsort", "mergesort", "quicksort", "shellsort", "radixsort")
+)
+
+patrick::with_parameters_test_that(
+  "ordering generics dispatch to bit64 methods:",
+  {
+    skip_if_not_installed("bit64", "4.0.0")
+
+    x <- bit64::as.integer64(c(3L, 1L, 2L, 1L))
+    expected_order <- c(2L, 4L, 3L, 1L)
+    ic <- seq_along(x)
+    expect_identical(match.fun(fn)(x, ic), 0L)
+    expect_identical(ic, expected_order)
+  },
+  fn = c("ramorder", "mergeorder", "quickorder", "shellorder", "radixorder")
+)
+
+patrick::with_parameters_test_that(
+  "sortorder generics dispatch to bit64 methods:",
+  {
+    skip_if_not_installed("bit64", "4.0.0")
+
+    x <- bit64::as.integer64(c(3L, 1L, 2L, 1L))
+    expected_sorted <- bit64::as.integer64(c(1L, 1L, 2L, 3L))
+    expected_order <- c(2L, 4L, 3L, 1L)
+    xc <- clone(x)
+    ic <- seq_along(x)
+    expect_identical(match.fun(fn)(xc, ic), 0L)
+    expect_identical(xc, expected_sorted)
+    expect_identical(ic, expected_order)
+  },
+  fn = c("ramsortorder", "mergesortorder", "quicksortorder", "shellsortorder", "radixsortorder")
+)
+
+test_that("metadata generics dispatch to bit64 methods", {
   skip_if_not_installed("bit64", "4.0.0")
-
-  x <- bit64::as.integer64(c(3L, 1L, 2L, 1L))
-  expected_sorted <- bit64::as.integer64(c(1L, 1L, 2L, 3L))
-  expected_order <- c(2L, 4L, 3L, 1L)
-
-  for (fn in list(ramsort, mergesort, quicksort, shellsort, radixsort)) {
-    xc <- clone(x)
-    expect_identical(fn(xc), 0L)
-    expect_identical(xc, expected_sorted)
-  }
-
-  for (fn in list(ramorder, mergeorder, quickorder, shellorder, radixorder)) {
-    ic <- seq_along(x)
-    expect_identical(fn(x, ic), 0L)
-    expect_identical(ic, expected_order)
-  }
-
-  for (fn in list(ramsortorder, mergesortorder, quicksortorder, shellsortorder, radixsortorder)) {
-    xc <- clone(x)
-    ic <- seq_along(x)
-    expect_identical(fn(xc, ic), 0L)
-    expect_identical(xc, expected_sorted)
-    expect_identical(ic, expected_order)
-  }
 
   x_na <- bit64::as.integer64(c(1L, 2L, 2L, NA_integer_))
   expect_false(is.sorted(x_na))
