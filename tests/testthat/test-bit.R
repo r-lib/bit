@@ -873,7 +873,10 @@ test_that("coercion methods cover bit, bitwhich, which, ri, and error paths", {
   expect_identical(as.logical(as.bitwhich(ri(2L, 5L, 5L))), c(FALSE, TRUE, TRUE, TRUE, TRUE))
 
   expect_error(as.bitwhich(c(TRUE, FALSE), poslength = 5L), "poslength > maxindex")
-  expect_identical(as.logical(as.bitwhich(b, range = c(2L, 4L))), c(FALSE, TRUE, FALSE, TRUE, FALSE))
+  expect_identical(
+    as.logical(as.bitwhich(b, range = c(2L, 4L))),
+    c(FALSE, TRUE, FALSE, TRUE, FALSE)
+  )
   expect_error(as.bitwhich(b, range = c(0L, 5L)), "illegal range")
   expect_error(as.bitwhich(b, poslength = 10L), "poslength > maxindex")
 })
@@ -1090,10 +1093,13 @@ test_that("[[, [[<-, [, in.bitwhich, ri(), and multi-word bit ops cover all bran
   expect_identical(ri(c(2L, 5L), maxindex = 10L), ri(2L, 5L, 10L))
   expect_error(ri(1L), "range must have exactly three elements")
   expect_error(ri(0L, 5L), "range must at least select one element")
-  expect_error(ri(5L, 2L), "lower bound must be smaller or equal than upper bound")
+  expect_error(
+    ri(5L, 2L),
+    "lower bound must be smaller or equal than upper bound"
+  )
   expect_error(ri(1L, 6L, 5L), "lower and upper bound must be smaller or equal to maxindex")
 
-  # Multi-word (> 3 * .BITS) bit C loops: bit_set_recycle, bit_set_one, bit_extract/replace_but_sorted
+  # Multi-word (> 3 * .BITS) bit C loops
   b_big <- bit(99L)
   b_big[ri(1L, 99L)] <- c(TRUE, FALSE, NA)
   expect_identical(as.logical(b_big), rep_len(c(TRUE, FALSE, FALSE), 99L))
