@@ -36,7 +36,7 @@ patrick::with_parameters_test_that(
 
 test_that("still.identical() validates input types", {
   expect_error(still.identical(list(1L), list(1L)), "SEXP is not atomic vector")
-  expect_error(still.identical(1L, 1), "vectors don't have identic type")
+  expect_error(still.identical(1L, 1), "vectors don't have identical type")
   expect_error(
     still.identical("a", "a"),
     "Strings no longer implemented in still.identical"
