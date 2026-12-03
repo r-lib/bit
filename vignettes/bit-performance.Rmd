@@ -30,17 +30,28 @@ Sample <- c(small=1e3, big=5e5)
 #Domain <- c(small=1e1, big=1e3)
 #Sample <- c(small=1e1, big=1e3)
 
-median_time <- function(expr, times = 5L) {
-  expr <- substitute(expr)
-  env <- parent.frame()
-  elapsed <- numeric(times)
-  for (k in seq_len(times)) {
+median_time <- local({
+  empty_expr <- quote(NULL)
+  empty_env <- emptyenv()
+  overhead <- numeric(200L)
+  for (k in seq_along(overhead)) {
     t0 <- get_nanotime()
-    eval(expr, envir = env)
-    elapsed[k] <- get_nanotime() - t0
+    eval(empty_expr, envir = empty_env)
+    overhead[k] <- get_nanotime() - t0
   }
-  median(elapsed)
-}
+  eval_overhead <- median(overhead)
+  function(expr, times = 5L) {
+    expr <- substitute(expr)
+    env <- parent.frame()
+    elapsed <- numeric(times)
+    for (k in seq_len(times)) {
+      t0 <- get_nanotime()
+      eval(expr, envir = env)
+      elapsed[k] <- get_nanotime() - t0
+    }
+    max(median(elapsed) - eval_overhead, 1)
+  }
+})
 
 pagebreak <- function() {
   if (knitr::is_latex_output())
