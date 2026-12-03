@@ -123,7 +123,7 @@ goto fin;
 
 
 #ifndef REV_B
-int FUNCNAME(int_merge_unique)(ValueT *a, IndexT na, ValueT *c){
+int FUNCNAME(int_merge_unique)(const ValueT *a, IndexT na, ValueT *c){
   IndexT INIT_A(ia, na), ic=0;
   for (;;){
     c[ic++] =  A(ia);
@@ -133,7 +133,7 @@ int FUNCNAME(int_merge_unique)(ValueT *a, IndexT na, ValueT *c){
     return ic;
 }
 
-void FUNCNAME(int_merge_duplicated)(ValueT *a, IndexT na, ValueT *c){
+void FUNCNAME(int_merge_duplicated)(const ValueT *a, IndexT na, ValueT *c){
   IndexT INIT_A(ia, na); IndexT ic=0;
   ValueT lastvalue;
   while STILL_A(ia, na){
@@ -147,7 +147,7 @@ void FUNCNAME(int_merge_duplicated)(ValueT *a, IndexT na, ValueT *c){
   }
 }
 
-Rboolean FUNCNAME(int_merge_anyDuplicated)(ValueT *a, IndexT na){
+Rboolean FUNCNAME(int_merge_anyDuplicated)(const ValueT *a, IndexT na){
   IndexT INIT_A(ia, na);
   ValueT lastvalue;
   while STILL_A(ia, na){
@@ -160,7 +160,7 @@ Rboolean FUNCNAME(int_merge_anyDuplicated)(ValueT *a, IndexT na){
   return(FALSE);
 }
 
-int FUNCNAME(int_merge_sumDuplicated)(ValueT *a, IndexT na){
+int FUNCNAME(int_merge_sumDuplicated)(const ValueT *a, IndexT na){
   IndexT INIT_A(ia, na); IndexT ic=0;
   ValueT lastvalue;
   while STILL_A(ia, na){
@@ -177,7 +177,7 @@ int FUNCNAME(int_merge_sumDuplicated)(ValueT *a, IndexT na){
 
 
 
-void FUNCNAME(int_merge_match)(ValueT *a, IndexT na, ValueT *b, IndexT nb, ValueT *c, IndexT nomatch){
+void FUNCNAME(int_merge_match)(const ValueT *a, IndexT na, const ValueT *b, IndexT nb, ValueT *c, IndexT nomatch){
   IndexT INIT_A(ia, na), INIT_B(ib, nb), ic=0;
   if (na>0 && nb>0) for (;;){
     if(LT(B(ib), A(ia))){
@@ -199,7 +199,7 @@ void FUNCNAME(int_merge_match)(ValueT *a, IndexT na, ValueT *b, IndexT nb, Value
   }
 }
 
-void FUNCNAME(int_merge_in)(ValueT *a, IndexT na, ValueT *b, IndexT nb, ValueT *c){
+void FUNCNAME(int_merge_in)(const ValueT *a, IndexT na, const ValueT *b, IndexT nb, ValueT *c){
   IndexT INIT_A(ia, na), INIT_B(ib, nb), ic=0;
   if (na>0 && nb>0) for (;;){
     if(LT(B(ib), A(ia))){
@@ -221,7 +221,7 @@ void FUNCNAME(int_merge_in)(ValueT *a, IndexT na, ValueT *b, IndexT nb, ValueT *
   }
 }
 
-void FUNCNAME(int_merge_notin)(ValueT *a, IndexT na, ValueT *b, IndexT nb, ValueT *c){
+void FUNCNAME(int_merge_notin)(const ValueT *a, IndexT na, const ValueT *b, IndexT nb, ValueT *c){
   IndexT INIT_A(ia, na), INIT_B(ib, nb), ic=0;
   if (na>0 && nb>0) for (;;){
     if(LT(B(ib), A(ia))){
@@ -247,7 +247,7 @@ void FUNCNAME(int_merge_notin)(ValueT *a, IndexT na, ValueT *b, IndexT nb, Value
 
 // this is the classical stable merge
 // which takes from a instead of b in case of ties
-void FUNCNAME(int_merge_union_all)(ValueT *a, IndexT na, ValueT *b, IndexT nb, ValueT *c){
+void FUNCNAME(int_merge_union_all)(const ValueT *a, IndexT na, const ValueT *b, IndexT nb, ValueT *c){
   IndexT INIT_A(ia, na), INIT_B(ib, nb), ic=0;
   if (na>0 && nb>0) for (;;){
     if(LT(B(ib), A(ia))){
@@ -268,7 +268,7 @@ void FUNCNAME(int_merge_union_all)(ValueT *a, IndexT na, ValueT *b, IndexT nb, V
   }
 }
 
-int FUNCNAME(int_merge_union_exact)(ValueT *a, IndexT na, ValueT *b, IndexT nb, ValueT *c){
+int FUNCNAME(int_merge_union_exact)(const ValueT *a, IndexT na, const ValueT *b, IndexT nb, ValueT *c){
   IndexT INIT_A(ia, na), INIT_B(ib, nb), ic=0;
   if (na>0 && nb>0) for (;;){
     if(LT(B(ib), A(ia))){
@@ -298,7 +298,7 @@ int FUNCNAME(int_merge_union_exact)(ValueT *a, IndexT na, ValueT *b, IndexT nb, 
   return ic;
 }
 
-int FUNCNAME(int_merge_union_unique)(ValueT *a, IndexT na, ValueT *b, IndexT nb, ValueT *c){
+int FUNCNAME(int_merge_union_unique)(const ValueT *a, IndexT na, const ValueT *b, IndexT nb, ValueT *c){
   IndexT INIT_A(ia, na), INIT_B(ib, nb), ic=0;
   for (;;){
     if(LT(B(ib), A(ia))){
@@ -320,7 +320,7 @@ int FUNCNAME(int_merge_union_unique)(ValueT *a, IndexT na, ValueT *b, IndexT nb,
 
 
 
-int FUNCNAME(int_merge_setdiff_exact)(ValueT *a, IndexT na, ValueT *b, IndexT nb, ValueT *c){
+int FUNCNAME(int_merge_setdiff_exact)(const ValueT *a, IndexT na, const ValueT *b, IndexT nb, ValueT *c){
   IndexT INIT_A(ia, na), INIT_B(ib, nb), ic=0;
   if (na>0 && nb>0) for (;;){
     if(LT(A(ia), B(ib))){
@@ -346,7 +346,7 @@ int FUNCNAME(int_merge_setdiff_exact)(ValueT *a, IndexT na, ValueT *b, IndexT nb
   return ic;
 }
 
-int FUNCNAME(int_merge_setdiff_unique)(ValueT *a, IndexT na, ValueT *b, IndexT nb, ValueT *c){
+int FUNCNAME(int_merge_setdiff_unique)(const ValueT *a, IndexT na, const ValueT *b, IndexT nb, ValueT *c){
   IndexT INIT_A(ia, na), INIT_B(ib, nb), ic=0;
   if (na>0 && nb>0) for (;;){
     if(LT(A(ia), B(ib))){
@@ -366,7 +366,7 @@ int FUNCNAME(int_merge_setdiff_unique)(ValueT *a, IndexT na, ValueT *b, IndexT n
 }
 
 
-int FUNCNAME(int_merge_setequal_exact)(ValueT *a, IndexT na, ValueT *b, IndexT nb){
+int FUNCNAME(int_merge_setequal_exact)(const ValueT *a, IndexT na, const ValueT *b, IndexT nb){
   if (na!=nb)
       return FALSE;
   IndexT INIT_A(ia, na), INIT_B(ib, nb);
@@ -384,7 +384,7 @@ int FUNCNAME(int_merge_setequal_exact)(ValueT *a, IndexT na, ValueT *b, IndexT n
 }
 
 
-int FUNCNAME(int_merge_setequal_unique)(ValueT *a, IndexT na, ValueT *b, IndexT nb){
+int FUNCNAME(int_merge_setequal_unique)(const ValueT *a, IndexT na, const ValueT *b, IndexT nb){
   IndexT INIT_A(ia, na), INIT_B(ib, nb);
   if (na>0 && nb>0) for (;;){
     if(EQ(A(ia), B(ib))){
@@ -402,7 +402,7 @@ int FUNCNAME(int_merge_setequal_unique)(ValueT *a, IndexT na, ValueT *b, IndexT 
 }
 
 
-int FUNCNAME(int_merge_intersect_exact)(ValueT *a, IndexT na, ValueT *b, IndexT nb, ValueT *c){
+int FUNCNAME(int_merge_intersect_exact)(const ValueT *a, IndexT na, const ValueT *b, IndexT nb, ValueT *c){
   IndexT INIT_A(ia, na), INIT_B(ib, nb), ic=0;
   if (na>0 && nb>0) for (;;){
     if(LT(B(ib), A(ia))){
@@ -426,7 +426,7 @@ int FUNCNAME(int_merge_intersect_exact)(ValueT *a, IndexT na, ValueT *b, IndexT 
 }
 
 
-int FUNCNAME(int_merge_intersect_unique)(ValueT *a, IndexT na, ValueT *b, IndexT nb, ValueT *c){
+int FUNCNAME(int_merge_intersect_unique)(const ValueT *a, IndexT na, const ValueT *b, IndexT nb, ValueT *c){
   IndexT INIT_A(ia, na), INIT_B(ib, nb), ic=0;
   if (na>0 && nb>0) for (;;){
     if(LT(B(ib), A(ia))){
@@ -445,7 +445,7 @@ int FUNCNAME(int_merge_intersect_unique)(ValueT *a, IndexT na, ValueT *b, IndexT
     return ic;
 }
 
-int FUNCNAME(int_merge_symdiff_exact)(ValueT *a, IndexT na, ValueT *b, IndexT nb, ValueT *c){
+int FUNCNAME(int_merge_symdiff_exact)(const ValueT *a, IndexT na, const ValueT *b, IndexT nb, ValueT *c){
   IndexT INIT_A(ia, na), INIT_B(ib, nb), ic=0;
   if (na>0 && nb>0) for (;;){
     if(LT(B(ib), A(ia))){
@@ -479,7 +479,7 @@ int FUNCNAME(int_merge_symdiff_exact)(ValueT *a, IndexT na, ValueT *b, IndexT nb
 }
 
 
-int FUNCNAME(int_merge_symdiff_unique)(ValueT *a, IndexT na, ValueT *b, IndexT nb, ValueT *c){
+int FUNCNAME(int_merge_symdiff_unique)(const ValueT *a, IndexT na, const ValueT *b, IndexT nb, ValueT *c){
   IndexT INIT_A(ia, na), INIT_B(ib, nb), ic=0;
   for (;;){
     if(LT(B(ib), A(ia))){

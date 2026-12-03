@@ -62,7 +62,7 @@
 #endif
 
 
-ValueT FUNCNAME(int_merge_firstin)(IndexT *ra, ValueT *b, IndexT nb){
+ValueT FUNCNAME(int_merge_firstin)(const IndexT *ra, const ValueT *b, IndexT nb){
   IndexT INIT_A(ia, ra), INIT_B(ib, nb), c=NA_INTEGER;
   if (ra[0]<=ra[1] && nb>0) for (;;){
     if(LT(A(ia), B(ib))){
@@ -83,7 +83,7 @@ ValueT FUNCNAME(int_merge_firstin)(IndexT *ra, ValueT *b, IndexT nb){
   return c;
 }
 
-ValueT FUNCNAME(int_merge_firstnotin)(IndexT *ra, ValueT *b, IndexT nb){
+ValueT FUNCNAME(int_merge_firstnotin)(const IndexT *ra, const ValueT *b, IndexT nb){
   IndexT INIT_A(ia, ra), INIT_B(ib, nb), c=NA_INTEGER;
   if (ra[0]<=ra[1] && nb>0) for (;;){
     if(LT(A(ia), B(ib))){
@@ -110,7 +110,7 @@ ValueT FUNCNAME(int_merge_firstnotin)(IndexT *ra, ValueT *b, IndexT nb){
   return c;
 }
 
-int FUNCNAME(int_merge_rangesect)(IndexT *ra, ValueT *b, IndexT nb, ValueT *c){
+int FUNCNAME(int_merge_rangesect)(const IndexT *ra, const ValueT *b, IndexT nb, ValueT *c){
   IndexT INIT_A(ia, ra), INIT_B(ib, nb), ic=0;
   if (ra[0]<=ra[1] && nb>0) for (;;){
     if(LT(A(ia), B(ib))){
@@ -135,7 +135,7 @@ int FUNCNAME(int_merge_rangesect)(IndexT *ra, ValueT *b, IndexT nb, ValueT *c){
 }
 
 
-int FUNCNAME(int_merge_rangediff)(IndexT *ra, ValueT *b, IndexT nb, ValueT *c){
+int FUNCNAME(int_merge_rangediff)(const IndexT *ra, const ValueT *b, IndexT nb, ValueT *c){
   IndexT INIT_A(ia, ra), INIT_B(ib, nb), ic=0;
   if (ra[0]<=ra[1] && nb>0) for (;;){
     if(LT(A(ia), B(ib))){
@@ -162,7 +162,7 @@ int FUNCNAME(int_merge_rangediff)(IndexT *ra, ValueT *b, IndexT nb, ValueT *c){
 }
 
 
-void FUNCNAME(int_merge_rangein)(ValueT *ra, ValueT *b, IndexT nb, ValueT *c){
+void FUNCNAME(int_merge_rangein)(const ValueT *ra, const ValueT *b, IndexT nb, ValueT *c){
   IndexT INIT_A(ia, ra), INIT_B(ib, nb), ic=0;
   if (ra[0]<=ra[1] && nb>0) for (;;){
     if(LT(B(ib), A(ia))){
@@ -187,7 +187,7 @@ void FUNCNAME(int_merge_rangein)(ValueT *ra, ValueT *b, IndexT nb, ValueT *c){
 }
 
 
-void FUNCNAME(int_merge_rangenotin)(ValueT *ra, ValueT *b, IndexT nb, ValueT *c){
+void FUNCNAME(int_merge_rangenotin)(const ValueT *ra, const ValueT *b, IndexT nb, ValueT *c){
   IndexT INIT_A(ia, ra), INIT_B(ib, nb), ic=0;
   if (ra[0]<=ra[1] && nb>0) for (;;){
     if(LT(B(ib), A(ia))){

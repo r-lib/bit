@@ -10,7 +10,8 @@
 
 SEXP R_bit_vecseq(SEXP x_, SEXP y_)
 {
-    int *x,*y,*ret;
+    const int *x, *y;
+    int *ret;
     register int val, lim;
     R_len_t K,k,n,i;
     SEXP ret_;
@@ -21,8 +22,8 @@ SEXP R_bit_vecseq(SEXP x_, SEXP y_)
     K = LENGTH(x_);
     // if (LENGTH(y_) != K) error("x and y must be the same length");
     
-    x = INTEGER(x_);
-    y = INTEGER(y_);
+    x = INTEGER_RO(x_);
+    y = INTEGER_RO(y_);
     
     n = 0;
     for (k=0; k<K; k++) 

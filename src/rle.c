@@ -15,7 +15,7 @@ SEXP R_first_zero(SEXP x)
 {
   int i;
   int n = LENGTH(x);
-  int *p = INTEGER(x);
+  const int *p = INTEGER_RO(x);
   SEXP ret_;
   PROTECT( ret_ = allocVector(INTSXP, 1) );
   INTEGER(ret_)[0] = 0;
@@ -36,7 +36,7 @@ SEXP R_int_is_asc_none(SEXP x)
   Rboolean status=TRUE;
   int i;
   int n = LENGTH(x);
-  int *p = INTEGER(x);
+  const int *p = INTEGER_RO(x);
   SEXP ret_;
   PROTECT( ret_ = allocVector(LGLSXP, 1) );
 
@@ -59,7 +59,7 @@ SEXP R_int_is_asc_skip(SEXP x)
   Rboolean status=TRUE;
   register int i, last=NA_INTEGER; // assignment to keep compiler quiet
   int n = LENGTH(x);
-  int *p = INTEGER(x);
+  const int *p = INTEGER_RO(x);
   SEXP ret_;
   PROTECT( ret_ = allocVector(LGLSXP, 1) );
 
@@ -92,7 +92,7 @@ SEXP R_int_is_asc_break(SEXP x)
   Rboolean status=TRUE;
   int i;
   int n = LENGTH(x);
-  int *p = INTEGER(x);
+  const int *p = INTEGER_RO(x);
   SEXP ret_;
   PROTECT( ret_ = allocVector(LGLSXP, 1) );
 
@@ -121,7 +121,7 @@ SEXP R_int_is_desc_none(SEXP x)
   Rboolean status=TRUE;
   int i;
   int n = LENGTH(x);
-  int *p = INTEGER(x);
+  const int *p = INTEGER_RO(x);
   SEXP ret_;
   PROTECT( ret_ = allocVector(LGLSXP, 1) );
 
@@ -144,7 +144,7 @@ SEXP R_int_is_desc_skip(SEXP x)
   Rboolean status=TRUE;
   register int i, last=NA_INTEGER; // assignment to keep compiler quiet
   int n = LENGTH(x);
-  int *p = INTEGER(x);
+  const int *p = INTEGER_RO(x);
   SEXP ret_;
   PROTECT( ret_ = allocVector(LGLSXP, 1) );
 
@@ -177,7 +177,7 @@ SEXP R_int_is_desc_break(SEXP x)
   Rboolean status=TRUE;
   int i;
   int n = LENGTH(x);
-  int *p = INTEGER(x);
+  const int *p = INTEGER_RO(x);
   SEXP ret_;
   PROTECT( ret_ = allocVector(LGLSXP, 1) );
 
@@ -214,7 +214,7 @@ SEXP R_int_rle(SEXP x_)
     return R_NilValue;
   n2 = n / 3; /* xx EXPLANATION: max RAM requirement 2x, but rle only if at least 2/3 savings, using 2 instead of 3 would need 50% more time, have max RAM requirement 2.5x for savings of any size */
 
-  int *x = INTEGER(x_);
+  const int *x = INTEGER_RO(x_);
   int *val, *len, *values, *lengths;
   SEXP ret_, lengths_, values_, names_, class_;
 

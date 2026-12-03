@@ -41,13 +41,13 @@ SEXP R_bitwhich_representation(SEXP x_){
   if (TYPEOF(x_) == LGLSXP){
     if (LENGTH(x_)){
       PROTECT( ret_ = allocVector(LGLSXP,1));
-      LOGICAL(ret_)[0] = LOGICAL(x_)[0];
+      LOGICAL(ret_)[0] = LOGICAL_RO(x_)[0];
     }else{
       PROTECT( ret_ = allocVector(LGLSXP,0));
     }
   }else{
     PROTECT( ret_ = allocVector(INTSXP,1));
-    if (INTEGER(x_)[0]<0)  
+    if (INTEGER_RO(x_)[0]<0)  
       INTEGER(ret_)[0] = -1;
     else
       INTEGER(ret_)[0] = 1;
@@ -83,15 +83,17 @@ SEXP R_copy_vector(SEXP x_, SEXP revx_){
   SEXP y_;
   int revx = asLogical(revx_);
   int i, j, n=LENGTH(x_);
-  int *intx, *inty;
-  double *realx, *realy;
+  const int *intx;
+  int *inty;
+  const double *realx;
+  double *realy;
   if(!isVectorAtomic(x_)){
     error("SEXP is not atomic vector");
   }
   switch(TYPEOF(x_)) {
   case REALSXP:
     PROTECT( y_ = allocVector(REALSXP,n) );
-    realx = REAL(x_);
+    realx = REAL_RO(x_);
     realy = REAL(y_);
     if (revx)
       for (i=0,j=n-1;i<n;i++,j--)
@@ -102,7 +104,7 @@ SEXP R_copy_vector(SEXP x_, SEXP revx_){
     break;
   case LGLSXP:
     PROTECT( y_ = allocVector(LGLSXP,n) );
-    intx = LOGICAL(x_);
+    intx = LOGICAL_RO(x_);
     inty = LOGICAL(y_);
     if (revx)
       for (i=0,j=n-1;i<n;i++,j--)
@@ -113,7 +115,7 @@ SEXP R_copy_vector(SEXP x_, SEXP revx_){
     break;
   case INTSXP:
     PROTECT( y_ = allocVector(INTSXP,n) );
-    intx = INTEGER(x_);
+    intx = INTEGER_RO(x_);
     inty = INTEGER(y_);
     if (revx)
       for (i=0,j=n-1;i<n;i++,j--)
@@ -135,29 +137,31 @@ SEXP R_copy_vector(SEXP x_, SEXP revx_){
 SEXP R_reverse_vector(SEXP x_){
   SEXP y_;
   int i, j, n=LENGTH(x_);
-  int *intx, *inty;
-  double *realx, *realy;
+  const int *intx;
+  int *inty;
+  const double *realx;
+  double *realy;
   if(!isVectorAtomic(x_)){
     error("SEXP is not atomic vector");
   }  
   switch(TYPEOF(x_)) {
   case REALSXP:
     PROTECT( y_ = allocVector(REALSXP,n) );
-    realx = REAL(x_);
+    realx = REAL_RO(x_);
     realy = REAL(y_);
       for (i=0,j=n-1;i<n;i++,j--)
         realy[i] = realx[j];
     break;
   case LGLSXP:
     PROTECT( y_ = allocVector(LGLSXP,n) );
-    intx = LOGICAL(x_);
+    intx = LOGICAL_RO(x_);
     inty = LOGICAL(y_);
       for (i=0,j=n-1;i<n;i++,j--)
         inty[i] = intx[j];
     break;
   case INTSXP:
     PROTECT( y_ = allocVector(INTSXP,n) );
-    intx = INTEGER(x_);
+    intx = INTEGER_RO(x_);
     inty = INTEGER(y_);
       for (i=0,j=n-1;i<n;i++,j--)
         inty[i] = intx[j];
@@ -177,14 +181,14 @@ SEXP R_reverse_vector(SEXP x_){
 SEXP R_firstNA(SEXP x_){
   SEXP y_;
   int i, n=LENGTH(x_);
-  int *intx;
-  double *realx;
+  const int *intx;
+  const double *realx;
   PROTECT( y_ = allocVector(INTSXP,1) );
   int *y = INTEGER(y_);
   y[0] = 0;
   switch(TYPEOF(x_)) {
   case REALSXP:
-    realx = REAL(x_);
+    realx = REAL_RO(x_);
     for (i=0;i<n;i++){
       if (ISNA(realx[i])){
         y[0] = i+1;
@@ -193,7 +197,7 @@ SEXP R_firstNA(SEXP x_){
     }
     break;
   case LGLSXP:
-    intx = LOGICAL(x_);
+    intx = LOGICAL_RO(x_);
     for (i=0;i<n;i++){
       if (intx[i] == NA_LOGICAL){
         y[0] = i+1;
@@ -202,7 +206,7 @@ SEXP R_firstNA(SEXP x_){
     }
     break;
   case INTSXP:
-    intx = INTEGER(x_);
+    intx = INTEGER_RO(x_);
     for (i=0;i<n;i++){
       if (intx[i] == NA_INTEGER){
         y[0] = i+1;
@@ -222,7 +226,7 @@ SEXP R_firstNA(SEXP x_){
 
 // determine min, max and number of NAs
 SEXP R_range_na(SEXP x_){
-  int *x = INTEGER(x_);
+  const int *x = INTEGER_RO(x_);
   SEXP ret_;
   PROTECT( ret_ = allocVector(INTSXP,3) );
   int *ret = INTEGER(ret_);
@@ -268,7 +272,7 @@ SEXP R_range_nanozero(SEXP x_){
   PROTECT( ret_ = allocVector(INTSXP,3) );
   PROTECT_INDEX ipx;
   PROTECT_WITH_INDEX( y_ = allocVector(INTSXP,n) , &ipx);
-  int *x = INTEGER(x_);
+  const int *x = INTEGER_RO(x_);
   int *y = INTEGER(y_);
   int *ret = INTEGER(ret_);
   register int t;
@@ -329,7 +333,7 @@ SEXP R_range_sortna(SEXP x_, SEXP decreasing_, SEXP na_last_){
   PROTECT( ret_ = allocVector(INTSXP,4) );
   PROTECT_INDEX ipx;
   PROTECT_WITH_INDEX( y_ = allocVector(INTSXP,n) , &ipx);
-  int *x = INTEGER(x_);
+  const int *x = INTEGER_RO(x_);
   int *y = INTEGER(y_);
   int *ret = INTEGER(ret_);
   register int t, last=0; // zero assignment just to quiet compiler
