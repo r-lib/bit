@@ -2771,7 +2771,7 @@ replace_bitwhich_by_filter <- function(x, i, value, nx, nv) {
         stop("replacement has length zero")
       if (nx %% nv)
         warning("number of items to replace is not a multiple of replacement length")
-      ret <- as.bitwhich(rep(b, length.out=nx))
+      ret <- as.bitwhich(rep_len(b, nx))
     }
   }
   finalize_bitwhich_replace(x, ret)
