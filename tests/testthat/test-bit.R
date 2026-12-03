@@ -686,3 +686,83 @@ test_that("[.bit handles bit/bitwhich subscripts, sparse negatives, and invalid 
   expect_error(b[c(TRUE, FALSE)], "only scalar TRUE or FALSE allowed")
   expect_error(b["a"], "subscript must be ri or integer")
 })
+
+test_that("[<-.bit covers bit/bitwhich/ri/which growth, warnings, and errors", {
+  b <- as.bit(c(TRUE, FALSE, TRUE, FALSE, TRUE))
+  b[as.bit(c(TRUE, FALSE, FALSE, FALSE, TRUE))] <- FALSE
+  expect_identical(as.logical(b), c(FALSE, FALSE, TRUE, FALSE, FALSE))
+
+  b[bitwhich(5L, c(2L, 4L))] <- TRUE
+  expect_identical(as.logical(b), c(FALSE, TRUE, TRUE, TRUE, FALSE))
+
+  expect_error(b[c(TRUE, FALSE)] <- TRUE, "logical only scalar TRUE or FALSE allowed")
+  expect_error(b[NA] <- TRUE, "logical only scalar TRUE or FALSE allowed")
+  expect_error(b[TRUE] <- logical(), "replacement has length zero")
+  expect_warning(
+    b[TRUE] <- c(TRUE, FALSE),
+    "number of items to replace is not a multiple of replacement length"
+  )
+  expect_identical(as.logical(b), c(TRUE, FALSE, TRUE, FALSE, TRUE))
+
+  # Range index growth and warnings
+  b_short <- bit(3L)
+  b_short[ri(1L, 5L)] <- TRUE
+  expect_identical(as.logical(b_short), rep(TRUE, 5L))
+  expect_error(b[ri(1L, 2L)] <- logical(), "replacement has length zero")
+  expect_warning(
+    b[ri(1L, 3L)] <- c(TRUE, FALSE),
+    "number of items to replace is not a multiple of replacement length"
+  )
+
+  # which growth, NA/mixed/empty/recycling checks, and invalid subscript type
+  b_grow <- bit(3L)
+  b_grow[as.which(c(1L, 5L), maxindex = 5L)] <- TRUE
+  expect_identical(as.logical(b_grow), c(TRUE, FALSE, FALSE, FALSE, TRUE))
+
+  expect_error(b[c(1L, NA_integer_)] <- TRUE, "NAs are not allowed in subscripted assignments")
+  expect_error(b[c(-1L, 1L)] <- TRUE, "only 0's may be mixed with negative subscripts")
+  expect_error(b[1:2] <- logical(), "replacement has length zero")
+  expect_warning(
+    b[1:3] <- c(TRUE, FALSE),
+    "number of items to replace is not a multiple of replacement length"
+  )
+  expect_error(b["a"] <- TRUE, "subscript must be integer")
+})
+
+test_that("[<-.bitwhich covers missing/negative/error/warning branches", {
+  w <- bitwhich(5L, FALSE)
+  w[] <- TRUE
+  expect_identical(as.logical(w), rep(TRUE, 5L))
+
+  expect_error(w[bit(5L)] <- TRUE, "please use as.which\\(bit\\)")
+  expect_error(w[bitwhich(5L, 1L)] <- TRUE, "please use unclass\\(bitwhich\\)")
+  expect_error(w[c(TRUE, FALSE)] <- TRUE, "logical only scalar TRUE or FALSE allowed")
+  expect_error(w[NA] <- TRUE, "logical only scalar TRUE or FALSE allowed")
+  expect_error(w[TRUE] <- logical(), "replacement has length zero")
+  expect_warning(
+    w[TRUE] <- c(TRUE, FALSE),
+    "number of items to replace is not a multiple of replacement length"
+  )
+  expect_identical(as.logical(w), c(TRUE, FALSE, TRUE, FALSE, TRUE))
+
+  w_ri <- bitwhich(3L, FALSE)
+  w_ri[ri(1L, 5L, 5L)] <- TRUE
+  expect_identical(as.logical(w_ri), rep(TRUE, 5L))
+  expect_error(w[c(1L, NA_integer_)] <- TRUE, "NAs are not allowed in subscripted assignments")
+  expect_error(w[c(-1L, 1L)] <- TRUE, "only 0's may be mixed with negative subscripts")
+  expect_error(w[1:2] <- logical(), "replacement has length zero")
+  expect_error(w["a"] <- TRUE, "subscript must be integer")
+
+  # Negative subscripts transitioning from all-FALSE and all-TRUE bitwhich
+  w_false <- bitwhich(5L, FALSE)
+  w_false[-c(1L, 2L)] <- TRUE
+  expect_identical(as.logical(w_false), c(FALSE, FALSE, TRUE, TRUE, TRUE))
+
+  w_true <- bitwhich(5L, TRUE)
+  w_true[-c(1L, 2L)] <- FALSE
+  expect_identical(as.logical(w_true), c(TRUE, TRUE, FALSE, FALSE, FALSE))
+
+  w_true2 <- bitwhich(5L, TRUE)
+  w_true2[c(1L, 2L)] <- FALSE
+  expect_identical(as.logical(w_true2), c(FALSE, FALSE, TRUE, TRUE, TRUE))
+})
