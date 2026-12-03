@@ -98,8 +98,10 @@ SEXP R_still_identical(
   case RAWSXP:
     ret = RAW(x_)==RAW(y_) ? TRUE : FALSE;
     break;
+  // # nocov start
   default:
-    error("unimplemented type in still.identical"); // # nocov
+    error("unimplemented type in still.identical");
+  // # nocov end
   }
   if (LENGTH(x_)!=LENGTH(y_)){
     ret = FALSE;
