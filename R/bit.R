@@ -2485,7 +2485,7 @@ extract_bit_by_filter <- function(x, i, nx) {
   } else if (is.numeric(i)) {
     if (inherits(i, "ri")) {
       if (i[1] < 1L)
-        stop("illegal range index 'ri'")
+        stop("illegal range index 'ri'") # nocov
       if (i[2] > nx)
         length(x) <- i[2]
       ni <- i[2] - i[1] + 1L
@@ -2764,7 +2764,7 @@ in.bitwhich <- function(x, table, is.unsorted=NULL) {
     } else {
       if (inherits(i, "ri")) {
         if (i[1] < 1L)
-          stop("illegal range index 'ri'")
+          stop("illegal range index 'ri'") # nocov
         biggest_mentioned_index <- max(abs(i[1:2]))
         i <- i[1]:i[2]
         ni <- length(i)

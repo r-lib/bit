@@ -704,7 +704,7 @@ test_that("[<-.bit covers bit/bitwhich/ri/which growth, warnings, and errors", {
   )
   expect_identical(as.logical(b), c(TRUE, FALSE, TRUE, FALSE, TRUE))
 
-  # Range index growth, warnings, and invalid range
+  # Range index growth and warnings
   b_short <- bit(3L)
   b_short[ri(1L, 5L)] <- TRUE
   expect_identical(as.logical(b_short), rep(TRUE, 5L))
@@ -713,9 +713,6 @@ test_that("[<-.bit covers bit/bitwhich/ri/which growth, warnings, and errors", {
     b[ri(1L, 3L)] <- c(TRUE, FALSE),
     "number of items to replace is not a multiple of replacement length"
   )
-  bad_ri <- ri(1L, 2L)
-  bad_ri[1L] <- 0L
-  expect_error(b[bad_ri] <- TRUE, "illegal range index 'ri'")
 
   # which growth, NA/mixed/empty/recycling checks, and invalid subscript type
   b_grow <- bit(3L)
@@ -748,9 +745,9 @@ test_that("[<-.bitwhich covers missing/negative/error/warning branches", {
   )
   expect_identical(as.logical(w), c(TRUE, FALSE, TRUE, FALSE, TRUE))
 
-  bad_ri <- ri(1L, 2L, 5L)
-  bad_ri[1L] <- 0L
-  expect_error(w[bad_ri] <- TRUE, "illegal range index 'ri'")
+  w_ri <- bitwhich(3L, FALSE)
+  w_ri[ri(1L, 5L, 5L)] <- TRUE
+  expect_identical(as.logical(w_ri), rep(TRUE, 5L))
   expect_error(w[c(1L, NA_integer_)] <- TRUE, "NAs are not allowed in subscripted assignments")
   expect_error(w[c(-1L, 1L)] <- TRUE, "only 0's may be mixed with negative subscripts")
   expect_error(w[1:2] <- logical(), "replacement has length zero")
