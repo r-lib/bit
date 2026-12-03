@@ -1,7 +1,8 @@
-test_that("shellsort(), shellorder(), and shellsortorder() handle empty integer64 (#48)", {
-  skip_if_not_installed("bit64", "4.8.0")
+patrick::with_parameters_test_that(
+  "shellsort(), shellorder(), and shellsortorder() handle empty integer64 (#48):",
+  {
+    skip_if_not_installed("bit64", "4.8.0")
 
-  for (decreasing in c(FALSE, TRUE)) {
     empty_vec <- bit64::integer64(0L)
     expect_identical(shellsort(empty_vec, decreasing = decreasing), 0L)
     expect_identical(empty_vec, bit64::integer64(0L))
@@ -15,5 +16,6 @@ test_that("shellsort(), shellorder(), and shellsortorder() handle empty integer6
     expect_identical(shellsortorder(keys, pos, decreasing = decreasing), 0L)
     expect_identical(keys, bit64::integer64(0L))
     expect_identical(pos, integer(0L))
-  }
-})
+  },
+  decreasing = c(FALSE, TRUE)
+)

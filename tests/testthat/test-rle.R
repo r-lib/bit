@@ -39,20 +39,21 @@ test_that("intrle is correct", {
   expect_null(intrle(c(rep(1L, 60), 1:31)))
 })
 
-test_that("rlepack, rleunpack, and rlepack methods for rev, uniqu and anyDuplicated work", {
-  inputs = list(
-    10:1,
-    1:10,
-    c(10:1, 1:10),
-    c(1:10, 10:1),
-    sample(100),
-    sample(100, 100, TRUE),
-    sample(10, 100, TRUE)
-  )
-  for (x in inputs) {
+patrick::with_parameters_test_that(
+  "rlepack, rleunpack, and rlepack methods for rev, unique, and anyDuplicated work:",
+  {
     expect_identical(rleunpack(rlepack(x)), x)
     expect_identical(rleunpack(rev(rlepack(x))), rev(x))
     expect_identical(rleunpack(unique(rlepack(x))), unique(x))
     expect_identical(anyDuplicated(rlepack(x)), anyDuplicated(x))
-  }
-})
+  },
+  .cases = patrick::cases(
+    descending = list(x = 10:1),
+    ascending = list(x = 1:10),
+    v_shaped = list(x = c(10:1, 1:10)),
+    mountain = list(x = c(1:10, 10:1)),
+    permutation = list(x = sample(100L)),
+    uniform_draws = list(x = sample(100L, 100L, TRUE)),
+    heavy_duplicates = list(x = sample(10L, 100L, TRUE))
+  )
+)

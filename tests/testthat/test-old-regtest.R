@@ -60,31 +60,32 @@ test_that("randomized regression tests for bit and bitwhich pass", {
   }
 })
 
-test_that("exhaustive bitwhich combinations match logical operations", {
-  logicals <- list(
-    c(FALSE, FALSE, FALSE),
-    c(FALSE, FALSE, TRUE),
-    c(FALSE, TRUE, TRUE),
-    c(TRUE, TRUE, TRUE)
-  )
-  bitwhichs <- lapply(logicals, as.bitwhich)
+patrick::with_parameters_test_that(
+  "exhaustive bitwhich combinations match logical operations:",
+  {
+    logicals <- list(
+      all_false = c(FALSE, FALSE, FALSE),
+      one_true = c(FALSE, FALSE, TRUE),
+      two_true = c(FALSE, TRUE, TRUE),
+      all_true = c(TRUE, TRUE, TRUE)
+    )
+    lx <- logicals[[x]]
+    ly <- logicals[[y]]
+    bx <- as.bitwhich(lx)
+    by <- as.bitwhich(ly)
 
-  for (i in seq_along(logicals)) {
-    expect_identical(as.logical(bitwhichs[[i]]), logicals[[i]])
-    for (j in seq_along(logicals)) {
-      expect_identical(as.logical(bitwhichs[[i]] & bitwhichs[[j]]), logicals[[i]] & logicals[[j]])
-      expect_identical(as.logical(bitwhichs[[i]] | bitwhichs[[j]]), logicals[[i]] | logicals[[j]])
-      expect_identical(
-        as.logical(xor(bitwhichs[[i]], bitwhichs[[j]])),
-        xor(logicals[[i]], logicals[[j]])
-      )
-      expect_identical(
-        as.logical(c(bitwhichs[[i]], bitwhichs[[j]])),
-        c(logicals[[i]], logicals[[j]])
-      )
-    }
-  }
-})
+    expect_identical(as.logical(bx), lx)
+    expect_identical(as.logical(bx & by), lx & ly)
+    expect_identical(as.logical(bx | by), lx | ly)
+    expect_identical(as.logical(xor(bx, by)), xor(lx, ly))
+    expect_identical(as.logical(c(bx, by)), c(lx, ly))
+  },
+  .cases = expand.grid(
+    x = c("all_false", "one_true", "two_true", "all_true"),
+    y = c("all_false", "one_true", "two_true", "all_true"),
+    stringsAsFactors = FALSE
+  )
+)
 
 test_that("sequential single-bit replacement matches logical", {
   n <- 2L * .BITS
