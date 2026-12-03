@@ -10,6 +10,7 @@ Depends:
     R (>= 3.4.0)
 Suggests:
     testthat (>= 3.0.0),
+    patrick (>= 0.2.0),
     knitr,
     markdown,
     rmarkdown,
