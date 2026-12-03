@@ -621,3 +621,69 @@ test_that("xor.default() matches base::xor() silently", {
   expect_silent(res_raw <- xor(as.raw(1L), as.raw(3L)))
   expect_identical(res_raw, base::xor(as.raw(1L), as.raw(3L)))
 })
+
+test_that("bitwhich() validates arguments and edge cases", {
+  expect_error(bitwhich(0L, poslength = 1L), "maxindex=0 given with poslength or x")
+  expect_error(bitwhich(0L, TRUE), "maxindex=0 given with poslength or x")
+  expect_error(bitwhich(0L, 1L), "maxindex=0 given with poslength or x")
+
+  expect_error(bitwhich(10L, c(TRUE, FALSE)), "logical x should be scalar FALSE or TRUE")
+  expect_error(bitwhich(10L, NA), "logical x should be scalar FALSE or TRUE")
+  expect_error(bitwhich(10L, TRUE, poslength = 5L), "x == TRUE implies poslength == maxindex")
+  expect_error(bitwhich(10L, FALSE, poslength = 5L), "x == FALSE implies poslength == 0")
+
+  expect_error(
+    bitwhich(10L, c(1L, NA_integer_)),
+    "NA positions not allowed (neither positive nor negative)",
+    fixed = TRUE
+  )
+  expect_error(bitwhich(10L, c(-1L, 1L)), "mixed negative and positive subscripts not allowed")
+  expect_error(bitwhich(10L, -11L), "index value outside -maxindex..-1")
+  expect_error(bitwhich(10L, 11L), "index value outside 1..maxindex")
+
+  expect_error(bitwhich(10L, c(3L, 2L, 1L), poslength = 3L), "x is not sorted unique")
+  expect_error(bitwhich(10L, c(-2L, -1L), poslength = 5L), "wrong poslength")
+  expect_error(bitwhich(10L, c(1L, 2L), poslength = 5L), "wrong poslength")
+
+  expect_error(bitwhich(10L, xempty = NA), "xempty must be FALSE or TRUE")
+  expect_error(bitwhich(10L, xempty = c(TRUE, FALSE)), "xempty must be FALSE or TRUE")
+  expect_error(bitwhich(10L, poslength = 5L), "need x with extreme poslength")
+
+  # Valid edge-case constructions via public accessors
+  expect_identical(as.logical(bitwhich(0L)), logical())
+  expect_identical(as.logical(bitwhich(0L, FALSE, poslength = 0L)), logical())
+  expect_identical(as.logical(bitwhich(4L, xempty = TRUE)), rep(TRUE, 4L))
+  expect_identical(as.logical(bitwhich(4L, xempty = FALSE)), rep(FALSE, 4L))
+  expect_identical(as.logical(bitwhich(4L, poslength = 4L)), rep(TRUE, 4L))
+  expect_identical(as.logical(bitwhich(4L, poslength = 0L)), rep(FALSE, 4L))
+  expect_identical(as.logical(bitwhich(4L, TRUE, poslength = 4L)), rep(TRUE, 4L))
+  expect_identical(as.logical(bitwhich(4L, FALSE, poslength = 0L)), rep(FALSE, 4L))
+  expect_identical(as.logical(bitwhich(4L, c(1L, 3L), poslength = 2L)), c(TRUE, FALSE, TRUE, FALSE))
+  expect_identical(
+    as.logical(bitwhich(4L, c(1L, 2L, 3L), poslength = 3L)),
+    c(TRUE, TRUE, TRUE, FALSE)
+  )
+  expect_identical(
+    as.logical(bitwhich(4L, c(-4L, -2L), poslength = 2L)),
+    c(TRUE, FALSE, TRUE, FALSE)
+  )
+  expect_identical(as.logical(bitwhich(4L, -4L, poslength = 3L)), c(TRUE, TRUE, TRUE, FALSE))
+})
+
+test_that("[.bit handles bit/bitwhich subscripts, sparse negatives, and invalid inputs", {
+  b <- as.bit(c(TRUE, FALSE, TRUE, FALSE, TRUE))
+  expect_identical(unattr(b[as.bit(c(TRUE, FALSE, TRUE, FALSE, FALSE))]), c(TRUE, TRUE))
+  expect_identical(unattr(b[bitwhich(5L, c(1L, 3L))]), c(TRUE, TRUE))
+  expect_identical(unattr(b[bitwhich(5L, TRUE)]), as.logical(b))
+  expect_identical(unattr(b[bitwhich(5L, FALSE)]), logical())
+
+  expect_error(b[ri(1L, 6L)], "illegal range index 'ri'")
+
+  # Unsorted sparse negative subscript (density < 0.05) triggers sort.int()
+  b_long <- bit(100L)
+  b_long[c(1L, 50L, 100L)] <- TRUE
+  expect_identical(unattr(b_long[c(-1L, -100L)]), as.logical(b_long)[c(-1L, -100L)])
+
+  expect_error(b[c(TRUE, FALSE)], "only scalar TRUE or FALSE allowed")
+  expect_error(b["a"], "subscript must be ri or integer")
+})
