@@ -6,7 +6,6 @@
 */
 
 #include <R.h>
-#define USE_RINTERNALS
 #include <Rinternals.h>
 
 SEXP R_bit_vecseq(SEXP x_, SEXP y_)

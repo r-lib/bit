@@ -249,7 +249,7 @@ bitwhich <- function(
 
 bitwhich_empty <- function(xempty, poslength, maxindex) {
   if (is.null(poslength)) {
-    if (!is.logical(xempty) || length(xempty) != 1L || is.na(xempty))
+    if (!isTRUE(xempty) && !isFALSE(xempty))
       stop("xempty must be FALSE or TRUE")
     poslength <- if (xempty) maxindex else 0L
     ret <- copy_vector(xempty)
@@ -273,7 +273,7 @@ make_bitwhich <- function(ret, maxindex, poslength) {
 }
 
 bitwhich_logical <- function(x, poslength, maxindex) {
-  if (length(x) != 1L || is.na(x)) {
+  if (!isTRUE(x) && !isFALSE(x)) {
     stop("logical x should be scalar FALSE or TRUE")
   }
   if (x) {
@@ -850,11 +850,10 @@ c.bit <- function(...) {
 #' @rdname c.booltype
 #' @export
 c.bitwhich <- function(...) {
-  l <- list(...)
-  if (length(l) == 1)
-    l[[1]]
+  if (...length() == 1L)
+    ...elt(1L)
   else
-    as.bitwhich(do.call("c", lapply(l, as.bit)))
+    as.bitwhich(do.call("c", lapply(list(...), as.bit)))
 }
 
 
@@ -2437,7 +2436,7 @@ extract_bit_by_filter <- function(x, i, nx) {
   if (poslength(i) == 0L) {
     return(logical())
   }
-  if (length(i) != 1 || is.na(i)) {
+  if (!isTRUE(i) && !isFALSE(i)) {
     stop("only scalar TRUE or FALSE allowed")
   }
   ret <- logical(nx)
@@ -2469,7 +2468,7 @@ extract_bit_by_filter <- function(x, i, nx) {
 }
 
 replace_bit_by_filter <- function(x, i, value, nx, nv) {
-  if (length(i) != 1L || is.na(i))
+  if (!isTRUE(i) && !isFALSE(i))
     stop("logical only scalar TRUE or FALSE allowed")
   if (!i)
     return(x)
@@ -2663,7 +2662,7 @@ in.bitwhich <- function(x, table, is.unsorted=NULL) {
     if (length(i) == 0) {
       ret <- logical()
     } else if (is.logical(i)) {
-      if (length(i) != 1L || is.na(i))
+      if (!isTRUE(i) && !isFALSE(i))
         stop("only scalar TRUE or FALSE allowed")
       if (i) {
         ret <- as.logical(x)
@@ -2742,7 +2741,7 @@ finalize_bitwhich_replace <- function(x, ret) {
 }
 
 replace_bitwhich_by_filter <- function(x, i, value, nx, nv) {
-  if (length(i) != 1L || is.na(i))
+  if (!isTRUE(i) && !isFALSE(i))
     stop("logical only scalar TRUE or FALSE allowed")
   if (!i)
     return(x)

@@ -76,7 +76,7 @@ range_sortna <- function(x, decreasing = FALSE, na.last=NA) {
   if (!(is.integer(x) || is.factor(x)))
     stop("x must be integer (or factor)")
   decreasing <- as.logical(decreasing)
-  if (length(decreasing) != 1L || is.na(decreasing))
+  if (!isTRUE(decreasing) && !isFALSE(decreasing))
     stop("decreasing must be scalar FALSE or TRUE")
   .Call(C_R_range_sortna, x, decreasing, as.logical(na.last))
 }
