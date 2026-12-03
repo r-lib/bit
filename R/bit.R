@@ -232,25 +232,25 @@ bitwhich <- function(
   if (maxindex == 0L) {
     if ((!is.null(poslength) && poslength) || (length(x) && (!is.logical(x) || x[[1]])))
       stop("maxindex=0 given with poslength or x")
-    return(make_bitwhich_(logical(), maxindex, 0L))
+    return(make_bitwhich(logical(), maxindex, 0L))
   }
   stopifnot(maxindex > 0L)
 
   if (length(x)) {
     if (is.logical(x)) {
-      return(bitwhich_logical_(x, poslength, maxindex))
+      return(bitwhich_logical(x, poslength, maxindex))
     }
     x <- as.integer(x)
     if (is.null(poslength)) {
-      return(bitwhich_integer_auto_(x, maxindex, is.unsorted = is.unsorted, has.dup = has.dup))
+      return(bitwhich_integer_auto(x, maxindex, is.unsorted = is.unsorted, has.dup = has.dup))
     }
-    return(bitwhich_integer_fixed_(x, poslength, maxindex))
+    return(bitwhich_integer_fixed(x, poslength, maxindex))
   }
 
-  bitwhich_empty_(xempty, poslength, maxindex)
+  bitwhich_empty(xempty, poslength, maxindex)
 }
 
-bitwhich_empty_ <- function(xempty, poslength, maxindex) {
+bitwhich_empty <- function(xempty, poslength, maxindex) {
   if (is.null(poslength)) {
     if (!is.logical(xempty) || length(xempty) != 1L || is.na(xempty))
       stop("xempty must be FALSE or TRUE")
@@ -265,17 +265,17 @@ bitwhich_empty_ <- function(xempty, poslength, maxindex) {
     else
       stop("need x with extreme poslength")
   }
-  make_bitwhich_(ret, maxindex, poslength)
+  make_bitwhich(ret, maxindex, poslength)
 }
 
-make_bitwhich_ <- function(ret, maxindex, poslength) {
+make_bitwhich <- function(ret, maxindex, poslength) {
   setattributes(ret,
     list(maxindex = maxindex, poslength = poslength, class = c("booltype", "bitwhich"))
   )
   ret
 }
 
-bitwhich_logical_ <- function(x, poslength, maxindex) {
+bitwhich_logical <- function(x, poslength, maxindex) {
   if (length(x) != 1L || is.na(x)) {
     stop("logical x should be scalar FALSE or TRUE")
   }
@@ -292,10 +292,10 @@ bitwhich_logical_ <- function(x, poslength, maxindex) {
       stop("x == FALSE implies poslength == 0")
     ret <- copy_vector(FALSE)
   }
-  make_bitwhich_(ret, maxindex, poslength)
+  make_bitwhich(ret, maxindex, poslength)
 }
 
-bitwhich_integer_auto_ <- function(x, maxindex, is.unsorted, has.dup) {
+bitwhich_integer_auto <- function(x, maxindex, is.unsorted, has.dup) {
   ret <- range_nanozero(x)
   r <- getsetattr(ret, "range_na", NULL)
   if (r[3L] > 0L)
@@ -329,10 +329,10 @@ bitwhich_integer_auto_ <- function(x, maxindex, is.unsorted, has.dup) {
       ret <- copy_vector(TRUE)
     }
   }
-  make_bitwhich_(ret, maxindex, poslength)
+  make_bitwhich(ret, maxindex, poslength)
 }
 
-bitwhich_integer_fixed_ <- function(x, poslength, maxindex) {
+bitwhich_integer_fixed <- function(x, poslength, maxindex) {
   poslength <- as.integer(poslength)
   if (poslength == 0L) {
     ret <- copy_vector(FALSE)
@@ -357,7 +357,7 @@ bitwhich_integer_fixed_ <- function(x, poslength, maxindex) {
         ret <- copy_vector(x)
     }
   }
-  make_bitwhich_(ret, maxindex, poslength)
+  make_bitwhich(ret, maxindex, poslength)
 }
 
 #' Diagnose representation of bitwhich
@@ -2399,26 +2399,23 @@ NULL
   if (missing(i)) {
     ret <- logical(nx)
     .Call(C_R_bit_get_logical, x, ret, range=c(1L, nx))
-    return(as_vmode_boolean(ret))
+  } else {
+    if (inherits(i, "bit")) {
+      i <- as.bitwhich(i)
+    }
+    if (inherits(i, "bitwhich")) {
+      i <- unclass(i)
+    }
+    if (is.numeric(i)) {
+      ret <- extract_bit_by_index(x, i, nx)
+    } else if (is.logical(i)) {
+      ret <- extract_bit_by_filter(x, i, nx)
+    } else {
+      stop("subscript must be ri or integer (or double) or  TRUE (or missing) or FALSE")
+    }
   }
-
-  if (inherits(i, "bit")) {
-    i <- as.bitwhich(i)
-  }
-  if (inherits(i, "bitwhich")) {
-    i <- unclass(i)
-  }
-  if (is.numeric(i)) {
-    return(extract_bit_by_index(x, i, nx))
-  } else if (is.logical(i)) {
-    return(extract_bit_by_filter(x, i, nx))
-  }
-  stop("subscript must be ri or integer (or double) or  TRUE (or missing) or FALSE")
-}
-
-as_vmode_boolean <- function(x) {
-  setattr(x, "vmode", "boolean")
-  x
+  setattr(ret, "vmode", "boolean")
+  ret
 }
 
 extract_bit_by_index <- function(x, i, nx) {
@@ -2427,14 +2424,12 @@ extract_bit_by_index <- function(x, i, nx) {
       stop("illegal range index 'ri'")
     ret <- logical(i[2] - i[1] + 1L)
     .Call(C_R_bit_get_logical, x, ret, range=i)
-    return(as_vmode_boolean(ret))
+    return(ret)
   }
 
   i <- as.integer(i)
   r <- range_na(i)
-  if (is.na(r[1L])) {
-    ret <- logical()
-  } else if (r[1L] < 0L) {
+  if (!is.na(r[1L]) && r[1L] < 0L) {
     # check for positive or NA mixed with negative
     if (r[2L] > 0L || r[3L] > 0L)
       stop("only 0's may be mixed with negative subscripts")
@@ -2445,22 +2440,20 @@ extract_bit_by_index <- function(x, i, nx) {
       else
         i <- bit_sort_unique(i)
     }
-  } # is positive, hence no sorting
-  ret <- .Call(C_R_bit_extract, x, i)
-  as_vmode_boolean(ret)
+  } # is positive (or empty/all-NA), hence no sorting
+  .Call(C_R_bit_extract, x, i)
 }
 
 extract_bit_by_filter <- function(x, i, nx) {
   if (poslength(i) == 0L) {
-    ret <- logical()
-  } else {
-    if (length(i) != 1 || is.na(i)) {
-      stop("only scalar TRUE or FALSE allowed")
-    }
-    ret <- logical(nx)
-    .Call(C_R_bit_get_logical, x, ret, range=c(1L, nx))
+    return(logical())
   }
-  as_vmode_boolean(ret)
+  if (length(i) != 1 || is.na(i)) {
+    stop("only scalar TRUE or FALSE allowed")
+  }
+  ret <- logical(nx)
+  .Call(C_R_bit_get_logical, x, ret, range=c(1L, nx))
+  ret
 }
 
 #' @rdname Extract
