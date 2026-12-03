@@ -12,8 +12,6 @@ linters = all_linters(
   nonportable_path_linter = NULL,
   object_name_linter = NULL,
   quotes_linter = NULL,
-  # TODO(#19): Activate this; it's not trivial to replace on some old R versions.
-  rep_len_linter = NULL,
   unreachable_code_linter = NULL,
   # TODO(#2441): Activate this when it supports = for assignments
   assignment_linter = NULL,
