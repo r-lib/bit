@@ -1,5 +1,5 @@
 expect_bit_summaries <- function(l, b) {
-  expect_identical(c(all=all(b), any=any(b)), c(all=all(l), any=any(l)))
+  testthat::expect_identical(c(all=all(b), any=any(b)), c(all=all(l), any=any(l)))
   if (any(l)) {
     w <- as.which(l)
     expected <- c(
@@ -19,7 +19,7 @@ expect_bit_summaries <- function(l, b) {
     )
   }
   actual <- c(min=min(b), max=max(b), range=range(b), sum=sum(b), summary=summary(b))
-  expect_identical(actual, expected)
+  testthat::expect_identical(actual, expected)
 }
 
 expect_bitwhich_vector <- function(l, n) {
@@ -33,16 +33,16 @@ expect_bitwhich_vector <- function(l, n) {
   } else {
     expected <- which(l)
   }
-  expect_identical(as.vector(as.bitwhich(as.bit(l))), expected)
+  testthat::expect_identical(as.vector(as.bitwhich(as.bit(l))), expected)
 }
 
 expect_bool_ops <- function(l, l2, x, x2) {
-  expect_identical(as.logical(!x), !l)
-  expect_identical(as.logical(x & x2), l & l2)
-  expect_identical(as.logical(x | x2), l | l2)
-  expect_identical(as.logical(xor(x, x2)), xor(l, l2))
-  expect_identical(as.logical(x != x2), l != l2)
-  expect_identical(as.logical(x == x2), l == l2)
+  testthat::expect_identical(as.logical(!x), !l)
+  testthat::expect_identical(as.logical(x & x2), l & l2)
+  testthat::expect_identical(as.logical(x | x2), l | l2)
+  testthat::expect_identical(as.logical(xor(x, x2)), xor(l, l2))
+  testthat::expect_identical(as.logical(x != x2), l != l2)
+  testthat::expect_identical(as.logical(x == x2), l == l2)
 }
 
 test_that("basic coercion and subscript regression tests for bit pass", {
@@ -50,7 +50,7 @@ test_that("basic coercion and subscript regression tests for bit pass", {
 
   l <- TRUE
   b <- as.bit(l)
-  expect_error(b[-c(1, 0, 1, NA)])
+  expect_error(b[-c(1, 0, 1, NA)], "only 0's may be mixed with negative subscripts")
   expect_identical(unattr(b[c(2, 1, 0, 1, NA)]), l[c(2, 1, 0, 1, NA)])
 
   l[0] <- TRUE
@@ -70,6 +70,7 @@ test_that("basic coercion and subscript regression tests for bit pass", {
 })
 
 test_that("randomized regression tests for bit and bitwhich pass", {
+  set.seed(1L)
   pool <- c(FALSE, TRUE)
   for (i in seq_len(50L)) {
     n <- sample(seq_len(2L * .BITS), 1L)
