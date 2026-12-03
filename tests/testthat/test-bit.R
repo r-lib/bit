@@ -787,7 +787,7 @@ test_that("length<-.bit, length<-.bitwhich, c(), rev(), and rep() cover edge cas
   length(w) <- 0L
   expect_identical(w, bitwhich(0L))
 
-  # c.bitwhich single argument & multi-word c.bit shiftcopy
+  # Single-argument c.bitwhich() and long c.bit() concatenation
   w1 <- bitwhich(5L, 1:2)
   expect_identical(c(w1), w1)
   expect_identical(as.logical(c(!bit(5L), !bit(70L))), rep(TRUE, 75L))
@@ -1057,7 +1057,7 @@ patrick::with_parameters_test_that(
   fn = c("sum", "min", "max", "range", "summary")
 )
 
-test_that("[[, [[<-, [, in.bitwhich, ri(), and multi-word bit ops cover all branches", {
+test_that("[[, [[<-, [, in.bitwhich, ri(), and long bit indexing work", {
   # [[.bit and [[<-.bit validation & growth
   b <- as.bit(c(TRUE, FALSE, TRUE))
   expect_error(b[[1:2]], "subscript length not 1")
@@ -1136,7 +1136,7 @@ test_that("[[, [[<-, [, in.bitwhich, ri(), and multi-word bit ops cover all bran
   )
   expect_error(ri(1L, 6L, 5L), "lower and upper bound must be smaller or equal to maxindex")
 
-  # Multi-word (> 3 * .BITS) bit C loops
+  # Long bit vectors spanning multiple words
   b_big <- bit(99L)
   b_big[ri(1L, 99L)] <- c(TRUE, FALSE, NA)
   expect_identical(as.logical(b_big), rep_len(c(TRUE, FALSE, FALSE), 99L))
