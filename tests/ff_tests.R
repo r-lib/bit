@@ -49,6 +49,6 @@ x_na <- c(1L, 2L, NA_integer_)
 is.sorted(x_na) <- TRUE
 na.count(x_na) <- 1L
 stopifnot(exprs = {
-  is.sorted(x_na),
+  is.sorted(x_na)
   identical(na.count(x_na), 1L)
 })
