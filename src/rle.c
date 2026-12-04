@@ -57,7 +57,7 @@ SEXP R_int_is_asc_none(SEXP x)
 SEXP R_int_is_asc_skip(SEXP x)
 {
   Rboolean status=TRUE;
-  register int i, last=NA_INTEGER; // assignment to keep compiler quiet
+  int i, last=NA_INTEGER; // assignment to keep compiler quiet
   int n = LENGTH(x);
   const int *p = INTEGER_RO(x);
   SEXP ret_;
@@ -142,7 +142,7 @@ SEXP R_int_is_desc_none(SEXP x)
 SEXP R_int_is_desc_skip(SEXP x)
 {
   Rboolean status=TRUE;
-  register int i, last=NA_INTEGER; // assignment to keep compiler quiet
+  int i, last=NA_INTEGER; // assignment to keep compiler quiet
   int n = LENGTH(x);
   const int *p = INTEGER_RO(x);
   SEXP ret_;
@@ -208,7 +208,7 @@ SEXP R_int_is_desc_break(SEXP x)
 */
 SEXP R_int_rle(SEXP x_)
 {
-  register int lv,ln,i,c=0;
+  int lv,ln,i,c=0;
   int n2, n = LENGTH(x_);
   if (n<3)
     return R_NilValue;
@@ -220,29 +220,27 @@ SEXP R_int_rle(SEXP x_)
 
   val = R_Calloc(n2, int);
   len = R_Calloc(n2, int);
-  if (n){
-    lv = x[0];
-    ln = 1;
-    for (i=1;i<n;i++){
-      if (x[i]==lv){
-        ln++;
-      }else{
-        val[c] = lv;
-        len[c] = ln;
-        c++;
-        if (c==n2){
-          R_Free(val);
-          R_Free(len);
-          return R_NilValue;
-        }
-        lv = x[i];
-        ln = 1;
+  lv = x[0];
+  ln = 1;
+  for (i=1;i<n;i++){
+    if (x[i]==lv){
+      ln++;
+    }else{
+      val[c] = lv;
+      len[c] = ln;
+      c++;
+      if (c==n2){
+        R_Free(val);
+        R_Free(len);
+        return R_NilValue;
       }
+      lv = x[i];
+      ln = 1;
     }
-    val[c] = lv;
-    len[c] = ln;
-    c++;
   }
+  val[c] = lv;
+  len[c] = ln;
+  c++;
   PROTECT( values_ = allocVector(INTSXP, c) );
   values = INTEGER(values_);
   for (i=0;i<c;i++)

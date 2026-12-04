@@ -11,31 +11,6 @@
 // remember that NA_INTEGER==-2147483648
 // and the allowed range of R's integer is -2147483647..-2147483647
 
-// SEXP R_get_refcnt(SEXP x_){
-//   SEXP y_;
-//   PROTECT( y_ = allocVector(INTSXP,1) );
-//   INTEGER(y_)[0] = NAMED(x_);
-//   UNPROTECT(1);
-//   return(y_);
-// }
-
-// SEXP R_set_refcnt(SEXP x_, SEXP refcnt_){
-//   int refcnt = asInteger(refcnt_);
-//   PROTECT(x_);
-//   SET_NAMED(x_, refcnt);
-//   UNPROTECT(1);
-//   return(R_NilValue);
-// }
-
-// SEXP R_bit_named(SEXP x){
-// SEXP ret_; 
-// PROTECT( ret_ = allocVector(INTSXP,1) );
-// INTEGER(ret_)[0] = NAMED(x);
-// UNPROTECT(1);
-// return ret_;
-// }
-
-
 SEXP R_bitwhich_representation(SEXP x_){
   SEXP ret_;
   if (TYPEOF(x_) == LGLSXP){
@@ -234,7 +209,7 @@ SEXP R_range_na(SEXP x_){
   int min=NA_INTEGER;
   int max=NA_INTEGER;
   int countna=0;
-  register int t;
+  int t;
   for (i=0; i<n; i++){
     if (x[i] == NA_INTEGER)
       countna++;
@@ -275,7 +250,7 @@ SEXP R_range_nanozero(SEXP x_){
   const int *x = INTEGER_RO(x_);
   int *y = INTEGER(y_);
   int *ret = INTEGER(ret_);
-  register int t;
+  int t;
   for (ix=0,iy=0; ix<n; ix++){
     if (x[ix] == NA_INTEGER){
       y[iy++] = x[ix];
@@ -336,7 +311,7 @@ SEXP R_range_sortna(SEXP x_, SEXP decreasing_, SEXP na_last_){
   const int *x = INTEGER_RO(x_);
   int *y = INTEGER(y_);
   int *ret = INTEGER(ret_);
-  register int t, last=0; // zero assignment just to quiet compiler
+  int t, last=0; // zero assignment just to quiet compiler
   
   if (na_last == FALSE){
     // all NAs to start

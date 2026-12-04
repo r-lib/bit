@@ -3,10 +3,6 @@
 #include <stdlib.h> // for NULL
 #include <R_ext/Rdynload.h>
 
-/* FIXME: 
-   Check these declarations against the C/Fortran source code.
-*/
-
 /* .Call calls */
 extern SEXP R_first_zero(SEXP);
 extern SEXP R_int_is_asc_break(SEXP);
@@ -91,8 +87,6 @@ extern SEXP R_range_na(SEXP);
 extern SEXP R_range_nanozero(SEXP);
 extern SEXP R_range_sortna(SEXP, SEXP, SEXP);
 extern SEXP R_reverse_vector(SEXP);
-//extern SEXP R_get_refcnt(SEXP);
-//extern SEXP R_set_refcnt(SEXP, SEXP);
 
 static const R_CallMethodDef CallEntries[] = {
     {"R_first_zero",              (DL_FUNC) &R_first_zero,              1},
@@ -178,12 +172,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"R_range_nanozero",          (DL_FUNC) &R_range_nanozero,          1},
     {"R_range_sortna",            (DL_FUNC) &R_range_sortna,            3},
     {"R_reverse_vector",          (DL_FUNC) &R_reverse_vector,          1},
-    //{"R_get_refcnt",              (DL_FUNC) &R_get_refcnt,              1},
-    //{"R_set_refcnt",              (DL_FUNC) &R_set_refcnt,              2},
     {NULL, NULL, 0}
 };
 
-/* write.table(names(getDLLRegisteredRoutines("ff", addNames = TRUE)[[2]]), file="clipboard", sep="\t") */
 void R_init_bit(DllInfo *dll)
 {
     R_registerRoutines(dll, NULL, CallEntries, NULL, NULL);

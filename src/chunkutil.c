@@ -12,15 +12,10 @@ SEXP R_bit_vecseq(SEXP x_, SEXP y_)
 {
     const int *x, *y;
     int *ret;
-    register int val, lim;
+    int val, lim;
     R_len_t K,k,n,i;
     SEXP ret_;
-    // if (!isInteger(x_))
-      // error("x must be an integer vector");
-    // if (!isInteger(y_))
-      // error("y must be an integer vector");
     K = LENGTH(x_);
-    // if (LENGTH(y_) != K) error("x and y must be the same length");
     
     x = INTEGER_RO(x_);
     y = INTEGER_RO(y_);
