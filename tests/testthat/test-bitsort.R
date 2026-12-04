@@ -362,6 +362,7 @@ patrick::with_parameters_test_that(
 )
 
 test_that("bit_sort_unique() handles multi-word decreasing results", {
+  withr::local_seed(1L)
   x_wide <- sample(70L)
   expect_identical(bit_sort_unique(x_wide, decreasing = TRUE), 70:1)
 })
