@@ -670,11 +670,8 @@ test_that("[<-.bitwhich covers missing/negative/error/warning branches", {
 })
 
 test_that("bit_done() and bit_init() reinitialize masks safely", {
-  restored <- FALSE
-  withr::defer(if (!restored) bit_init())
   expect_null(bit_done())
   expect_null(bit_init())
-  restored <- TRUE
   expect_identical(as.logical(!bit(4L)), rep(TRUE, 4L))
 })
 
