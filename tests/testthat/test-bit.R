@@ -672,12 +672,6 @@ test_that("[<-.bitwhich covers missing/negative/error/warning branches", {
   expect_identical(as.logical(w_true2), c(FALSE, FALSE, TRUE, TRUE, TRUE))
 })
 
-test_that("bit_done() and bit_init() reinitialize masks safely", {
-  expect_null(bit_done())
-  expect_null(bit_init())
-  expect_identical(as.logical(!bit(4L)), rep(TRUE, 4L))
-})
-
 test_that("print(), str(), and as.character() work for bit, bitwhich, ri, physical, virtual", {
   expect_output(print(bit(0L)), "bit length=0")
   expect_output(print(bit(5L)), "bit length=5")

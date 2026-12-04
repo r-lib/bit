@@ -19,12 +19,7 @@ if (getRversion() < "4.0.0") {
 # nocov start
 #' @useDynLib bit, .registration = TRUE, .fixes = "C_"
 #' @importFrom utils packageDescription
-.onLoad <- function(lib, pkg) {
-  bit_init()
-}
-
 .onUnload <- function(libpath) {
-  bit_done()
   library.dynam.unload("bit", libpath)
 }
 # nocov end

@@ -18,13 +18,11 @@ extern SEXP R_bit_and(SEXP, SEXP, SEXP);
 extern SEXP R_bit_any(SEXP, SEXP);
 extern SEXP R_bit_anyDuplicated(SEXP, SEXP, SEXP, SEXP);
 extern SEXP R_bit_as_hi(SEXP, SEXP, SEXP);
-extern SEXP R_bit_done(void);
 extern SEXP R_bit_duplicated(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP R_bit_equal(SEXP, SEXP, SEXP);
 extern SEXP R_bit_extract(SEXP, SEXP);
 extern SEXP R_bit_get_integer(SEXP, SEXP, SEXP);
 extern SEXP R_bit_get_logical(SEXP, SEXP, SEXP);
-extern SEXP R_bit_init(SEXP);
 extern SEXP R_bit_in_table(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP R_bit_intersect(SEXP, SEXP, SEXP, SEXP);
 extern SEXP R_bit_max(SEXP, SEXP);
@@ -103,13 +101,11 @@ static const R_CallMethodDef CallEntries[] = {
     {"R_bit_any",                 (DL_FUNC) &R_bit_any,                 2},
     {"R_bit_anyDuplicated",       (DL_FUNC) &R_bit_anyDuplicated,       4},
     {"R_bit_as_hi",               (DL_FUNC) &R_bit_as_hi,               3},
-    {"R_bit_done",                (DL_FUNC) &R_bit_done,                0},
     {"R_bit_duplicated",          (DL_FUNC) &R_bit_duplicated,          5},
     {"R_bit_equal",               (DL_FUNC) &R_bit_equal,               3},
     {"R_bit_extract",             (DL_FUNC) &R_bit_extract,             2},
     {"R_bit_get_integer",         (DL_FUNC) &R_bit_get_integer,         3},
     {"R_bit_get_logical",         (DL_FUNC) &R_bit_get_logical,         3},
-    {"R_bit_init",                (DL_FUNC) &R_bit_init,                1},
     {"R_bit_in_table",            (DL_FUNC) &R_bit_in_table,            5},
     {"R_bit_intersect",           (DL_FUNC) &R_bit_intersect,           4},
     {"R_bit_max",                 (DL_FUNC) &R_bit_max,                 2},

@@ -1,5 +1,9 @@
 # bit 4.6.99 (in development)
 
+## BREAKING CHANGES
+
+1. `bit_init()` and `bit_done()` (and their internal C entry points `R_bit_init` and `R_bit_done`) have been removed; bit masks are now computed directly via inline helpers rather than dynamically allocated on the heap.
+
 ## NEW FEATURES
 
 1. Character vector support is restored to `still.identical()`.

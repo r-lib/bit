@@ -5,35 +5,16 @@
 
 # source("C:/mwp/eanalysis/bit/R/bit.R")
 
-# Configuration: set this to 32L or 64L and keep in sync with BITS in bit.c
-#' @rdname bit_init
-#' @export
-.BITS <- 32L
-
-#' Initializing bit masks
+#' Bit word size
 #'
-#' Functions to allocate (and de-allocate) bit masks
+#' Number of bits stored per integer word in [bit()] vectors
+#' (\code{`r deparse(.BITS)`}), matching `BITS` in `src/bit.c`.
 #'
-#' The C-code operates with bit masks.  The memory for these is allocated
-#' dynamically.  `bit_init` is called by [.First.lib()] and
-#' `bit_done` is called by [.Last.lib()].  You don't need to
-#' care about these under normal circumstances.
-#'
-#' @return NULL
 #' @author Jens Oehlschlägel
 #' @seealso [bit()]
 #' @keywords classes logic
-#' @examples
-#'
-#'   bit_done()
-#'   bit_init()
-#'
 #' @export
-bit_init <- function() .Call(C_R_bit_init, .BITS)
-
-#' @rdname bit_init
-#' @export
-bit_done <- function() .Call(C_R_bit_done)
+.BITS <- 32L
 
 #' Create empty bit vector
 #'
