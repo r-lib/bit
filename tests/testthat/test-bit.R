@@ -839,8 +839,8 @@ test_that("coercion methods cover bit, bitwhich, which, ri, and error paths", {
   expect_error(as.which(c(1L, NA_integer_), maxindex = 5L), "NA positions not allowed")
   expect_error(as.which(c(-1L, 1L), maxindex = 5L), "mixed negative and positive subscripts")
   expect_error(as.which(-1L), "need maxindex with negative subscripts")
-  expect_error(as.which(-6L, maxindex = 5L), "index value outside -maxindex..-1")
-  expect_error(as.which(6L, maxindex = 5L), "index value outside 1..maxindex")
+  expect_error(as.which(-6L, maxindex = 5L), "index value outside -maxindex..-1", fixed = TRUE)
+  expect_error(as.which(6L, maxindex = 5L), "index value outside 1..maxindex", fixed = TRUE)
   expect_identical(
     as.which(c(1L, 1L, 3L), maxindex = 5L, is.unsorted = FALSE, has.dup = TRUE),
     as.which(c(1L, 3L), maxindex = 5L)
@@ -1120,8 +1120,8 @@ test_that("[[, [[<-, [, in.bitwhich, ri(), and long bit indexing work", {
   # [.bitwhich edge cases and errors
   w2 <- bitwhich(5L, c(1L, 3L))
   expect_identical(unattr(w2[]), c(TRUE, FALSE, TRUE, FALSE, FALSE))
-  expect_error(w2[bit(5L)], "please use as.which\\(bit\\)")
-  expect_error(w2[bitwhich(5L, 1L)], "please use unclass\\(bitwhich\\)")
+  expect_error(w2[bit(5L)], "please use as.which(bit)", fixed = TRUE)
+  expect_error(w2[bitwhich(5L, 1L)], "please use unclass(bitwhich)", fixed = TRUE)
   expect_error(w2[c(TRUE, FALSE)], "only scalar TRUE or FALSE allowed")
   expect_error(w2[ri(1L, 6L, 6L)], "illegal range index 'ri'")
   expect_error(w2["a"], "subscript must be integer")
