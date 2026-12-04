@@ -8,6 +8,8 @@
 #include <R.h>
 #include <Rinternals.h>
 
+#include "clone.h"
+
 
 SEXP R_duplicate(SEXP x_){
   SEXP y_ = PROTECT(duplicate(x_));

@@ -13,6 +13,7 @@
 #include <R.h>
 #include <Rinternals.h>
 
+#include "bit.h"
 #include "merge.h"
 #include "sort.h"
 

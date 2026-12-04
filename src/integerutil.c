@@ -8,6 +8,8 @@
 #include <R.h>
 #include <Rinternals.h>
 
+#include "integerutil.h"
+
 // remember that NA_INTEGER==-2147483648
 // and the allowed range of R's integer is -2147483647..-2147483647
 
