@@ -56,15 +56,15 @@ static inline int vec_append_unique(const int *a, int n, int i, bool rev, int *c
 
 // Iterator helpers for inclusive integer ranges ra[0]..ra[1]
 
-static inline int rng_init(const int *ra, bool rev) {
+static inline int range_init(const int *ra, bool rev) {
   return rev ? ra[1] : ra[0];
 }
 
-static inline bool rng_still(int i, const int *ra, bool rev) {
+static inline bool range_still(int i, const int *ra, bool rev) {
   return rev ? i >= ra[0] : i <= ra[1];
 }
 
-static inline int rng_val(int i, bool rev) {
+static inline int range_val(int i, bool rev) {
   return rev ? -i : i;
 }
 
@@ -412,10 +412,10 @@ static inline int merge_symdiff_unique_impl(
 static inline int merge_firstin_impl(
     const int *ra, const int *b, int nb,
     bool rev_a, bool rev_b) {
-  int ia = rng_init(ra, rev_a), ib = vec_init(nb, rev_b);
+  int ia = range_init(ra, rev_a), ib = vec_init(nb, rev_b);
   int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
-  while (rng_still(ia, ra, rev_a) && vec_still(ib, nb, rev_b)) {
-    int va = rng_val(ia, rev_a), vb = vec_val(b, ib, rev_b);
+  while (range_still(ia, ra, rev_a) && vec_still(ib, nb, rev_b)) {
+    int va = range_val(ia, rev_a), vb = vec_val(b, ib, rev_b);
     if (va < vb) {
       ia += step_a;
     } else if (vb < va) {
@@ -430,10 +430,10 @@ static inline int merge_firstin_impl(
 static inline int merge_firstnotin_impl(
     const int *ra, const int *b, int nb,
     bool rev_a, bool rev_b) {
-  int ia = rng_init(ra, rev_a), ib = vec_init(nb, rev_b);
+  int ia = range_init(ra, rev_a), ib = vec_init(nb, rev_b);
   int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
-  while (rng_still(ia, ra, rev_a) && vec_still(ib, nb, rev_b)) {
-    int va = rng_val(ia, rev_a), vb = vec_val(b, ib, rev_b);
+  while (range_still(ia, ra, rev_a) && vec_still(ib, nb, rev_b)) {
+    int va = range_val(ia, rev_a), vb = vec_val(b, ib, rev_b);
     if (va < vb) {
       return va;
     }
@@ -444,16 +444,16 @@ static inline int merge_firstnotin_impl(
       ib += step_b;
     }
   }
-  return rng_still(ia, ra, rev_a) ? rng_val(ia, rev_a) : NA_INTEGER;
+  return range_still(ia, ra, rev_a) ? range_val(ia, rev_a) : NA_INTEGER;
 }
 
 static inline int merge_rangesect_impl(
     const int *ra, const int *b, int nb, int *c,
     bool rev_a, bool rev_b) {
-  int ia = rng_init(ra, rev_a), ib = vec_init(nb, rev_b), ic = 0;
+  int ia = range_init(ra, rev_a), ib = vec_init(nb, rev_b), ic = 0;
   int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
-  while (rng_still(ia, ra, rev_a) && vec_still(ib, nb, rev_b)) {
-    int va = rng_val(ia, rev_a), vb = vec_val(b, ib, rev_b);
+  while (range_still(ia, ra, rev_a) && vec_still(ib, nb, rev_b)) {
+    int va = range_val(ia, rev_a), vb = vec_val(b, ib, rev_b);
     if (va < vb) {
       ia += step_a;
     } else if (vb < va) {
@@ -470,10 +470,10 @@ static inline int merge_rangesect_impl(
 static inline int merge_rangediff_impl(
     const int *ra, const int *b, int nb, int *c,
     bool rev_a, bool rev_b) {
-  int ia = rng_init(ra, rev_a), ib = vec_init(nb, rev_b), ic = 0;
+  int ia = range_init(ra, rev_a), ib = vec_init(nb, rev_b), ic = 0;
   int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
-  while (rng_still(ia, ra, rev_a) && vec_still(ib, nb, rev_b)) {
-    int va = rng_val(ia, rev_a), vb = vec_val(b, ib, rev_b);
+  while (range_still(ia, ra, rev_a) && vec_still(ib, nb, rev_b)) {
+    int va = range_val(ia, rev_a), vb = vec_val(b, ib, rev_b);
     if (va < vb) {
       c[ic++] = va;
       ia += step_a;
@@ -484,8 +484,8 @@ static inline int merge_rangediff_impl(
       ib += step_b;
     }
   }
-  while (rng_still(ia, ra, rev_a)) {
-    c[ic++] = rng_val(ia, rev_a);
+  while (range_still(ia, ra, rev_a)) {
+    c[ic++] = range_val(ia, rev_a);
     ia += step_a;
   }
   return ic;
@@ -494,12 +494,12 @@ static inline int merge_rangediff_impl(
 static inline void merge_range_membership_impl(
     const int *ra, const int *b, int nb, int *c,
     bool rev_a, bool rev_b, bool invert) {
-  int ia = rng_init(ra, rev_a), ib = vec_init(nb, rev_b), ic = 0;
+  int ia = range_init(ra, rev_a), ib = vec_init(nb, rev_b), ic = 0;
   int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
   int hit = invert ? FALSE : TRUE;
   int miss = invert ? TRUE : FALSE;
-  while (rng_still(ia, ra, rev_a) && vec_still(ib, nb, rev_b)) {
-    int va = rng_val(ia, rev_a), vb = vec_val(b, ib, rev_b);
+  while (range_still(ia, ra, rev_a) && vec_still(ib, nb, rev_b)) {
+    int va = range_val(ia, rev_a), vb = vec_val(b, ib, rev_b);
     if (vb < va) {
       ib += step_b;
     } else {
@@ -507,7 +507,7 @@ static inline void merge_range_membership_impl(
       ia += step_a;
     }
   }
-  while (rng_still(ia, ra, rev_a)) {
+  while (range_still(ia, ra, rev_a)) {
     c[ic++] = miss;
     ia += step_a;
   }
