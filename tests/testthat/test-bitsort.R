@@ -370,7 +370,7 @@ test_that("bit_in() handles empty, sparse, and long inputs", {
   expect_identical(as.logical(bit_in(c(NA_integer_, NA_integer_), NA_integer_)), c(TRUE, TRUE))
   expect_identical(bit_in(c(1L, 1000L), c(1L, 500L), retFUN = as.logical), c(TRUE, FALSE))
 
-  x_long <- c(1:40, NA_integer_, 100L)
+  x_long <- c(NA_integer_, 1:40, 100L)
   t_short <- c(NA_integer_, 5L, 20L, 35L)
   expect_identical(as.logical(bit_in(x_long, t_short)), x_long %in% t_short)
   expect_identical(as.logical(bit_in(x_long, c(5L, 20L, 35L))), x_long %in% c(5L, 20L, 35L))

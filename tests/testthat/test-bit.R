@@ -1159,6 +1159,14 @@ test_that("[[, [[<-, [, in.bitwhich, ri(), and long bit indexing work", {
   l_big[c(-1L, -100L)] <- c(FALSE, TRUE)
   expect_identical(as.logical(b_big), l_big)
 
+  b_big[-1L] <- c(TRUE, FALSE, NA)
+  l_big[-1L] <- rep_len(c(TRUE, FALSE, FALSE), 99L)
+  expect_identical(as.logical(b_big), l_big)
+
+  b_big[c(-99L, -98L)] <- c(TRUE, FALSE)
+  l_big[c(-99L, -98L)] <- c(TRUE, FALSE)
+  expect_identical(as.logical(b_big), l_big)
+
   b_big[-1L] <- FALSE
   l_big[-1L] <- FALSE
   expect_identical(as.logical(b_big), l_big)

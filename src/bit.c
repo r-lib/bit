@@ -163,12 +163,6 @@ static void bit_reverse(bitint *s, bitint *t, int n){
   if (sj==nj){
     sw = s[sj];
     for(sk=0; sk <= nk ;sk++,tk--){
-      //Rprintf("post: nj=%d nk=%d ni=%d   sj=%d sk=%d si=%d  tj=%d tk=%d ti=%d\n", nj, nk, (nj*BITS+nk), sj, sk, (sj*BITS+sk), tj, tk, (tj*BITS+tk));
-      if (tk<0){
-        t[tj] = tw;
-        tw = t[--tj];
-        tk = LASTBIT;
-      }
       if (sw & mask1[sk])
         tw |= mask1[tk];
       else
