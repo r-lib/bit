@@ -668,3 +668,502 @@ test_that("[<-.bitwhich covers missing/negative/error/warning branches", {
   w_true2[c(1L, 2L)] <- FALSE
   expect_identical(as.logical(w_true2), c(FALSE, FALSE, TRUE, TRUE, TRUE))
 })
+
+test_that("bit_done() and bit_init() reinitialize masks safely", {
+  expect_null(bit_done())
+  expect_null(bit_init())
+  expect_identical(as.logical(!bit(4L)), rep(TRUE, 4L))
+})
+
+test_that("print(), str(), and as.character() work for bit, bitwhich, ri, physical, virtual", {
+  expect_output(print(bit(0L)), "bit length=0")
+  expect_output(print(bit(5L)), "bit length=5")
+  expect_output(print(bit(20L)), "..", fixed = TRUE)
+
+  expect_silent(print(bitwhich(0L)))
+  expect_output(print(bitwhich(5L, FALSE)), "bitwhich: 0/ 5")
+  expect_output(print(bitwhich(5L, 1:2)), "bitwhich: 2/ 5")
+  expect_output(print(bitwhich(20L, 1:2)), "..", fixed = TRUE)
+
+  expect_output(print(ri(1L, 5L, 10L)), "range index (ri) from 1 to 5 maxindex 10", fixed = TRUE)
+
+  expect_identical(as.character(as.bit(c(FALSE, TRUE, FALSE))), c("0", "1", "0"))
+  expect_identical(as.character(as.bitwhich(c(FALSE, TRUE, FALSE))), c("0", "1", "0"))
+
+  expect_output(str(bit(10L)), "bit  [1:10]", fixed = TRUE)
+  expect_output(str(bit(100L)), "bit  [1:100]", fixed = TRUE)
+  expect_output(str(bit(1L)), "^bit 0$")
+  expect_output(str(bit(4L), give.head = FALSE), "^0 0 0 0$")
+
+  expect_output(str(bitwhich(10L, 1:2)), "bitwhich  [1:10]", fixed = TRUE)
+  expect_output(str(bitwhich(100L, 1:2)), "bitwhich  [1:100]", fixed = TRUE)
+  expect_output(str(bitwhich(1L, TRUE)), "^bitwhich 1$")
+  expect_output(str(bitwhich(4L, 1:2), give.head = FALSE), "^1 1 0 0$")
+
+  b <- bit(4L)
+  expect_identical(physical(b), list(vmode = "boolean"))
+  expect_identical(virtual(b), list(Length = 4L))
+  expect_output(print(attr(b, "physical")), "hidden, use physical(x)", fixed = TRUE)
+  expect_output(print(attr(b, "virtual")), "hidden, use virtual(x)", fixed = TRUE)
+
+  x <- 1:3
+  physical(x) <- list(foo = 1L)
+  virtual(x) <- list(bar = 2L)
+  expect_identical(physical(x), list(foo = 1L))
+  expect_identical(virtual(x), list(bar = 2L))
+})
+
+test_that("booltype(), is.booltype(), as.ri(), maxindex(), and poslength() work across types", {
+  expect_identical(booltype(1L), setNames(booltypes[["nobool"]], "integer"))
+  expect_identical(booltype(1), setNames(booltypes[["nobool"]], "double"))
+
+  expect_true(is.booltype(TRUE))
+  expect_true(is.booltype(bit(2L)))
+  expect_true(is.booltype(bitwhich(2L)))
+  expect_true(is.booltype(as.which(c(TRUE, FALSE))))
+  expect_true(is.booltype(ri(1L, 2L, 3L)))
+  expect_false(is.booltype(1L))
+  expect_false(is.booltype(1))
+
+  r <- ri(2L, 4L, 5L)
+  expect_identical(as.ri(r), r)
+  expect_identical(as.ri(c(FALSE, TRUE, FALSE, TRUE, FALSE)), r)
+  expect_identical(as.booltype(c(FALSE, TRUE, FALSE, TRUE), "ri"), ri(2L, 4L, 4L))
+
+  l <- c(FALSE, TRUE, TRUE, FALSE, FALSE)
+  b <- as.bit(l)
+  w <- as.bitwhich(l)
+  wh <- as.which(l)
+  expect_identical(maxindex(1:3), NA_integer_)
+  expect_identical(poslength(1:3), NA_integer_)
+  expect_identical(maxindex(l), 5L)
+  expect_identical(poslength(l), 2L)
+  expect_identical(maxindex(b), 5L)
+  expect_identical(poslength(b), 2L)
+  expect_identical(maxindex(w), 5L)
+  expect_identical(poslength(w), 2L)
+  expect_identical(maxindex(wh), 5L)
+  expect_identical(poslength(wh), 2L)
+  expect_identical(maxindex(r), 5L)
+  expect_identical(poslength(r), 3L)
+})
+
+test_that("length<-.bit, length<-.bitwhich, c(), rev(), and rep() cover edge cases", {
+  b <- as.bit(c(TRUE, FALSE, TRUE))
+  length(b) <- 3L
+  expect_identical(as.logical(b), c(TRUE, FALSE, TRUE))
+
+  # length<-.bitwhich shrinking transitions across representations
+  w <- bitwhich(10L, 8:9)
+  length(w) <- 5L
+  expect_identical(w, bitwhich(5L, FALSE))
+
+  w <- bitwhich(10L, 1:3)
+  length(w) <- 3L
+  expect_identical(w, bitwhich(3L, TRUE))
+
+  w <- bitwhich(10L, 1:4)
+  length(w) <- 5L
+  expect_identical(as.logical(w), c(TRUE, TRUE, TRUE, TRUE, FALSE))
+  expect_identical(bitwhich_representation(w), -1L)
+
+  w <- bitwhich(10L, -(10:9))
+  length(w) <- 5L
+  expect_identical(w, bitwhich(5L, TRUE))
+
+  w <- bitwhich(10L, -(3:1))
+  length(w) <- 3L
+  expect_identical(w, bitwhich(3L, FALSE))
+
+  w <- bitwhich(10L, -(4:1))
+  length(w) <- 5L
+  expect_identical(as.logical(w), c(FALSE, FALSE, FALSE, FALSE, TRUE))
+  expect_identical(bitwhich_representation(w), 1L)
+
+  w <- bitwhich(10L, 1:3)
+  length(w) <- 0L
+  expect_identical(w, bitwhich(0L))
+
+  # Single-argument c.bitwhich() and long c.bit() concatenation
+  w1 <- bitwhich(5L, 1:2)
+  expect_identical(c(w1), w1)
+  expect_identical(as.logical(c(!bit(5L), !bit(70L))), rep(TRUE, 75L))
+
+  # Multi-word rev.bit and rev.bitwhich (logical, negative, integer.max)
+  l70 <- rep_len(c(TRUE, FALSE, FALSE, TRUE, FALSE), 70L)
+  expect_identical(as.logical(rev(as.bit(l70))), rev(l70))
+  expect_identical(rev(bitwhich(5L, TRUE)), bitwhich(5L, TRUE))
+  expect_identical(rev(bitwhich(5L, FALSE)), bitwhich(5L, FALSE))
+  expect_identical(rev(bitwhich(0L)), bitwhich(0L))
+  expect_identical(
+    as.logical(rev(bitwhich(10L, -(3:1)))),
+    rev(as.logical(bitwhich(10L, -(3:1))))
+  )
+  big_pos <- bitwhich(.Machine$integer.max, 1L)
+  expect_identical(rev(big_pos), bitwhich(.Machine$integer.max, .Machine$integer.max))
+  big_neg <- bitwhich(.Machine$integer.max, -1L)
+  expect_identical(rev(big_neg), bitwhich(.Machine$integer.max, -.Machine$integer.max))
+
+  # rep.bit errors and multi-word recycle
+  expect_error(rep(bit(4L), times = c(1L, 2L)), "only scalar times supported")
+  # nolint start: rep_len_linter. Specifically testing rep().
+  expect_identical(as.logical(rep(as.bit(l70), length.out = 40L)), rep(l70, length.out = 40L))
+  expect_identical(as.logical(rep(as.bit(l70[1:40]), times = 2L)), rep(l70[1:40], times = 2L))
+  # nolint end: rep_len_linter.
+})
+
+test_that("coercion methods cover bit, bitwhich, which, ri, and error paths", {
+  expect_error(as.bit(as.which(1:2)), "unknown maxindex")
+  expect_error(as.bit(ri(1L, 3L)), "unknown maxindex")
+
+  expect_identical(as.integer(bit(0L)), integer())
+  expect_identical(as.double(as.bit(c(FALSE, TRUE, FALSE))), c(0, 1, 0))
+
+  r <- ri(2L, 4L, 5L)
+  expect_identical(as.integer(r), c(0L, 1L, 1L, 1L, 0L))
+  expect_identical(as.double(r), c(0, 1, 1, 1, 0))
+  expect_error(as.logical(ri(1L, 3L)), "unknown maxindex")
+  expect_error(as.integer(ri(1L, 3L)), "unknown maxindex")
+  expect_error(as.double(ri(1L, 3L)), "unknown maxindex")
+
+  wh <- as.which(c(2L, 4L), maxindex = 5L)
+  expect_identical(as.logical(wh), c(FALSE, TRUE, FALSE, TRUE, FALSE))
+  expect_error(as.logical(as.which(c(2L, 4L))), "unknown maxindex")
+  expect_identical(as.which(wh), wh)
+  expect_identical(as.which(NULL), as.which(logical()))
+  expect_identical(as.which(c(1, 3), maxindex = 5L), as.which(c(1L, 3L), maxindex = 5L))
+
+  expect_error(as.which(c(1L, NA_integer_), maxindex = 5L), "NA positions not allowed")
+  expect_error(as.which(c(-1L, 1L), maxindex = 5L), "mixed negative and positive subscripts")
+  expect_error(as.which(-1L), "need maxindex with negative subscripts")
+  expect_error(as.which(-6L, maxindex = 5L), "index value outside -maxindex..-1", fixed = TRUE)
+  expect_error(as.which(6L, maxindex = 5L), "index value outside 1..maxindex", fixed = TRUE)
+  expect_identical(
+    as.which(c(1L, 1L, 3L), maxindex = 5L, is.unsorted = FALSE, has.dup = TRUE),
+    as.which(c(1L, 3L), maxindex = 5L)
+  )
+
+  b <- as.bit(c(FALSE, TRUE, FALSE, TRUE, FALSE))
+  expect_identical(as.which(b, range = c(2L, 4L)), as.which(c(2L, 4L), maxindex = 5L))
+  expect_error(as.which(b, range = c(0L, 5L)), "illegal range")
+  expect_identical(as.which(bit(5L)), as.which(logical(5L)))
+
+  expect_error(as.bitwhich(as.which(1:2)), "need maxindex")
+  expect_error(as.bitwhich(ri(1L, 3L)), "must provide maxindex")
+  expect_identical(as.logical(as.bitwhich(ri(2L, 4L, 5L))), c(FALSE, TRUE, TRUE, TRUE, FALSE))
+  expect_identical(as.logical(as.bitwhich(ri(1L, 4L, 5L))), c(TRUE, TRUE, TRUE, TRUE, FALSE))
+  expect_identical(as.logical(as.bitwhich(ri(2L, 5L, 5L))), c(FALSE, TRUE, TRUE, TRUE, TRUE))
+
+  expect_error(as.bitwhich(c(TRUE, FALSE), poslength = 5L), "poslength > maxindex")
+  expect_identical(
+    as.logical(as.bitwhich(b, range = c(2L, 4L))),
+    c(FALSE, TRUE, FALSE, TRUE, FALSE)
+  )
+  expect_error(as.bitwhich(b, range = c(0L, 5L)), "illegal range")
+  expect_error(as.bitwhich(b, poslength = 10L), "poslength > maxindex")
+})
+
+patrick::with_parameters_test_that(
+  "bitwhich coercions round-trip across representations:",
+  {
+    w <- as.bitwhich(l)
+    expect_identical(as.integer(w), as.integer(l))
+    expect_identical(as.double(w), as.double(l))
+    expect_identical(as.logical(as.which(w)), l)
+    expect_identical(as.bitwhich(as.which(w)), w)
+  },
+  .cases = patrick::cases(
+    empty = list(l = logical()),
+    all_false = list(l = c(FALSE, FALSE)),
+    all_true = list(l = c(TRUE, TRUE)),
+    sparse_pos = list(l = c(TRUE, FALSE, FALSE, FALSE)),
+    sparse_neg = list(l = c(TRUE, TRUE, TRUE, FALSE))
+  )
+)
+
+test_that("is.na(), zero-length boolean ops, and non-multiple recycling warnings work", {
+  expect_identical(is.na(bitwhich(6L, TRUE)), bitwhich(6L, FALSE))
+  expect_identical(!bit(0L), bit(0L))
+  expect_identical(!bitwhich(0L), bitwhich(0L))
+
+  b0 <- bit(0L)
+  b3 <- as.bit(c(TRUE, FALSE, TRUE))
+  b2 <- as.bit(c(TRUE, FALSE))
+  expect_identical(b0 & b3, b0)
+  expect_identical(b0 | b3, b0)
+  expect_identical(b0 == b3, b0)
+  expect_identical(b0 != b3, b0)
+
+  w0 <- bitwhich(0L)
+  w3 <- as.bitwhich(c(TRUE, FALSE, TRUE))
+  expect_identical(w0 & w3, w0)
+  expect_identical(w0 | w3, w0)
+  expect_identical(w0 == w3, w0)
+  expect_identical(w0 != w3, w0)
+
+  msg <- "longer object length is not a multiple of shorter object length"
+  expect_warning(res <- b2 & b3, msg)
+  expect_identical(as.logical(res), c(TRUE, FALSE, TRUE))
+  expect_warning(res <- b3 & b2, msg)
+  expect_identical(as.logical(res), c(TRUE, FALSE, TRUE))
+  expect_warning(res <- b2 | b3, msg)
+  expect_identical(as.logical(res), c(TRUE, FALSE, TRUE))
+  expect_warning(res <- b3 | b2, msg)
+  expect_identical(as.logical(res), c(TRUE, FALSE, TRUE))
+  expect_warning(res <- b2 == b3, msg)
+  expect_identical(as.logical(res), c(TRUE, TRUE, TRUE))
+  expect_warning(res <- b3 == b2, msg)
+  expect_identical(as.logical(res), c(TRUE, TRUE, TRUE))
+  expect_warning(res <- b2 != b3, msg)
+  expect_identical(as.logical(res), c(FALSE, FALSE, FALSE))
+  expect_warning(res <- b3 != b2, msg)
+  expect_identical(as.logical(res), c(FALSE, FALSE, FALSE))
+})
+
+test_that("summaries handle range arguments, anyNA, which, nobool, and multi-word bit", {
+  b100 <- bit(100L)
+  b100[45L] <- TRUE
+  expect_false(all(b100))
+  expect_true(any(b100))
+  expect_identical(min(b100), 45L)
+  expect_identical(max(b100), 45L)
+  b100_all <- !bit(100L)
+  b100_all[45L] <- FALSE
+  expect_false(all(b100_all))
+
+  # Valid range arguments on bit
+  b <- as.bit(c(FALSE, TRUE, TRUE, FALSE, FALSE))
+  expect_true(all(b, range = c(2L, 3L)))
+  expect_true(any(b, range = c(1L, 2L)))
+  expect_identical(sum(b, range = c(2L, 4L)), 2L)
+  expect_identical(min(b, range = c(2L, 4L)), 2L)
+  expect_identical(max(b, range = c(2L, 4L)), 3L)
+  expect_identical(range(b, range = c(2L, 4L)), c(2L, 3L))
+  expect_identical(
+    summary(b, range = c(2L, 4L)),
+    c(`FALSE` = 1L, `TRUE` = 2L, Min. = 2L, Max. = 3L)
+  )
+
+  # which summaries with and without range
+  wh <- as.which(c(FALSE, TRUE, FALSE, TRUE, FALSE))
+  expect_false(all(wh))
+  expect_true(any(wh))
+  expect_false(anyNA(wh))
+  expect_identical(sum(wh), 2L)
+  expect_identical(min(wh), 2L)
+  expect_identical(max(wh), 4L)
+  expect_identical(range(wh), c(2L, 4L))
+  expect_identical(summary(wh), c(`FALSE` = 3L, `TRUE` = 2L, Min. = 2L, Max. = 4L))
+  expect_false(all(wh, range = c(2L, 3L)))
+  expect_true(any(wh, range = c(2L, 3L)))
+  expect_identical(sum(wh, range = c(2L, 4L)), 2L)
+  expect_identical(min(wh, range = c(3L, 5L)), 4L)
+  expect_identical(max(wh, range = c(1L, 3L)), 2L)
+  expect_identical(range(wh, range = c(2L, 4L)), c(2L, 4L))
+
+  # anyNA across booltypes and summary.booltype on which
+  r <- ri(2L, 4L, 5L)
+  expect_false(anyNA(b))
+  expect_false(anyNA(as.bitwhich(b)))
+  expect_false(anyNA(r))
+  expect_identical(
+    summary.booltype(wh),
+    c(`FALSE` = 3L, `TRUE` = 2L, Min. = 2L, Max. = 4L)
+  )
+})
+
+patrick::with_parameters_test_that(
+  "bit summaries reject illegal range:",
+  {
+    b <- as.bit(c(FALSE, TRUE, TRUE, FALSE, FALSE))
+    expect_error(match.fun(fn)(b, range = c(0L, 5L)), "illegal range")
+  },
+  fn = c("all", "any", "sum", "min", "max", "range", "summary")
+)
+
+patrick::with_parameters_test_that(
+  "bitwhich summaries handle range across representations:",
+  {
+    w <- as.bitwhich(l)
+    rng <- c(2L, 4L)
+    sub_l <- l[2:4]
+    expect_identical(all(w, range = rng), all(sub_l))
+    expect_identical(any(w, range = rng), any(sub_l))
+    expect_identical(sum(w, range = rng), sum(sub_l))
+    if (is.integer(unclass(w))) {
+      expect_identical(
+        min(w, range = rng),
+        if (any(sub_l)) which(sub_l)[1L] + 1L else NA_integer_
+      )
+      expect_identical(
+        max(w, range = rng),
+        if (any(sub_l)) tail(which(sub_l), 1L) + 1L else NA_integer_
+      )
+    } else {
+      expect_identical(min(w, range = rng), if (all(l)) 1L else NA_integer_)
+      expect_identical(max(w, range = rng), if (all(l)) 5L else NA_integer_)
+    }
+  },
+  .cases = patrick::cases(
+    all_false = list(l = c(FALSE, FALSE, FALSE, FALSE, FALSE)),
+    all_true = list(l = c(TRUE, TRUE, TRUE, TRUE, TRUE)),
+    sparse_pos = list(l = c(FALSE, TRUE, FALSE, FALSE, FALSE)),
+    sparse_neg = list(l = c(TRUE, TRUE, TRUE, FALSE, TRUE))
+  )
+)
+
+patrick::with_parameters_test_that(
+  "anyNA.booltype() returns FALSE across booltype inputs:",
+  expect_false(anyNA.booltype(obj)),
+  .cases = patrick::cases(
+    integer = list(obj = 0:1),
+    logical = list(obj = c(FALSE, TRUE)),
+    bit = list(obj = as.bit(c(FALSE, TRUE, TRUE, FALSE, FALSE))),
+    bitwhich = list(obj = as.bitwhich(c(FALSE, TRUE, TRUE, FALSE, FALSE))),
+    which = list(obj = as.which(c(FALSE, TRUE, FALSE, TRUE, FALSE))),
+    ri = list(obj = ri(2L, 4L, 5L))
+  )
+)
+
+patrick::with_parameters_test_that(
+  "*.booltype() summaries handle nobool and logical inputs:",
+  {
+    expect_false(all.booltype(obj))
+    expect_true(any.booltype(obj))
+    expect_identical(sum.booltype(obj), 1L)
+    expect_identical(min.booltype(obj), 2L)
+    expect_identical(max.booltype(obj), 2L)
+    expect_identical(range.booltype(obj), c(2L, 2L))
+    expect_identical(
+      summary.booltype(obj),
+      c(`FALSE` = 2L, `TRUE` = 1L, Min. = 2L, Max. = 2L)
+    )
+  },
+  .cases = patrick::cases(
+    integer = list(obj = c(0L, 1L, 0L)),
+    logical = list(obj = c(FALSE, TRUE, FALSE))
+  )
+)
+
+patrick::with_parameters_test_that(
+  "ri summaries reject range parameter:",
+  {
+    r <- ri(2L, 4L, 5L)
+    expect_error(match.fun(fn)(r, range = c(1L, 3L)), "parameter 'range' allowed only for 'bit'")
+  },
+  fn = c("sum", "min", "max", "range", "summary")
+)
+
+test_that("[[, [[<-, [, in.bitwhich, ri(), and long bit indexing work", {
+  # [[.bit and [[<-.bit validation & growth
+  b <- as.bit(c(TRUE, FALSE, TRUE))
+  expect_error(b[[1:2]], "subscript length not 1")
+  expect_error(b[["a"]], "subscript must be positive integer")
+  expect_error(b[[0L]], "subscript must be positive integer")
+  expect_error(b[[4L]], "subscript must be positive integer")
+  expect_error(b[[NA_integer_]], "subscript must be positive integer")
+
+  expect_error(b[[1:2]] <- TRUE, "subscript length not 1")
+  expect_error(b[[1L]] <- c(TRUE, FALSE), "value length not 1")
+  expect_error(b[["a"]] <- TRUE, "subscript must be positive integer")
+  expect_error(b[[0L]] <- TRUE, "subscript must be positive integer")
+  b[[5L]] <- TRUE
+  expect_identical(as.logical(b), c(TRUE, FALSE, TRUE, FALSE, TRUE))
+
+  # in.bitwhich() across representations and unsorted inputs
+  expect_identical(in.bitwhich(c(0L, 1L, 5L, 6L), bitwhich(5L, TRUE)), c(FALSE, TRUE, TRUE, FALSE))
+  expect_identical(in.bitwhich(c(1L, 2L), bitwhich(5L, FALSE)), c(FALSE, FALSE))
+  expect_identical(in.bitwhich(c(1L, 2L), bitwhich(0L)), c(FALSE, FALSE))
+  expect_identical(in.bitwhich(c(5L, 2L, 1L), c(1L, 2L)), c(FALSE, TRUE, TRUE))
+  expect_identical(in.bitwhich(c(5L, 2L, 1L), c(-2L, -1L)), c(TRUE, FALSE, FALSE))
+
+  # [[.bitwhich and [[<-.bitwhich
+  w <- bitwhich(5L, c(1L, 3L))
+  expect_error(w[[1:2]], "subscript length not 1")
+  expect_error(w[["a"]], "subscript must be positive integer")
+  expect_error(w[[0L]], "subscript must be positive integer")
+  expect_error(w[[6L]], "subscript must be positive integer")
+
+  expect_error(w[[1:2]] <- TRUE, "subscript length not 1")
+  expect_error(w[[1L]] <- c(TRUE, FALSE), "value length not 1")
+  expect_warning(
+    expect_error(w[["a"]] <- TRUE, "subscript must be positive integer"),
+    "increasing length of bitwhich"
+  )
+  expect_error(w[[0L]] <- TRUE, "subscript must be positive integer")
+
+  w[[1L]] <- NA
+  expect_identical(as.logical(w), c(FALSE, FALSE, TRUE, FALSE, FALSE))
+  w[[3L]] <- TRUE
+  expect_identical(as.logical(w), c(FALSE, FALSE, TRUE, FALSE, FALSE))
+  expect_warning(w[[7L]] <- TRUE, "increasing length of bitwhich")
+  expect_identical(as.logical(w), c(FALSE, FALSE, TRUE, FALSE, FALSE, FALSE, TRUE))
+
+  wf <- bitwhich(4L, FALSE)
+  wf[[2L]] <- FALSE
+  expect_identical(wf, bitwhich(4L, FALSE))
+  expect_warning(wf[[6L]] <- FALSE, "increasing length of bitwhich")
+  expect_identical(wf, bitwhich(6L, FALSE))
+
+  w0 <- bitwhich(0L)
+  expect_warning(w0[[3L]] <- TRUE, "increasing length of bitwhich")
+  expect_identical(sum(w0), 1L)
+  w0b <- bitwhich(0L)
+  expect_warning(
+    expect_error(w0b[[3L]] <- FALSE, "wrong poslength"),
+    "increasing length of bitwhich"
+  )
+
+  # [.bitwhich edge cases and errors
+  w2 <- bitwhich(5L, c(1L, 3L))
+  expect_identical(unattr(w2[]), c(TRUE, FALSE, TRUE, FALSE, FALSE))
+  expect_error(w2[bit(5L)], "please use as.which(bit)", fixed = TRUE)
+  expect_error(w2[bitwhich(5L, 1L)], "please use unclass(bitwhich)", fixed = TRUE)
+  expect_error(w2[c(TRUE, FALSE)], "only scalar TRUE or FALSE allowed")
+  expect_error(w2[ri(1L, 6L, 6L)], "illegal range index 'ri'")
+  expect_error(w2["a"], "subscript must be integer")
+
+  # ri() constructors and validation
+  expect_identical(ri(c(2L, 5L), maxindex = 10L), ri(2L, 5L, 10L))
+  expect_error(ri(1L), "range must have exactly three elements")
+  expect_error(ri(0L, 5L), "range must at least select one element")
+  expect_error(
+    ri(5L, 2L),
+    "lower bound must be smaller or equal than upper bound"
+  )
+  expect_error(ri(1L, 6L, 5L), "lower and upper bound must be smaller or equal to maxindex")
+
+  # Long bit vectors spanning multiple words
+  b_big <- bit(99L)
+  b_big[ri(1L, 99L)] <- c(TRUE, FALSE, NA)
+  expect_identical(as.logical(b_big), rep_len(c(TRUE, FALSE, FALSE), 99L))
+  b_big[ri(1L, 99L)] <- NA
+  expect_identical(as.logical(b_big), rep(FALSE, 99L))
+  b_big[ri(1L, 99L)] <- TRUE
+  b_big[ri(1L, 99L)] <- FALSE
+  expect_identical(as.logical(b_big), rep(FALSE, 99L))
+
+  l_big <- rep_len(c(TRUE, FALSE, TRUE, FALSE, FALSE), 100L)
+  b_big <- as.bit(l_big)
+  expect_identical(unattr(b_big[-1L]), l_big[-1L])
+
+  b_big[-1L] <- rep_len(c(TRUE, FALSE, NA), 99L)
+  l_big[-1L] <- rep_len(c(TRUE, FALSE, FALSE), 99L)
+  expect_identical(as.logical(b_big), l_big)
+
+  b_big[c(-2L, -99L)] <- c(TRUE, FALSE)
+  l_big[c(-2L, -99L)] <- c(TRUE, FALSE)
+  expect_identical(as.logical(b_big), l_big)
+
+  b_big[c(-1L, -100L)] <- c(FALSE, TRUE)
+  l_big[c(-1L, -100L)] <- c(FALSE, TRUE)
+  expect_identical(as.logical(b_big), l_big)
+
+  b_big[-1L] <- FALSE
+  l_big[-1L] <- FALSE
+  expect_identical(as.logical(b_big), l_big)
+
+  b_big[-1L] <- TRUE
+  l_big[-1L] <- TRUE
+  expect_identical(as.logical(b_big), l_big)
+})
