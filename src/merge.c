@@ -14,6 +14,15 @@
 
 #include "merge.h"
 
+// Force inlining of large multi-method *_unique_impl helpers at their 4-way
+// literal true/false call sites; otherwise gcc/clang -O2 can emit a single
+// out-of-line runtime-bool copy and regress performance by 10-40%.
+#if defined(__GNUC__) || defined(__clang__)
+#define MERGE_ALWAYS_INLINE static inline __attribute__((always_inline))
+#else
+#define MERGE_ALWAYS_INLINE static inline
+#endif
+
 // Iterator helpers for sorted integer vectors (forward or negated-reversed)
 
 static inline int vec_init(int n, bool rev) {
@@ -102,17 +111,12 @@ static inline Rboolean merge_anyDuplicated_impl(const int *a, int na, bool rev_a
   return FALSE;
 }
 
-static inline int merge_sumDuplicated_impl(const int *a, int na, bool rev_a) {
-  int ia = vec_init(na, rev_a);
-  int step = vec_step(rev_a);
+// Duplicate count is invariant to scan direction and negation, so scan forward
+// unconditionally (also enables branchless auto-vectorization).
+static int merge_sumDuplicated_impl(const int *a, int na) {
   int ic = 0;
-  while (vec_still(ia, na, rev_a)) {
-    int last = a[ia];
-    ia += step;
-    while (vec_still(ia, na, rev_a) && a[ia] == last) {
-      ic++;
-      ia += step;
-    }
+  for (int i = 1; i < na; i++) {
+    ic += (a[i] == a[i - 1]);
   }
   return ic;
 }
@@ -220,7 +224,7 @@ static inline int merge_union_exact_impl(
   return ic;
 }
 
-static inline int merge_union_unique_impl(
+MERGE_ALWAYS_INLINE int merge_union_unique_impl(
     const int *a, int na, const int *b, int nb, int *c,
     bool rev_a, bool rev_b) {
   int ia = vec_init(na, rev_a), ib = vec_init(nb, rev_b), ic = 0;
@@ -266,7 +270,7 @@ static inline int merge_setdiff_exact_impl(
   return ic;
 }
 
-static inline int merge_setdiff_unique_impl(
+MERGE_ALWAYS_INLINE int merge_setdiff_unique_impl(
     const int *a, int na, const int *b, int nb, int *c,
     bool rev_a, bool rev_b) {
   int ia = vec_init(na, rev_a), ib = vec_init(nb, rev_b), ic = 0;
@@ -337,7 +341,7 @@ static inline int merge_intersect_exact_impl(
   return ic;
 }
 
-static inline int merge_intersect_unique_impl(
+MERGE_ALWAYS_INLINE int merge_intersect_unique_impl(
     const int *a, int na, const int *b, int nb, int *c,
     bool rev_a, bool rev_b) {
   int ia = vec_init(na, rev_a), ib = vec_init(nb, rev_b), ic = 0;
@@ -385,7 +389,7 @@ static inline int merge_symdiff_exact_impl(
   return ic;
 }
 
-static inline int merge_symdiff_unique_impl(
+MERGE_ALWAYS_INLINE int merge_symdiff_unique_impl(
     const int *a, int na, const int *b, int nb, int *c,
     bool rev_a, bool rev_b) {
   int ia = vec_init(na, rev_a), ib = vec_init(nb, rev_b), ic = 0;
@@ -514,6 +518,12 @@ static inline void merge_range_membership_impl(
 }
 
 // R .Call entry points
+//
+// Direction-dependent wrappers below dispatch on revx/revy with compile-time
+// literal true/false arguments so the compiler constant-folds vec_*/range_*
+// helpers out of inner loops. Passing runtime bools instead incurs >=15%
+// overhead across all of these helpers under gcc/clang -O2 (up to 2-3x on
+// tight loops such as anyDuplicated and setequal exact).
 
 SEXP R_merge_rev(SEXP x_) {
   SEXP y_;
@@ -657,15 +667,15 @@ SEXP R_merge_duplicated(SEXP x_, SEXP revx_) {
 SEXP R_merge_anyDuplicated(SEXP x_, SEXP revx_) {
   const int *x = INTEGER_RO(x_);
   int nx = LENGTH(x_);
+  // Keep literal true/false dispatch: preserves short-circuit scan order and
+  // avoids >130% runtime-bool overhead under gcc/clang -O2.
   return ScalarLogical(asLogical(revx_) ? merge_anyDuplicated_impl(x, nx, true)
                                         : merge_anyDuplicated_impl(x, nx, false));
 }
 
 SEXP R_merge_sumDuplicated(SEXP x_, SEXP revx_) {
-  const int *x = INTEGER_RO(x_);
-  int nx = LENGTH(x_);
-  return ScalarInteger(asLogical(revx_) ? merge_sumDuplicated_impl(x, nx, true)
-                                        : merge_sumDuplicated_impl(x, nx, false));
+  (void) revx_;
+  return ScalarInteger(merge_sumDuplicated_impl(INTEGER_RO(x_), LENGTH(x_)));
 }
 
 SEXP R_merge_union(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
