@@ -31,7 +31,7 @@ bitsort_input_cases <- expand.grid(
 )
 
 patrick::with_parameters_test_that(
-  "range and duplicate bit functions work:",
+  "range and duplicate bit functions work",
   {
     x <- bitsort_test_input(num, na)
 
@@ -70,7 +70,7 @@ patrick::with_parameters_test_that(
 )
 
 patrick::with_parameters_test_that(
-  "range_sortna, bit_sort, and bit_sort_unique work:",
+  "range_sortna, bit_sort, and bit_sort_unique work",
   {
     x <- bitsort_test_input(num, na)
 
@@ -120,7 +120,7 @@ make_napos_sample <- function(s, napos, has.dup, n = 6L) {
 }
 
 patrick::with_parameters_test_that(
-  "bit_sort() matches sort() across NA positions:",
+  "bit_sort() matches sort() across NA positions",
   {
     y <- make_napos_sample(s, napos, has.dup)
     expect_identical(
@@ -137,7 +137,7 @@ patrick::with_parameters_test_that(
 )
 
 patrick::with_parameters_test_that(
-  "bit_sort_unique() matches sort(unique()) across NA positions:",
+  "bit_sort_unique() matches sort(unique()) across NA positions",
   {
     y <- make_napos_sample(s, napos, has.dup)
     expected <- sort(unique(y), decreasing = decreasing, na.last = na.last)
@@ -213,7 +213,7 @@ test_that("bitsort works", {
 })
 
 patrick::with_parameters_test_that(
-  "bit_in() matches %in%:",
+  "bit_in() matches %in%",
   {
     x <- if (x_na) c(1:5, NA_integer_) else 1:5
     y <- if (y_na) c(3:6, NA_integer_) else 3:6
@@ -224,7 +224,7 @@ patrick::with_parameters_test_that(
 )
 
 patrick::with_parameters_test_that(
-  "range_sortna(decreasing = TRUE) works (#49):",
+  "range_sortna(decreasing = TRUE) works",
   {
     inputs <- list(
       empty = integer(),
@@ -289,7 +289,7 @@ test_that("range_sortna() handles factors and validates arguments (#49)", {
 })
 
 patrick::with_parameters_test_that(
-  "sorting algorithms work on large and edge-case inputs:",
+  "sorting algorithms work on large and edge-case inputs",
   withr::with_seed(42L, {
     fun <- match.fun(fn)
     x_large <- c(NA_integer_, sample(25L, 80L, replace = TRUE), NA_integer_)
@@ -310,7 +310,7 @@ patrick::with_parameters_test_that(
 )
 
 patrick::with_parameters_test_that(
-  "bitsort() works across recursion depths and na.last:",
+  "bitsort() works across recursion depths and na.last",
   withr::with_seed(42L, {
     x_wide <- c(NA_integer_, rep(sample(45L), 3L), NA_integer_)
     exp_wide <- sort.int(x_wide, na.last = na.last, method = "quick")
@@ -342,7 +342,7 @@ test_that("bit_sort() sorts inputs across range sizes and densities and validate
 })
 
 patrick::with_parameters_test_that(
-  "bit_sort_unique() handles huge integer ranges:",
+  "bit_sort_unique() handles huge integer ranges",
   {
     x_huge <- c(.Machine$integer.max, 0L, -.Machine$integer.max, 0L, NA_integer_)
     x_in <- if (has.dup) x_huge else unique(x_huge)
@@ -468,7 +468,7 @@ test_that("bit_rangediff() handles long ranges, reversals, and sparse inputs", {
 })
 
 patrick::with_parameters_test_that(
-  "unary bitsort functions validate non-integer x:",
+  "unary bitsort functions validate non-integer x",
   expect_error(match.fun(fn)(1), "x must be integer"),
   fn = c(
     "range_na", "range_nanozero", "quicksort2", "quicksort3", "countsort", "bitsort",
@@ -478,7 +478,7 @@ patrick::with_parameters_test_that(
 )
 
 patrick::with_parameters_test_that(
-  "binary bit setops validate non-integer x and y:",
+  "binary bit setops validate non-integer x and y",
   {
     fun <- match.fun(fn)
     expect_error(fun(1, 1L), "x must be integer")
@@ -494,7 +494,7 @@ test_that("bit_in() and bit_rangediff() validate non-integer arguments", {
 })
 
 patrick::with_parameters_test_that(
-  "bit setops handle empty and all-NA inputs (#75):",
+  "bit setops handle empty and all-NA inputs",
   {
     expect_identical(bit_union(x, y), union(x, y))
     expect_identical(bit_intersect(x, y), intersect(x, y))
