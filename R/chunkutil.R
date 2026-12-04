@@ -423,13 +423,13 @@ vecseq <- function(x, y=NULL, concat=TRUE, eval=TRUE) {
         y <- rep_len(as.integer(y), nx)
       .Call(C_R_bit_vecseq, as.integer(x),  as.integer(y))
     } else {
-      parse(text=paste("c(", paste(x, y, sep=":", collapse=", "), ")"))[[1]]
+      str2lang(paste0("c(", toString(paste(x, y, sep=":")), ")"))
     }
   } else {
     # nolint next: unnecessary_nesting_linter. Good parallelism.
     if (eval)
-      eval(parse(text=paste("list(", paste(x, y, sep=":", collapse=", "), ")")))
+      eval(str2lang(paste0("list(", toString(paste(x, y, sep=":")), ")")))
     else
-      as.list(parse(text=paste(x, y, sep=":")))
+      as.list(str2expression(paste(x, y, sep=":")))
   }
 }

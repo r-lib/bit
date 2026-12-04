@@ -10,6 +10,8 @@
 
 ## NOTES
 
+1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
+
 1. `range_sortna()` now documents `decreasing = TRUE` as officially supported (matching its C implementation), #49. Thanks @SantoshMettu for the report.
 
 1. `vignette("bit-performance")` exits cleanly when {microbenchmark} is not installed, and renders substantially faster, #40.

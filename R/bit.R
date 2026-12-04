@@ -850,11 +850,10 @@ c.bit <- function(...) {
 #' @rdname c.booltype
 #' @export
 c.bitwhich <- function(...) {
-  l <- list(...)
-  if (length(l) == 1)
-    l[[1]]
+  if (...length() == 1L)
+    ...elt(1L)
   else
-    as.bitwhich(do.call("c", lapply(l, as.bit)))
+    as.bitwhich(do.call("c", lapply(list(...), as.bit)))
 }
 
 
