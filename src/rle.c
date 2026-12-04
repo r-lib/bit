@@ -15,15 +15,16 @@
 /* returns position of first zero found */
 SEXP R_first_zero(SEXP x)
 {
-  int i;
+  int i, res = 0;
   int n = LENGTH(x);
   const int *p = INTEGER_RO(x);
   for (i = 0; i < n; i++) {
     if (p[i] == 0) {
-      return ScalarInteger(i + 1);
+      res = i + 1;
+      break;
     }
   }
-  return ScalarInteger(0);
+  return ScalarInteger(res);
 }
 
 SEXP R_int_is_asc_none(SEXP x)
