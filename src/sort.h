@@ -5,13 +5,17 @@
 # Provided 'as is', use at your own risk
 */
 
-#ifndef ALREADY_DEFINED_sort
-#define ALREADY_DEFINED_sort
+#ifndef BIT_SRC_SORT_H_
+#define BIT_SRC_SORT_H_
 
-#include "merge.h"
+#include <Rinternals.h>
 
-void int_insertionsort(ValueT *x, IndexT l, IndexT r);
-void int_quicksort2(ValueT *x, IndexT l, IndexT r);
-void int_quicksort3(ValueT *x, IndexT l, IndexT r);
+#define INSERTIONSORT_LIMIT 32
 
-#endif
+void int_quicksort3(int *x, int l, int r);
+
+SEXP R_int_countsort(SEXP x_, SEXP range_, SEXP na_last_);
+SEXP R_int_quicksort2(SEXP x_, SEXP range_, SEXP na_last_);
+SEXP R_int_quicksort3(SEXP x_, SEXP range_, SEXP na_last_);
+
+#endif  // BIT_SRC_SORT_H_

@@ -5,133 +5,121 @@
 # Provided 'as is', use at your own risk
 */
 
-#include "merge.h"
+#include <string.h>
 
-#define RANDINDEX(funcnam) IndexT funcnam (IndexT n) \
-{                                                    \
-  IndexT r;                                          \
-  while((r = ((IndexT)(unif_rand()*n))) >= n);       \
-  return r;                                          \
+#include <R.h>
+#include <Rinternals.h>
+
+#include "sort.h"
+
+static inline int rand_index(int n) {
+  int r;
+  while ((r = (int) (unif_rand() * n)) >= n);
+  return r;
 }
 
-static RANDINDEX(randIndex)
-  
-
-#define INSERTIONSORT(funcnam) void funcnam ( \
-ValueT *x                                         \
-  , IndexT l                                      \
-  , IndexT r                                      \
-)                                                 \
-{                                                 \
-  IndexT i;                                       \
-  ValueT t;                                       \
-  for (i=r;i>l;i--){                              \
-    if (LT(x[i],x[i-1])) {                        \
-      EXCH(x[i-1],x[i],t);                        \
-    }                                             \
-  }                                               \
-  for (i=l+2;i<=r;i++){                           \
-    IndexT j=i;                                   \
-    ValueT v;                                     \
-    MOVE(v, x[i])                                 \
-      while (LT(v,x[j-1])){                       \
-        MOVE(x[j], x[j-1])                        \
-        j--;                                      \
-      }                                           \
-      MOVE(x[j], v)                               \
-  }                                               \
+static inline void exch_int(int *a, int *b) {
+  int t = *a;
+  *a = *b;
+  *b = t;
 }
 
-INSERTIONSORT(int_insertionsort)
-  
-void int_quicksort2(ValueT *x, IndexT l, IndexT r)
-  { 
-#if INSERTIONSORT_LIMIT > 0
-    if (r - l < INSERTIONSORT_LIMIT){
-      int_insertionsort(x, l, r);
-      return;
+static void int_insertionsort(int *x, int l, int r) {
+  int i;
+  for (i = r; i > l; i--) {
+    if (x[i] < x[i - 1]) {
+      exch_int(&x[i - 1], &x[i]);
     }
-#else    
-    if (l >= r)
-      return;
-#endif  
-    IndexT j, i = l+randIndex(r-l+1);
-    ValueT t, v;
-    EXCH(x[i], x[r], v); // first argument pivot now in v and x[r]
-    i = l-1; j = r; 
-    for (;;){
-      while (LT(x[++i], v)); // sentinel stop of for loop
-      while (LT(v, x[--j])){
-        if (j <= i)       // explicit stop of for loop
-          break;
-      }  
-      if (j <= i) 
-        break;
-      EXCH(x[i], x[j], t);
-    }
-    EXCH(x[i], x[r], t);
-    int_quicksort2(x, l, i-1);
-    int_quicksort2(x, i+1, r);
   }
+  for (i = l + 2; i <= r; i++) {
+    int j = i;
+    int v = x[i];
+    while (v < x[j - 1]) {
+      x[j] = x[j - 1];
+      j--;
+    }
+    x[j] = v;
+  }
+}
 
-
-void int_quicksort3(ValueT *x, IndexT l, IndexT r)
-{ 
-#if INSERTIONSORT_LIMIT > 0
-  if (r - l < INSERTIONSORT_LIMIT){
+static void int_quicksort2(int *x, int l, int r) {
+  if (r - l < INSERTIONSORT_LIMIT) {
     int_insertionsort(x, l, r);
     return;
   }
-#else    
-  if (l >= r)
-    return;
-#endif  
-  IndexT k, p, q, j, i = l+randIndex(r-l+1);
-  ValueT t, v;
-  EXCH(x[i], x[r], v); // first argument pivot now in v and x[r]
-  i = p = l-1; j = q = r; 
-  for (;;){
-    while (LT(x[++i],v)); // sentinel stop of for loop
-    while (LT(v,x[--j])) if (j <= i) break; // explicit stop of for loop
-    if (j <= i) break;
-    EXCH(x[i], x[j], t);
-    if (EQ(x[i],v)) {++p; EXCH(x[p], x[i],t);}
-    if (EQ(v,x[j])) {--q; EXCH(x[j], x[q], t);}
+  int i = l + rand_index(r - l + 1);
+  int v = x[i];
+  exch_int(&x[i], &x[r]); // pivot now in v and x[r]
+  i = l - 1;
+  int j = r;
+  for (;;) {
+    while (x[++i] < v); // sentinel stop of for loop
+    while (v < x[--j]) {
+      if (j <= i)       // explicit stop of for loop
+        break;
+    }
+    if (j <= i)
+      break;
+    exch_int(&x[i], &x[j]);
   }
-  EXCH(x[i], x[r], t); 
-  j = i-1; i = i+1;
-  for (k = l; k < p; k++, j--) EXCH(x[k], x[j], t);
-  for (k = r-1; k > q; k--, i++) EXCH(x[i], x[k], t);
+  exch_int(&x[i], &x[r]);
+  int_quicksort2(x, l, i - 1);
+  int_quicksort2(x, i + 1, r);
+}
+
+void int_quicksort3(int *x, int l, int r) {
+  if (r - l < INSERTIONSORT_LIMIT) {
+    int_insertionsort(x, l, r);
+    return;
+  }
+  int i = l + rand_index(r - l + 1);
+  int v = x[i];
+  exch_int(&x[i], &x[r]); // pivot now in v and x[r]
+  int p = l - 1;
+  int q = r;
+  i = p;
+  int j = q;
+  for (;;) {
+    while (x[++i] < v); // sentinel stop of for loop
+    while (v < x[--j]) {
+      if (j <= i)       // explicit stop of for loop
+        break;
+    }
+    if (j <= i)
+      break;
+    exch_int(&x[i], &x[j]);
+    if (x[i] == v) {
+      ++p;
+      exch_int(&x[p], &x[i]);
+    }
+    if (v == x[j]) {
+      --q;
+      exch_int(&x[j], &x[q]);
+    }
+  }
+  exch_int(&x[i], &x[r]);
+  j = i - 1;
+  i = i + 1;
+  for (int k = l; k < p; k++, j--)
+    exch_int(&x[k], &x[j]);
+  for (int k = r - 1; k > q; k--, i++)
+    exch_int(&x[i], &x[k]);
   int_quicksort3(x, l, j);
   int_quicksort3(x, i, r);
 }
 
-
-void int_countsort(
-    IndexT *x
-  , IndexT *count
-  , const IndexT *range
-  , IndexT l, IndexT r
-)
-{
-  IndexT i, v, lim;
-  IndexT nrange = range[1] - range[0] + 1;
-  // initialize counter
-  for (i=0;i<nrange;i++)
-    count[i]=0;
-  // count
-  count -= range[0]; // move the pointer such that the first elements will hit pos 0 of the real vector (save -offset in each iteration)
-  for (i=l;i<=r;i++)
-    count[x[i]]++;
-  count += range[0]; // move the pointer back
-  // add sorted values to data
-  for (i=0;i<nrange;i++){
-    v = i + range[0];
-    for (lim=l+count[i];l<lim;l++)
+static void int_countsort(int *x, int *count, const int *range, int l, int r) {
+  int offset = range[0];
+  int nrange = range[1] - offset + 1;
+  memset(count, 0, (size_t) nrange * sizeof(*count));
+  for (int i = l; i <= r; i++)
+    count[x[i] - offset]++;
+  for (int i = 0; i < nrange; i++) {
+    int v = i + offset;
+    for (int lim = l + count[i]; l < lim; l++)
       x[l] = v;
   }
 }
-
 
 // ATTENTION: the following sorting algos assume that the input has been prepared using range_sortna, which implies
 // - data vector x has been copied already hence we can do inplace (if not R's copying semantics are violated)
@@ -139,62 +127,51 @@ void int_countsort(
 // - NAs are already in position which na_last dictates (if not R might crash)
 // range_ is only needed for its third elements which contains the number of NAs
 // NAs are kept outside the sort
-// other range restrictions are *not* implemented 
+// other range restrictions are *not* implemented
 //   -- range has nothing to do with the l,r positions
 //   -- range is about values, not positions
 //   -- the first two range elements are ignored
 
-SEXP R_int_countsort(SEXP x_, SEXP range_, SEXP na_last_){
+SEXP R_int_countsort(SEXP x_, SEXP range_, SEXP na_last_) {
   int *x = INTEGER(x_);
   int n = LENGTH(x_);
   const int *range = INTEGER_RO(range_);
   int na_last = asLogical(na_last_);
-  int *count;
-  count   = (int *) R_alloc(range[1] - range[0] + 1, sizeof(int));
-  if (na_last==FALSE){
-    int_countsort(
-        x
-      , count
-      , range
-      , range[2], n-1    // skipping over number of NAs
-    );
-  }else{
-    int_countsort(
-        x
-      , count
-      , range
-      , 0, n-1-range[2]  // limiting for number of NAs at the end
-    );
-  }  
+  int *count = (int *) R_alloc(range[1] - range[0] + 1, sizeof(int));
+  if (na_last == FALSE) {
+    int_countsort(x, count, range, range[2], n - 1);    // skipping over number of NAs
+  } else {
+    int_countsort(x, count, range, 0, n - 1 - range[2]); // limiting for number of NAs at the end
+  }
   return x_;
 }
-SEXP R_int_quicksort2(SEXP x_, SEXP range_, SEXP na_last_){
+
+SEXP R_int_quicksort2(SEXP x_, SEXP range_, SEXP na_last_) {
   int *x = INTEGER(x_);
   int n = LENGTH(x_);
   const int *range = INTEGER_RO(range_);
   int na_last = asLogical(na_last_);
   GetRNGstate();
-  if (na_last==FALSE){
-    int_quicksort2((ValueT *)x, range[2], n-1);
-  }else{
-    int_quicksort2((ValueT *)x, 0, n-range[2]-1);
-  }  
+  if (na_last == FALSE) {
+    int_quicksort2(x, range[2], n - 1);
+  } else {
+    int_quicksort2(x, 0, n - range[2] - 1);
+  }
   PutRNGstate();
-  return(x_);
+  return x_;
 }
 
-SEXP R_int_quicksort3(SEXP x_, SEXP range_, SEXP na_last_){
+SEXP R_int_quicksort3(SEXP x_, SEXP range_, SEXP na_last_) {
   int *x = INTEGER(x_);
   int n = LENGTH(x_);
   const int *range = INTEGER_RO(range_);
   int na_last = asLogical(na_last_);
   GetRNGstate();
-  if (na_last==FALSE){
-    int_quicksort3((ValueT *)x, range[2], n-1);
-  }else{
-    int_quicksort3((ValueT *)x, 0, n-range[2]-1);
-  }  
+  if (na_last == FALSE) {
+    int_quicksort3(x, range[2], n - 1);
+  } else {
+    int_quicksort3(x, 0, n - range[2] - 1);
+  }
   PutRNGstate();
-  return(x_);
+  return x_;
 }
-

@@ -19,11 +19,6 @@ typedef int ValueT;
 #define EQ(A,B) (ABS(A) == ABS(B))
 #define NE(A,B) (ABS(A) != ABS(B))
 
-#define MOVE(TO,FROM) TO=FROM;
-#define EXCH(A,B,t) {MOVE(t,A) MOVE(A,B) MOVE(B,t)}
-
-#define INSERTIONSORT_LIMIT 32
-
 
 void int_merge_match(const ValueT *a, IndexT na, const ValueT *b, IndexT nb, ValueT *c, IndexT nomatch);
 void int_merge_in(const ValueT *a, IndexT na, const ValueT *b, IndexT nb, ValueT *c);
