@@ -80,7 +80,7 @@ copy 'n' bits from 'bfrom' to 'bto' with offset 'oto'
 NOTE that remaining target bits AFTER the copied area are overwritten with zero
 */
 static void bit_shiftcopy(
-    bitint *bsource /* bit source */
+    const bitint *bsource /* bit source */
 , bitint *btarget /* bit target */
 , int otarget     /* offset target */
 , int n      /* number of bits to copy */
@@ -134,7 +134,7 @@ if (target_j==target_j1){
 // { --- bit reversal ---
 
 // copy bits to reverse order
-static void bit_reverse(bitint *s, bitint *t, int n){
+static void bit_reverse(const bitint *s, bitint *t, int n){
   register int sk;
   register int sj;
   register bitint sw;
@@ -180,7 +180,7 @@ static void bit_reverse(bitint *s, bitint *t, int n){
 // { --- transfer between bit and logical for certain range of b ---
 
 // get logical from range of bit
-static void bit_get(bitint *b, int *l, int from, int to){
+static void bit_get(const bitint *b, int *l, int from, int to){
   from--;
   to--;
   register bitint word;
@@ -211,7 +211,7 @@ static void bit_get(bitint *b, int *l, int from, int to){
 }
 
 // set range of bit from logical
-static void bit_set(bitint *b, int *l, int from, int to){
+static void bit_set(bitint *b, const int *l, int from, int to){
   from--;
   to--;
   register bitint word = 0;  /* this init only to keep compiler quiet */
@@ -257,7 +257,7 @@ static void bit_set(bitint *b, int *l, int from, int to){
 
 
 // dito but recycles logical
-static void bit_set_recycle(bitint *b, int *l, int from, int to, int nl){
+static void bit_set_recycle(bitint *b, const int *l, int from, int to, int nl){
   from--;
   to--;
   register bitint word = 0;  /* this init only to keep compiler quiet */
@@ -364,7 +364,7 @@ static void bit_set_one(bitint *b, int l, int from, int to){
 
 // { --- transfer from bit to which for certain range of b ---
 
-static void bit_which_positive(bitint *b, int *l, int from, int to
+static void bit_which_positive(const bitint *b, int *l, int from, int to
                           , int offset // shifts which by offset
 ){
   register int i=from + offset;
@@ -404,7 +404,7 @@ static void bit_which_positive(bitint *b, int *l, int from, int to
 }
 
 
-static void bit_which_negative(bitint *b, int *l, int from, int to){
+static void bit_which_negative(const bitint *b, int *l, int from, int to){
   register int i= -to;
   from--;
   to--;
@@ -449,7 +449,7 @@ static void bit_which_negative(bitint *b, int *l, int from, int to){
 // extract at positive unsorted subscripts i
 // skip over ZEROs
 // NAs and out of range (and negative) mapped to NA
-static int bit_extract_unsorted(bitint *b, int nb, int *i, int ni, int *l){
+static int bit_extract_unsorted(const bitint *b, int nb, const int *i, int ni, int *l){
   register int ii, il, ib, j, k;
   for (ii=0,il=0; ii<ni; ii++){
     if (i[ii] > 0){ // positive = neither NA nor negative nor zero
@@ -489,7 +489,7 @@ static int bit_extract_unsorted(bitint *b, int nb, int *i, int ni, int *l){
 //   i[ni] = w
 //   or inclusion if 
 //   i[ni] < w
-static int bit_extract_but_sorted(bitint *b, int nb, int *i, int ni, int *l){
+static int bit_extract_but_sorted(const bitint *b, int nb, const int *i, int ni, int *l){
   register int jb, k, w, il=0;
   int j, n = nb/BITS;
   ni--; // serves as index into i 
@@ -549,7 +549,7 @@ static int bit_extract_but_sorted(bitint *b, int nb, int *i, int ni, int *l){
 // replace at positive unsorted subscripts i
 // skip over ZEROs and NAs (and negative)
 // there is never positive out of range because vector was extended
-static void bit_replace_unsorted(bitint *b, int *i, int ni, int *l){
+static void bit_replace_unsorted(bitint *b, const int *i, int ni, const int *l){
   register int ii, il, ib, j, k;
   for (ii=0,il=0; ii<ni; ii++){
     if (i[ii]>0){ /* and != NA_INTEGER */
@@ -566,7 +566,7 @@ static void bit_replace_unsorted(bitint *b, int *i, int ni, int *l){
 }
 
 // dito but l is allowed to be shorter than i
-static void bit_replace_unsorted_recycle(bitint *b, int *i, int ni, int *l, int nl){
+static void bit_replace_unsorted_recycle(bitint *b, const int *i, int ni, const int *l, int nl){
   register int ii, il, ib, j, k;
   for (ii=0,il=0; ii<ni; ii++){
     if (i[ii]>0){
@@ -584,7 +584,7 @@ static void bit_replace_unsorted_recycle(bitint *b, int *i, int ni, int *l, int 
 }
 
 // dito but with scalar l
-static void bit_replace_unsorted_one(bitint *b, int *i, int ni, int l){
+static void bit_replace_unsorted_one(bitint *b, const int *i, int ni, int l){
   register int ii, ib, j, k;
   if (l==NA_INTEGER)
     l = FALSE;
@@ -604,7 +604,7 @@ static void bit_replace_unsorted_one(bitint *b, int *i, int ni, int l){
 // replace at all but negative sorted subscripts i
 // there is never ZERO or NA or positive out of range
 // only neg may contain out of range but needs no checking
-static void bit_replace_but_sorted(bitint *b, int nb, int *i, int ni, int *l){
+static void bit_replace_but_sorted(bitint *b, int nb, const int *i, int ni, const int *l){
   register int jb, k, w, il=0;
   int j, n = nb/BITS;
   ni--; // serves as index into i 
@@ -682,7 +682,7 @@ static void bit_replace_but_sorted(bitint *b, int nb, int *i, int ni, int *l){
 // replace at all but negative sorted subscripts i
 // there is never ZERO or NA or positive out of range
 // only neg may contain out of range but needs no checking
-static void bit_replace_but_sorted_recycle(bitint *b, int nb, int *i, int ni, int *l, int nl){
+static void bit_replace_but_sorted_recycle(bitint *b, int nb, const int *i, int ni, const int *l, int nl){
   register int jb, k, w, il=0;
   int j, n = nb/BITS;
   ni--; // serves as index into i 
@@ -769,7 +769,7 @@ static void bit_replace_but_sorted_recycle(bitint *b, int nb, int *i, int ni, in
 // replace at all but negative sorted subscripts i
 // there is never ZERO or NA or positive out of range
 // only neg may contain out of range but needs no checking
-static void bit_replace_but_sorted_one(bitint *b, int nb, int *i, int ni, int l){
+static void bit_replace_but_sorted_one(bitint *b, int nb, const int *i, int ni, int l){
   register int jb, k, w;
   int j, n = nb/BITS;
   ni--; // serves as index into i 
@@ -844,7 +844,7 @@ static void bit_replace_but_sorted_one(bitint *b, int nb, int *i, int ni, int l)
 // allows y outside low high and NAs
 
 // set all bits in low-high at y-low to TRUE
-static void bit_rangediff_int2bit_lr(int low, int high, int *y, int ny, bitint *b){
+static void bit_rangediff_int2bit_lr(int low, int high, const int *y, int ny, bitint *b){
   register int i, x, j, k;
   for (i=0; i<ny; i++){
     x = y[i];
@@ -859,7 +859,7 @@ static void bit_rangediff_int2bit_lr(int low, int high, int *y, int ny, bitint *
 }
 
 // set all bits in low-high at high-y to TRUE
-static void bit_rangediff_int2bit_rl(int low, int high, int *y, int ny, bitint *b){
+static void bit_rangediff_int2bit_rl(int low, int high, const int *y, int ny, bitint *b){
   register int i, x, j, k;
   for (i=0; i<ny; i++){
     x = y[i];
@@ -875,7 +875,7 @@ static void bit_rangediff_int2bit_rl(int low, int high, int *y, int ny, bitint *
 
 
 // write from low to high values with zero-bit with original sign
-static int bit_rangediff_bit2int_lr(int low, int high, bitint *b, int *ret){
+static int bit_rangediff_bit2int_lr(int low, int high, const bitint *b, int *ret){
   register int n, jb, j, k;
   register int u = 0;
   n = (high-low+1)/BITS;
@@ -894,7 +894,7 @@ static int bit_rangediff_bit2int_lr(int low, int high, bitint *b, int *ret){
 }
 
 // write from high to low values with zero-bit with original sign
-static int bit_rangediff_bit2int_rl(int low, int high, bitint *b, int *ret){
+static int bit_rangediff_bit2int_rl(int low, int high, const bitint *b, int *ret){
   register int n, jb, j, k;
   register int u = 0;
   n = (high-low+1)/BITS;
@@ -915,7 +915,7 @@ static int bit_rangediff_bit2int_rl(int low, int high, bitint *b, int *ret){
 }
 
 // write from low to high values with zero-bit with reversed sign
-static int bit_rangediff_bit2int_lr_rev(int low, int high, bitint *b, int *ret){
+static int bit_rangediff_bit2int_lr_rev(int low, int high, const bitint *b, int *ret){
   register int n, jb, j, k;
   register int u = 0;
   n = (high-low+1)/BITS;
@@ -934,7 +934,7 @@ static int bit_rangediff_bit2int_lr_rev(int low, int high, bitint *b, int *ret){
 }
 
 // write from high to low values with zero-bit with reversed sign
-static int bit_rangediff_bit2int_rl_rev(int low, int high, bitint *b, int *ret){
+static int bit_rangediff_bit2int_rl_rev(int low, int high, const bitint *b, int *ret){
   register int n, jb, j, k;
   register int u = 0;
   n = (high-low+1)/BITS;
@@ -959,7 +959,7 @@ static int bit_rangediff_bit2int_rl_rev(int low, int high, bitint *b, int *ret){
 // allows NAs in i but all i must be within bit range of offset
 
 // set all bits at i-low to TRUE and return number of NAs
-static int bit_sort_int2bit_lr(int *i, int ni, int low, bitint *b){
+static int bit_sort_int2bit_lr(const int *i, int ni, int low, bitint *b){
   register int ii, ib, j, k, sumNA=0;
   for (ii=0; ii<ni; ii++){
     if (i[ii] == NA_INTEGER){
@@ -975,7 +975,7 @@ static int bit_sort_int2bit_lr(int *i, int ni, int low, bitint *b){
 }
 
 // set all bits but at high-i to TRUE and return number of NAs
-static int bit_sort_int2bit_rl(int *i, int ni, int high, bitint *b){
+static int bit_sort_int2bit_rl(const int *i, int ni, int high, bitint *b){
   register int ii, ib, j, k, sumNA=0;
   for (ii=0; ii<ni; ii++){
     if (i[ii] == NA_INTEGER){
@@ -992,7 +992,7 @@ static int bit_sort_int2bit_rl(int *i, int ni, int high, bitint *b){
 
 
 // write all TRUE bit positions+offset to i
-static int bit_sort_bit2int_lr(bitint *b, int nb, int low, int *i){
+static int bit_sort_bit2int_lr(const bitint *b, int nb, int low, int *i){
   register int j, jb, k, ii=0, n= nb/BITS;
   for (j=0,jb=0; j<n; j++,jb+=BITS){
     for (k=0; k<BITS; k++){
@@ -1009,7 +1009,7 @@ static int bit_sort_bit2int_lr(bitint *b, int nb, int low, int *i){
 }
 
 
-static int bit_sort_bit2int_rl(bitint *b, int nb, int high, int *i){
+static int bit_sort_bit2int_rl(const bitint *b, int nb, int high, int *i){
   register int j, jb, k, ii=0, n= nb/BITS;
   for (j=0,jb=0; j<n; j++,jb+=BITS){
     for (k=0; k<BITS; k++){
@@ -1100,7 +1100,7 @@ static int *bit_sort(bitint *b, int nb, int offset, int ni, int *x, int*y, int d
 
 // returns all positions where i-offset is not duplicated
 // treat NA like all other values (except for the fact that it is not mapped into the bit vector)
-static int bit_unique_compareNA(int *i, int ni, int offset, bitint *b, int *ret){
+static int bit_unique_compareNA(const int *i, int ni, int offset, bitint *b, int *ret){
   register int ii, ib, j, k, u=0, hasNA=FALSE;
   for (ii=0; ii<ni; ii++){
     if (i[ii] == NA_INTEGER){
@@ -1123,7 +1123,7 @@ static int bit_unique_compareNA(int *i, int ni, int offset, bitint *b, int *ret)
 
 // returns all positions where i-offset is not duplicated
 // NAs are never marked as duplicated and hence always returned in the unique set
-static int bit_unique_incomparableNA(int *i, int ni, int offset, bitint *b, int *ret){
+static int bit_unique_incomparableNA(const int *i, int ni, int offset, bitint *b, int *ret){
   register int ii, ib, j, k, u=0;
   for (ii=0; ii<ni; ii++){
     if (i[ii] == NA_INTEGER){
@@ -1143,7 +1143,7 @@ static int bit_unique_incomparableNA(int *i, int ni, int offset, bitint *b, int 
 
 // returns all positions where i-offset is not duplicated
 // NAs are always marked as duplicated and hence never returned in the unique set
-static int bit_unique_removeNA(int *i, int ni, int offset, bitint *b, int *ret){
+static int bit_unique_removeNA(const int *i, int ni, int offset, bitint *b, int *ret){
   register int ii, ib, j, k, u=0;
   for (ii=0; ii<ni; ii++){
     if (i[ii] != NA_INTEGER){
@@ -1161,7 +1161,7 @@ static int bit_unique_removeNA(int *i, int ni, int offset, bitint *b, int *ret){
 
 // set all bits where i-offset is duplicated
 // treat NA like all other values (except for the fact that it is not mapped into the bit vector)
-static void bit_duplicated_compareNA(int *i, int ni, int offset, bitint *b, bitint *ret){
+static void bit_duplicated_compareNA(const int *i, int ni, int offset, bitint *b, bitint *ret){
   register int ii, ib, j, k, hasNA = FALSE;
   for (ii=0; ii<ni; ii++){
     if (i[ii] == NA_INTEGER){
@@ -1188,7 +1188,7 @@ static void bit_duplicated_compareNA(int *i, int ni, int offset, bitint *b, biti
 
 // set all bits where i-offset is duplicated
 // NAs are never marked as duplicated and hence always returned in the unique set
-static void bit_duplicated_incomparableNA(int *i, int ni, int offset, bitint *b, bitint *ret){
+static void bit_duplicated_incomparableNA(const int *i, int ni, int offset, bitint *b, bitint *ret){
   register int ii, ib, j, k;
   for (ii=0; ii<ni; ii++){
     if (i[ii] != NA_INTEGER){
@@ -1208,7 +1208,7 @@ static void bit_duplicated_incomparableNA(int *i, int ni, int offset, bitint *b,
 
 // set all bits where i-offset is duplicated
 // NAs are always marked as duplicated and hence never returned in the unique set
-static void bit_duplicated_removeNA(int *i, int ni, int offset, bitint *b, bitint *ret){
+static void bit_duplicated_removeNA(const int *i, int ni, int offset, bitint *b, bitint *ret){
   register int ii, ib, j, k;
   for (ii=0; ii<ni; ii++){
     if (i[ii] == NA_INTEGER){
@@ -1230,7 +1230,7 @@ static void bit_duplicated_removeNA(int *i, int ni, int offset, bitint *b, bitin
 }
 
 
-static int bit_anyDuplicated_compareNA(int *i, int ni, int offset, bitint *b){
+static int bit_anyDuplicated_compareNA(const int *i, int ni, int offset, bitint *b){
   register int ii, ib, j, k, hasNA=FALSE, s=0;
   for (ii=0; ii<ni; ii++){
     if (i[ii] == NA_INTEGER){
@@ -1254,7 +1254,7 @@ static int bit_anyDuplicated_compareNA(int *i, int ni, int offset, bitint *b){
 }
 
 // check whether any i-offset is duplicated
-static int bit_anyDuplicated_incomparableNA(int *i, int ni, int offset, bitint *b){
+static int bit_anyDuplicated_incomparableNA(const int *i, int ni, int offset, bitint *b){
   register int ii, ib, j, k, s=0;
   for (ii=0; ii<ni; ii++){
     if (i[ii] != NA_INTEGER){
@@ -1271,7 +1271,7 @@ static int bit_anyDuplicated_incomparableNA(int *i, int ni, int offset, bitint *
   return s;
 }
 
-static int bit_anyDuplicated_removeNA(int *i, int ni, int offset, bitint *b){
+static int bit_anyDuplicated_removeNA(const int *i, int ni, int offset, bitint *b){
   register int ii, ib, j, k, s=0;
   for (ii=0; ii<ni; ii++){
     if (i[ii] == NA_INTEGER){
@@ -1292,7 +1292,7 @@ static int bit_anyDuplicated_removeNA(int *i, int ni, int offset, bitint *b){
 }
 
 // return number of bits where i-offset is duplicated and the number of NAs
-static void bit_sumDuplicatedNA(int *i, int ni, int offset, bitint *b, int *ret){
+static void bit_sumDuplicatedNA(const int *i, int ni, int offset, bitint *b, int *ret){
   register int ii, ib, j, k, s=0, sumNA=0;
   for (ii=0; ii<ni; ii++){
     if (i[ii] == NA_INTEGER){
@@ -1314,7 +1314,7 @@ static void bit_sumDuplicatedNA(int *i, int ni, int offset, bitint *b, int *ret)
 
 // match x in t by first bitmapping t to trange and then verifying each x in trange
 // table has NAs and each NA is mapped to TRUE
-static void bit_in_table_NA(int *t, int nt, int *x, int nx, int tmin, int tmax, bitint *b, bitint *ret){
+static void bit_in_table_NA(const int *t, int nt, const int *x, int nx, int tmin, int tmax, bitint *b, bitint *ret){
   register int i, n = nx/BITS;
   register int bt, jt, kt;
   register int bx, jx, kx;
@@ -1357,7 +1357,7 @@ static void bit_in_table_NA(int *t, int nt, int *x, int nx, int tmin, int tmax, 
 
 // match x in t by first bitmapping t to trange and then verifying each x in trange
 // table has no NAs and each NA is mapped to FALSE (do nothing)
-static void bit_in_table_NoNA(int *t, int nt, int *x, int nx, int tmin, int tmax, bitint *b, bitint *ret){
+static void bit_in_table_NoNA(const int *t, int nt, const int *x, int nx, int tmin, int tmax, bitint *b, bitint *ret){
   register int i, n = nx/BITS;
   register int bt, jt, kt;
   register int bx, jx, kx;
@@ -1394,7 +1394,7 @@ static void bit_in_table_NoNA(int *t, int nt, int *x, int nx, int tmin, int tmax
 
 // match x in larger t by bitmapping t to xrange and then verifying x in xrange
 // table has NAs and each NA is mapped to TRUE
-static void bit_table_in_NA(int *t, int nt, int *x, int nx, int xmin, int xmax, bitint *b, bitint *ret){
+static void bit_table_in_NA(const int *t, int nt, const int *x, int nx, int xmin, int xmax, bitint *b, bitint *ret){
   register int i, n = nx/BITS;
   register int bt, jt, kt;
   register int bx, jx, kx;
@@ -1454,7 +1454,7 @@ static void bit_table_in_NA(int *t, int nt, int *x, int nx, int xmin, int xmax, 
 }
 
 
-static void bit_table_in_NoNA(int *t, int nt, int *x, int nx, int xmin, int xmax, bitint *b, bitint *ret){
+static void bit_table_in_NoNA(const int *t, int nt, const int *x, int nx, int xmin, int xmax, bitint *b, bitint *ret){
   register int i, n = nx/BITS;
   register int bt, jt, kt;
   register int bx, jx, kx;
@@ -1489,7 +1489,7 @@ static void bit_table_in_NoNA(int *t, int nt, int *x, int nx, int xmin, int xmax
 }
 
 
-static int bit_union_NA(int *x, int nx, int *y, int ny, int low, bitint *b, int *ret){
+static int bit_union_NA(const int *x, int nx, const int *y, int ny, int low, bitint *b, int *ret){
   register int i;
   register int ib, j, k;
   register int hasNA = FALSE;
@@ -1529,7 +1529,7 @@ static int bit_union_NA(int *x, int nx, int *y, int ny, int low, bitint *b, int 
   return u;
 }
 
-static int bit_union_NoNA(int *x, int nx, int *y, int ny, int low, bitint *b, int *ret){
+static int bit_union_NoNA(const int *x, int nx, const int *y, int ny, int low, bitint *b, int *ret){
   register int i;
   register int ib, j, k;
   register int u = 0;
@@ -1556,7 +1556,7 @@ static int bit_union_NoNA(int *x, int nx, int *y, int ny, int low, bitint *b, in
 
 
 // the first set (x) determines the order, hence we first register the second set
-static int bit_intersect_NA(int *x, int nx, int *y, int ny, int low, int high, bitint *b, int *ret){
+static int bit_intersect_NA(const int *x, int nx, const int *y, int ny, int low, int high, bitint *b, int *ret){
   register int i;
   register int ib, j, k;
   register int hasNA = FALSE;
@@ -1594,7 +1594,7 @@ static int bit_intersect_NA(int *x, int nx, int *y, int ny, int low, int high, b
   return u;
 }
 
-static int bit_intersect_NoNA(int *x, int nx, int *y, int ny, int low, int high, bitint *b, int *ret){
+static int bit_intersect_NoNA(const int *x, int nx, const int *y, int ny, int low, int high, bitint *b, int *ret){
   register int i;
   register int ib, j, k;
   register int u = 0;
@@ -1624,7 +1624,7 @@ static int bit_intersect_NoNA(int *x, int nx, int *y, int ny, int low, int high,
 
 
 // the first set (x) determines the order, hence we first register the second set
-static int bit_setdiff_NA(int *x, int nx, int *y, int ny, int low, int high, bitint *b, int *ret){
+static int bit_setdiff_NA(const int *x, int nx, const int *y, int ny, int low, int high, bitint *b, int *ret){
   register int i;
   register int ib, j, k;
   register int hasNA = FALSE;
@@ -1662,7 +1662,7 @@ static int bit_setdiff_NA(int *x, int nx, int *y, int ny, int low, int high, bit
   return u;
 }
 
-static int bit_setdiff_NoNA(int *x, int nx, int *y, int ny, int low, int high, bitint *b, int *ret){
+static int bit_setdiff_NoNA(const int *x, int nx, const int *y, int ny, int low, int high, bitint *b, int *ret){
   register int i;
   register int ib, j, k;
   register int u = 0;
@@ -1688,7 +1688,7 @@ static int bit_setdiff_NoNA(int *x, int nx, int *y, int ny, int low, int high, b
 }
 
 
-static int bit_symdiff_NA(int *x, int nx, int *y, int ny, int low, int xhasNA, int yhasNA, bitint *bx, bitint *by, int *ret){
+static int bit_symdiff_NA(const int *x, int nx, const int *y, int ny, int low, int xhasNA, int yhasNA, bitint *bx, bitint *by, int *ret){
   register int i;
   register int j, k;
   register int u = 0;
@@ -1782,7 +1782,7 @@ static int bit_symdiff_NA(int *x, int nx, int *y, int ny, int low, int xhasNA, i
 }
 
 
-static int bit_symdiff_NoNA(int *x, int nx, int *y, int ny, int low, bitint *bx, bitint *by, int *ret){
+static int bit_symdiff_NoNA(const int *x, int nx, const int *y, int ny, int low, bitint *bx, bitint *by, int *ret){
   register int i;
   register int j, k;
   register int u = 0;
@@ -1819,7 +1819,7 @@ static int bit_symdiff_NoNA(int *x, int nx, int *y, int ny, int low, bitint *bx,
 
 
 
-static int bit_setequal_NA(int *x, int nx, int *y, int ny, int low, int high, bitint *bx, bitint *by){
+static int bit_setequal_NA(const int *x, int nx, const int *y, int ny, int low, int high, bitint *bx, bitint *by){
   register int i;
   register int ib, j, k;
   for (i=0; i<nx; i++){
@@ -1849,7 +1849,7 @@ static int bit_setequal_NA(int *x, int nx, int *y, int ny, int low, int high, bi
   return TRUE;
 }
 
-static int bit_setequal_NoNA(int *x, int nx, int *y, int ny, int low, int high, bitint *bx, bitint *by){
+static int bit_setequal_NoNA(const int *x, int nx, const int *y, int ny, int low, int high, bitint *bx, bitint *by){
   register int i;
   register int ib, j, k;
   for (i=0; i<nx; i++){
@@ -1899,7 +1899,7 @@ static void bit_not(bitint *b, int n){
 }
 
 
-static void bit_and(bitint *b1, bitint *b2, bitint *ret, int n){
+static void bit_and(const bitint *b1, const bitint *b2, bitint *ret, int n){
   register int i, ni= n/BITS;
   int k = n%BITS;
   for (i=0; i<ni; i++){
@@ -1914,7 +1914,7 @@ static void bit_and(bitint *b1, bitint *b2, bitint *ret, int n){
   }
 }
 
-static void bit_or(bitint *b1, bitint *b2, bitint *ret, int n){
+static void bit_or(const bitint *b1, const bitint *b2, bitint *ret, int n){
   register int i, ni= n/BITS;
   int k = n%BITS;
   for (i=0; i<ni; i++){
@@ -1929,7 +1929,7 @@ static void bit_or(bitint *b1, bitint *b2, bitint *ret, int n){
   }
 }
 
-static void bit_xor(bitint *b1, bitint *b2, bitint *ret, int n){
+static void bit_xor(const bitint *b1, const bitint *b2, bitint *ret, int n){
   register int i, ni= n/BITS;
   int k = n%BITS;
   for (i=0; i<ni; i++){
@@ -1944,7 +1944,7 @@ static void bit_xor(bitint *b1, bitint *b2, bitint *ret, int n){
   }
 }
 
-static void bit_equal(bitint *b1, bitint *b2, bitint *ret, int n){
+static void bit_equal(const bitint *b1, const bitint *b2, bitint *ret, int n){
   register int i, ni= n/BITS;
   int k = n%BITS;
   for (i=0; i<ni; i++){
@@ -1960,7 +1960,7 @@ static void bit_equal(bitint *b1, bitint *b2, bitint *ret, int n){
 }
 
 
-static int bit_sum(bitint *b, int from, int to){
+static int bit_sum(const bitint *b, int from, int to){
   from--;
   to--;
   register bitint word;
@@ -1995,7 +1995,7 @@ static int bit_sum(bitint *b, int from, int to){
 }
 
 
-static int bit_all(bitint *b, int from, int to){
+static int bit_all(const bitint *b, int from, int to){
   from--;
   to--;
   register bitint word;
@@ -2027,7 +2027,7 @@ static int bit_all(bitint *b, int from, int to){
 
 
 
-static int bit_any(bitint *b, int from, int to){
+static int bit_any(const bitint *b, int from, int to){
   from--;
   to--;
   register bitint word;
@@ -2059,7 +2059,7 @@ static int bit_any(bitint *b, int from, int to){
 
 
 
-static int bit_min(bitint *b, int from, int to){
+static int bit_min(const bitint *b, int from, int to){
   from--;
   to--;
   register bitint word;
@@ -2102,7 +2102,7 @@ static int bit_min(bitint *b, int from, int to){
 
 
 
-static int bit_max(bitint *b, int from, int to){
+static int bit_max(const bitint *b, int from, int to){
   from--;
   to--;
   register bitint word;
@@ -2150,7 +2150,7 @@ SEXP R_bit_shiftcopy(
 , SEXP otarget_    /* offset target */
 , SEXP n_          /* number of bits to copy */
 ){
-  bitint *bsource = (bitint*) INTEGER(bsource_);
+  const bitint *bsource = (const bitint*) INTEGER_RO(bsource_);
   bitint *btarget = (bitint*) INTEGER(btarget_);
   int otarget = asInteger(otarget_);
   int n = asInteger(n_);
@@ -2162,7 +2162,7 @@ SEXP R_bit_reverse(
   SEXP bsource_  /* bit source */
 , SEXP btarget_  /* bit target: assuming equal length and FALSE in the target positions and above */
 ){
-  bitint *bsource = (bitint*) INTEGER(bsource_);
+  const bitint *bsource = (const bitint*) INTEGER_RO(bsource_);
   bitint *btarget = (bitint*) INTEGER(btarget_);
   SEXP virt = PROTECT(install("virtual"));   
   SEXP leng = PROTECT(install("Length"));
@@ -2182,7 +2182,7 @@ SEXP R_bit_reverse(
 // alters b_
 SEXP R_bit_recycle(SEXP b_, SEXP r_){
   bitint *b = (bitint*) INTEGER(b_);
-  bitint *r = (bitint*) INTEGER(r_);
+  const bitint *r = (const bitint*) INTEGER_RO(r_);
   SEXP virt = PROTECT(install("virtual"));   
   SEXP leng = PROTECT(install("Length"));
   SEXP bvirt = PROTECT(getAttrib(b_, virt));
@@ -2226,18 +2226,18 @@ SEXP R_bit_recycle(SEXP b_, SEXP r_){
 
 // alters l_
 SEXP R_bit_get_logical(SEXP b_, SEXP l_, SEXP range_){
-  bitint *b = (bitint*) INTEGER(b_);
+  const bitint *b = (const bitint*) INTEGER_RO(b_);
   int *l = LOGICAL(l_);
-  int *range = INTEGER(range_);
+  const int *range = INTEGER_RO(range_);
   bit_get(b, l, range[0], range[1]);
   return(l_);
 }
 
 // alters l_
 SEXP R_bit_get_integer(SEXP b_, SEXP l_, SEXP range_){
-  bitint *b = (bitint*) INTEGER(b_);
+  const bitint *b = (const bitint*) INTEGER_RO(b_);
   int *l = INTEGER(l_);
-  int *range = INTEGER(range_);
+  const int *range = INTEGER_RO(range_);
   bit_get(b, l, range[0], range[1]);
   return(l_);
 }
@@ -2246,8 +2246,8 @@ SEXP R_bit_get_integer(SEXP b_, SEXP l_, SEXP range_){
 // alters b_
 SEXP R_bit_set_logical(SEXP b_, SEXP l_, SEXP range_){
   bitint *b = (bitint*) INTEGER(b_);
-  int *l = LOGICAL(l_);
-  int *range = INTEGER(range_);
+  const int *l = LOGICAL_RO(l_);
+  const int *range = INTEGER_RO(range_);
   int nr, nl = LENGTH(l_);
   if (nl==1) 
     bit_set_one(b, l[0], range[0], range[1]);
@@ -2261,8 +2261,8 @@ SEXP R_bit_set_logical(SEXP b_, SEXP l_, SEXP range_){
 // alters b_
 SEXP R_bit_set_integer(SEXP b_, SEXP l_, SEXP range_){
   bitint *b = (bitint*) INTEGER(b_);
-  int *l = INTEGER(l_);
-  int *range = INTEGER(range_);
+  const int *l = INTEGER_RO(l_);
+  const int *range = INTEGER_RO(range_);
   int nl = LENGTH(l_);
   if (nl==1) 
     bit_set_one(b, l[0], range[0], range[1]);
@@ -2273,8 +2273,8 @@ SEXP R_bit_set_integer(SEXP b_, SEXP l_, SEXP range_){
 
 
 SEXP R_bit_which(SEXP b_, SEXP s_, SEXP range_, SEXP negative_){
-  bitint *b = (bitint*) INTEGER(b_);
-  int *range = INTEGER(range_);
+  const bitint *b = (const bitint*) INTEGER_RO(b_);
+  const int *range = INTEGER_RO(range_);
   int s = asInteger(s_);
   SEXP ret_;
   int *ret;
@@ -2303,7 +2303,7 @@ SEXP R_bit_sort(SEXP b_, SEXP i_, SEXP range_, SEXP na_last_, SEXP depth_){
   int nb = asInteger(bleng);
   UNPROTECT(4);
   int *i = INTEGER(i_);
-  int *r = INTEGER(range_);
+  const int *r = INTEGER_RO(range_);
   int na_last = asLogical(na_last_);
   int ni = LENGTH(i_);
   int depth = asInteger(depth_);
@@ -2351,8 +2351,8 @@ SEXP R_bit_sort_unique(SEXP b_, SEXP i_, SEXP range_, SEXP nalast_, SEXP decreas
   UNPROTECT(4);
   int nalast = asLogical(nalast_);
   int decreasing = asLogical(decreasing_);
-  int *i = INTEGER(i_);
-  int *r = INTEGER(range_);
+  const int *i = INTEGER_RO(i_);
+  const int *r = INTEGER_RO(range_);
   int ni = LENGTH(i_);
   int sumNA;
   SEXP ret_;
@@ -2402,8 +2402,8 @@ SEXP R_bit_rangediff(SEXP b_, SEXP rx_, SEXP y_, SEXP revx_, SEXP revy_){
   // UNPROTECT(4);
   int revx = asLogical(revx_);
   int revy = asLogical(revy_);
-  int *rx = INTEGER(rx_);
-  int *y = INTEGER(y_);
+  const int *rx = INTEGER_RO(rx_);
+  const int *y = INTEGER_RO(y_);
   int nx, ny = LENGTH(y_);
   SEXP ret_;
   int *ret;
@@ -2463,8 +2463,8 @@ SEXP R_bit_unique(SEXP b_, SEXP i_, SEXP range_, SEXP na_rm_){
   SEXP ret_;
   bitint *b = (bitint*) INTEGER(b_);
   int na_rm = asLogical(na_rm_);
-  int *i = INTEGER(i_);
-  int *r = INTEGER(range_);
+  const int *i = INTEGER_RO(i_);
+  const int *r = INTEGER_RO(range_);
   int n = LENGTH(i_);
   PROTECT( ret_ = allocVector(INTSXP,n) );
   int *ret = INTEGER(ret_);
@@ -2484,8 +2484,8 @@ SEXP R_bit_duplicated(SEXP b_, SEXP i_, SEXP range_, SEXP ret_, SEXP na_rm_){
   bitint *b = (bitint*) INTEGER(b_);
   bitint *ret = (bitint*) INTEGER(ret_);
   int na_rm = asLogical(na_rm_);
-  int *i = INTEGER(i_);
-  int *r = INTEGER(range_);
+  const int *i = INTEGER_RO(i_);
+  const int *r = INTEGER_RO(range_);
   int n = LENGTH(i_);
   if (na_rm == NA_INTEGER){
     bit_duplicated_compareNA(i, n, r[0], b, ret);
@@ -2500,11 +2500,11 @@ SEXP R_bit_duplicated(SEXP b_, SEXP i_, SEXP range_, SEXP ret_, SEXP na_rm_){
 SEXP R_bit_in_table(SEXP b_, SEXP i_, SEXP t_, SEXP range_na_, SEXP ret_){
   bitint *b = (bitint*) INTEGER(b_);
   bitint *ret = (bitint*) INTEGER(ret_);
-  int *i = INTEGER(i_);
-  int *t = INTEGER(t_);
+  const int *i = INTEGER_RO(i_);
+  const int *t = INTEGER_RO(t_);
   int ni = LENGTH(i_);
   int nt = LENGTH(t_);
-  int *range_na = INTEGER(range_na_);
+  const int *range_na = INTEGER_RO(range_na_);
   if (range_na[2]>0)
     bit_in_table_NA(t, nt, i, ni, range_na[0], range_na[1], b, ret);
   else
@@ -2515,11 +2515,11 @@ SEXP R_bit_in_table(SEXP b_, SEXP i_, SEXP t_, SEXP range_na_, SEXP ret_){
 SEXP R_bit_table_in(SEXP b_, SEXP i_, SEXP t_, SEXP range_na_, SEXP ret_){
   bitint *b = (bitint*) INTEGER(b_);
   bitint *ret = (bitint*) INTEGER(ret_);
-  int *i = INTEGER(i_);
-  int *t = INTEGER(t_);
+  const int *i = INTEGER_RO(i_);
+  const int *t = INTEGER_RO(t_);
   int ni = LENGTH(i_);
   int nt = LENGTH(t_);
-  int *range_na = INTEGER(range_na_);
+  const int *range_na = INTEGER_RO(range_na_);
   if (range_na[2]>0)
     bit_table_in_NA(t, nt, i, ni, range_na[0], range_na[1], b, ret);
   else
@@ -2531,11 +2531,11 @@ SEXP R_bit_table_in(SEXP b_, SEXP i_, SEXP t_, SEXP range_na_, SEXP ret_){
 SEXP R_bit_union(SEXP b_, SEXP x_, SEXP y_, SEXP range_na_){
   SEXP ret_;
   bitint *b = (bitint*) INTEGER(b_);
-  int *x = INTEGER(x_);
-  int *y = INTEGER(y_);
+  const int *x = INTEGER_RO(x_);
+  const int *y = INTEGER_RO(y_);
   int nx = LENGTH(x_);
   int ny = LENGTH(y_);
-  int *range_na = INTEGER(range_na_);
+  const int *range_na = INTEGER_RO(range_na_);
   int n=nx+ny;
   PROTECT( ret_ = allocVector(INTSXP,n) );
   int *ret = INTEGER(ret_);
@@ -2553,11 +2553,11 @@ SEXP R_bit_union(SEXP b_, SEXP x_, SEXP y_, SEXP range_na_){
 SEXP R_bit_intersect(SEXP b_, SEXP x_, SEXP y_, SEXP range_na_){
   SEXP ret_;
   bitint *b = (bitint*) INTEGER(b_);
-  int *x = INTEGER(x_);
-  int *y = INTEGER(y_);
+  const int *x = INTEGER_RO(x_);
+  const int *y = INTEGER_RO(y_);
   int nx = LENGTH(x_);
   int ny = LENGTH(y_);
-  int *range_na = INTEGER(range_na_);
+  const int *range_na = INTEGER_RO(range_na_);
   int n;
   if (nx>ny)
     n = nx;
@@ -2578,11 +2578,11 @@ SEXP R_bit_intersect(SEXP b_, SEXP x_, SEXP y_, SEXP range_na_){
 SEXP R_bit_setdiff(SEXP b_, SEXP x_, SEXP y_, SEXP range_na_){
   SEXP ret_;
   bitint *b = (bitint*) INTEGER(b_);
-  int *x = INTEGER(x_);
-  int *y = INTEGER(y_);
+  const int *x = INTEGER_RO(x_);
+  const int *y = INTEGER_RO(y_);
   int nx = LENGTH(x_);
   int ny = LENGTH(y_);
-  int *range_na = INTEGER(range_na_);
+  const int *range_na = INTEGER_RO(range_na_);
   int n=nx;
   PROTECT( ret_ = allocVector(INTSXP,n) );
   int *ret = INTEGER(ret_);
@@ -2600,11 +2600,11 @@ SEXP R_bit_symdiff(SEXP bx_, SEXP by_, SEXP x_, SEXP y_, SEXP range_na_, SEXP xh
   SEXP ret_;
   bitint *bx = (bitint*) INTEGER(bx_);
   bitint *by = (bitint*) INTEGER(by_);
-  int *x = INTEGER(x_);
-  int *y = INTEGER(y_);
+  const int *x = INTEGER_RO(x_);
+  const int *y = INTEGER_RO(y_);
   int nx = LENGTH(x_);
   int ny = LENGTH(y_);
-  int *range_na = INTEGER(range_na_);
+  const int *range_na = INTEGER_RO(range_na_);
   int xhasNA = asLogical(xhasNA_);
   int yhasNA = asLogical(yhasNA_);
   int n=nx+ny;
@@ -2624,11 +2624,11 @@ SEXP R_bit_setequal(SEXP bx_, SEXP by_, SEXP x_, SEXP y_, SEXP range_na_){
   SEXP ret_;
   bitint *bx = (bitint*) INTEGER(bx_);
   bitint *by = (bitint*) INTEGER(by_);
-  int *x = INTEGER(x_);
-  int *y = INTEGER(y_);
+  const int *x = INTEGER_RO(x_);
+  const int *y = INTEGER_RO(y_);
   int nx = LENGTH(x_);
   int ny = LENGTH(y_);
-  int *range_na = INTEGER(range_na_);
+  const int *range_na = INTEGER_RO(range_na_);
   PROTECT( ret_ = allocVector(LGLSXP,1) );
   if (range_na[2]>0){
     LOGICAL(ret_)[0] = bit_setequal_NA(x, nx, y, ny, range_na[0], range_na[1], bx, by);
@@ -2643,8 +2643,8 @@ SEXP R_bit_setequal(SEXP bx_, SEXP by_, SEXP x_, SEXP y_, SEXP range_na_){
 SEXP R_bit_anyDuplicated(SEXP b_, SEXP i_, SEXP range_, SEXP na_rm_){
   bitint *b = (bitint*) INTEGER(b_);
   int na_rm = asLogical(na_rm_);
-  int *i = INTEGER(i_);
-  int *r = INTEGER(range_);
+  const int *i = INTEGER_RO(i_);
+  const int *r = INTEGER_RO(range_);
   int n = LENGTH(i_);
   SEXP ret_;
   PROTECT( ret_ = allocVector(INTSXP,1) );
@@ -2662,8 +2662,8 @@ SEXP R_bit_anyDuplicated(SEXP b_, SEXP i_, SEXP range_, SEXP na_rm_){
 SEXP R_bit_sumDuplicated(SEXP b_, SEXP i_, SEXP range_, SEXP na_rm_){
   bitint *b = (bitint*) INTEGER(b_);
   int na_rm = asLogical(na_rm_);
-  int *i = INTEGER(i_);
-  int *r = INTEGER(range_);
+  const int *i = INTEGER_RO(i_);
+  const int *r = INTEGER_RO(range_);
   int n = LENGTH(i_);
   int counter[2];
   bit_sumDuplicatedNA(i, n, r[0], b, counter);
@@ -2705,9 +2705,9 @@ if (d==ld){                             \
 // # nocov start: only intended to be covered by {ff} tests
 SEXP R_bit_as_hi(SEXP b_, SEXP range_, SEXP offset_)
 {
-  bitint *b = (bitint*) INTEGER(b_);
+  const bitint *b = (const bitint*) INTEGER_RO(b_);
   R_len_t b_length = LENGTH(b_);
-  int *range = INTEGER(range_);
+  const int *range = INTEGER_RO(range_);
   int offset = asInteger(offset_);
   SEXP ret_, first_, dat_, last_, len_, retnames_, rlepackclass_;
   int protectcount = 0;
@@ -2947,14 +2947,15 @@ SEXP R_bit_as_hi(SEXP b_, SEXP range_, SEXP offset_)
 // but only pos may contain NAs
 SEXP R_bit_extract(SEXP b_, SEXP i_){
   SEXP l_;
-  bitint *b = (bitint*) INTEGER(b_);
+  const bitint *b = (const bitint*) INTEGER_RO(b_);
   SEXP virt = PROTECT(install("virtual"));   
   SEXP leng = PROTECT(install("Length"));
   SEXP bvirt = PROTECT(getAttrib(b_, virt));
   SEXP bleng = PROTECT(getAttrib(bvirt, leng));
   int nb = asInteger(bleng);
   UNPROTECT(4);
-  int *l, *i = INTEGER(i_);
+  int *l;
+  const int *i = INTEGER_RO(i_);
   int nl, ni = LENGTH(i_);
   if (ni==0){
     nl = 0;
@@ -2995,8 +2996,8 @@ SEXP R_bit_replace(SEXP b_, SEXP i_, SEXP l_){
   SEXP bleng = PROTECT(getAttrib(bvirt, leng));
   int nb = asInteger(bleng);
   UNPROTECT(4);
-  int *i = INTEGER(i_);
-  int *l = LOGICAL(l_);
+  const int *i = INTEGER_RO(i_);
+  const int *l = LOGICAL_RO(l_);
   int ni = LENGTH(i_);
   int nl = LENGTH(l_);
   if (ni>0){
@@ -3029,8 +3030,8 @@ SEXP R_bit_not(SEXP b_){
 
 // this alters ret_
 SEXP R_bit_and(SEXP b1_, SEXP b2_, SEXP ret_){
-  bitint *b1 = (bitint*) INTEGER(b1_);
-  bitint *b2 = (bitint*) INTEGER(b2_);
+  const bitint *b1 = (const bitint*) INTEGER_RO(b1_);
+  const bitint *b2 = (const bitint*) INTEGER_RO(b2_);
   bitint *ret = (bitint*) INTEGER(ret_);
   SEXP virt = PROTECT(install("virtual"));   
   SEXP leng = PROTECT(install("Length"));
@@ -3044,8 +3045,8 @@ SEXP R_bit_and(SEXP b1_, SEXP b2_, SEXP ret_){
 
 // this alters ret_
 SEXP R_bit_or(SEXP b1_, SEXP b2_, SEXP ret_){
-  bitint *b1 = (bitint*) INTEGER(b1_);
-  bitint *b2 = (bitint*) INTEGER(b2_);
+  const bitint *b1 = (const bitint*) INTEGER_RO(b1_);
+  const bitint *b2 = (const bitint*) INTEGER_RO(b2_);
   bitint *ret = (bitint*) INTEGER(ret_);
   SEXP virt = PROTECT(install("virtual"));   
   SEXP leng = PROTECT(install("Length"));
@@ -3059,8 +3060,8 @@ SEXP R_bit_or(SEXP b1_, SEXP b2_, SEXP ret_){
 
 // this alters ret_
 SEXP R_bit_xor(SEXP b1_, SEXP b2_, SEXP ret_){
-  bitint *b1 = (bitint*) INTEGER(b1_);
-  bitint *b2 = (bitint*) INTEGER(b2_);
+  const bitint *b1 = (const bitint*) INTEGER_RO(b1_);
+  const bitint *b2 = (const bitint*) INTEGER_RO(b2_);
   bitint *ret = (bitint*) INTEGER(ret_);
   SEXP virt = PROTECT(install("virtual"));   
   SEXP leng = PROTECT(install("Length"));
@@ -3074,8 +3075,8 @@ SEXP R_bit_xor(SEXP b1_, SEXP b2_, SEXP ret_){
 
 // this alters ret_
 SEXP R_bit_equal(SEXP b1_, SEXP b2_, SEXP ret_){
-  bitint *b1 = (bitint*) INTEGER(b1_);
-  bitint *b2 = (bitint*) INTEGER(b2_);
+  const bitint *b1 = (const bitint*) INTEGER_RO(b1_);
+  const bitint *b2 = (const bitint*) INTEGER_RO(b2_);
   bitint *ret = (bitint*) INTEGER(ret_);
   SEXP virt = PROTECT(install("virtual"));   
   SEXP leng = PROTECT(install("Length"));
@@ -3089,8 +3090,8 @@ SEXP R_bit_equal(SEXP b1_, SEXP b2_, SEXP ret_){
 
 
 SEXP R_bit_sum(SEXP b_, SEXP range_){
-  bitint *b = (bitint*) INTEGER(b_);
-  int *range = INTEGER(range_);
+  const bitint *b = (const bitint*) INTEGER_RO(b_);
+  const int *range = INTEGER_RO(range_);
   SEXP ret_;
   PROTECT( ret_ = allocVector(INTSXP,1) );
   INTEGER(ret_)[0] = bit_sum(b, range[0],  range[1]);
@@ -3099,8 +3100,8 @@ SEXP R_bit_sum(SEXP b_, SEXP range_){
 }
 
 SEXP R_bit_all(SEXP b_, SEXP range_){
-  bitint *b = (bitint*) INTEGER(b_);
-  int *range = INTEGER(range_);
+  const bitint *b = (const bitint*) INTEGER_RO(b_);
+  const int *range = INTEGER_RO(range_);
   SEXP ret_;
   PROTECT( ret_ = allocVector(LGLSXP,1) );
   LOGICAL(ret_)[0] = bit_all(b, range[0],  range[1]);
@@ -3110,8 +3111,8 @@ SEXP R_bit_all(SEXP b_, SEXP range_){
 
 
 SEXP R_bit_any(SEXP b_, SEXP range_){
-  bitint *b = (bitint*) INTEGER(b_);
-  int *range = INTEGER(range_);
+  const bitint *b = (const bitint*) INTEGER_RO(b_);
+  const int *range = INTEGER_RO(range_);
   SEXP ret_;
   PROTECT( ret_ = allocVector(LGLSXP,1) );
   LOGICAL(ret_)[0] = bit_any(b, range[0],  range[1]);
@@ -3120,8 +3121,8 @@ SEXP R_bit_any(SEXP b_, SEXP range_){
 }
 
 SEXP R_bit_min(SEXP b_, SEXP range_){
-  bitint *b = (bitint*) INTEGER(b_);
-  int *range = INTEGER(range_);
+  const bitint *b = (const bitint*) INTEGER_RO(b_);
+  const int *range = INTEGER_RO(range_);
   SEXP ret_;
   PROTECT( ret_ = allocVector(INTSXP,1) );
   INTEGER(ret_)[0] = bit_min(b, range[0],  range[1]);
@@ -3130,8 +3131,8 @@ SEXP R_bit_min(SEXP b_, SEXP range_){
 }
 
 SEXP R_bit_max(SEXP b_, SEXP range_){
-  bitint *b = (bitint*) INTEGER(b_);
-  int *range = INTEGER(range_);
+  const bitint *b = (const bitint*) INTEGER_RO(b_);
+  const int *range = INTEGER_RO(range_);
   SEXP ret_;
   PROTECT( ret_ = allocVector(INTSXP,1) );
   INTEGER(ret_)[0] = bit_max(b, range[0],  range[1]);

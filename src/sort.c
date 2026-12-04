@@ -110,7 +110,7 @@ void int_quicksort3(ValueT *x, IndexT l, IndexT r)
 void int_countsort(
     IndexT *x
   , IndexT *count
-  , IndexT *range
+  , const IndexT *range
   , IndexT l, IndexT r
 )
 {
@@ -147,7 +147,7 @@ void int_countsort(
 SEXP R_int_countsort(SEXP x_, SEXP range_, SEXP na_last_){
   int *x = INTEGER(x_);
   int n = LENGTH(x_);
-  int *range = INTEGER(range_);
+  const int *range = INTEGER_RO(range_);
   int na_last = asLogical(na_last_);
   int *count;
   count   = (int *) R_alloc(range[1] - range[0] + 1, sizeof(int));
@@ -171,7 +171,7 @@ SEXP R_int_countsort(SEXP x_, SEXP range_, SEXP na_last_){
 SEXP R_int_quicksort2(SEXP x_, SEXP range_, SEXP na_last_){
   int *x = INTEGER(x_);
   int n = LENGTH(x_);
-  int *range = INTEGER(range_);
+  const int *range = INTEGER_RO(range_);
   int na_last = asLogical(na_last_);
   GetRNGstate();
   if (na_last==FALSE){
@@ -186,7 +186,7 @@ SEXP R_int_quicksort2(SEXP x_, SEXP range_, SEXP na_last_){
 SEXP R_int_quicksort3(SEXP x_, SEXP range_, SEXP na_last_){
   int *x = INTEGER(x_);
   int n = LENGTH(x_);
-  int *range = INTEGER(range_);
+  const int *range = INTEGER_RO(range_);
   int na_last = asLogical(na_last_);
   GetRNGstate();
   if (na_last==FALSE){
