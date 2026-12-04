@@ -19,8 +19,7 @@
 
 // Configuration: set this to 32 and keep in sync with .BITS in bit.R
 #define BITS 32
-// Configuration: set this to BITS-1
-#define LASTBIT 31
+#define LASTBIT (BITS - 1)
 
 /*
 & bitwise and
@@ -53,15 +52,6 @@ static inline int bit_popcount(bitint x) {
   x = x - ((x >> 1) & mask_1bit);
   x = (x & mask_2bit) + ((x >> 2) & mask_2bit);
   return (int) ((((x + (x >> 4)) & mask_4bit) * byte_sum) >> 24);
-}
-
-SEXP R_bit_init(SEXP bits_) {
-  int bits = asInteger(bits_);
-  if (bits != BITS)
-    Rf_error("R .BITS and C BITS are not in sync"); // # nocov
-  if (bits - 1 != LASTBIT)
-    Rf_error("R .BITS and C LASTBIT are not in sync"); // # nocov
-  return R_NilValue;
 }
 
 

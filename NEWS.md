@@ -2,7 +2,7 @@
 
 ## BREAKING CHANGES
 
-1. `bit_done()` (and its internal C entry point `R_bit_done`) has been removed; bit masks are now computed directly via inline helpers rather than dynamically allocated on the heap.
+1. `bit_init()` and `bit_done()` (and their internal C entry points `R_bit_init` and `R_bit_done`) have been removed; bit masks are now computed directly via inline helpers rather than dynamically allocated on the heap.
 
 ## NEW FEATURES
 

@@ -5,28 +5,16 @@
 
 # source("C:/mwp/eanalysis/bit/R/bit.R")
 
-# Configuration: set this to 32L or 64L and keep in sync with BITS in bit.c
-#' @rdname bit_init
-#' @export
-.BITS <- 32L
-
-#' Initializing bit configuration
+#' Bit word size
 #'
-#' Validates that R's `.BITS` matches the compiled C word size.
+#' Number of bits stored per integer word in [bit()] vectors (`32L`), matching
+#' `BITS` in `src/bit.c`.
 #'
-#' `bit_init` is called automatically by [.onLoad()]. You don't need to
-#' call it under normal circumstances.
-#'
-#' @return NULL
 #' @author Jens Oehlschlägel
 #' @seealso [bit()]
 #' @keywords classes logic
-#' @examples
-#'
-#'   bit_init()
-#'
 #' @export
-bit_init <- function() .Call(C_R_bit_init, .BITS)
+.BITS <- 32L
 
 #' Create empty bit vector
 #'
