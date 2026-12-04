@@ -12,7 +12,7 @@
 
 1. `is.na()` now dispatches to `is.na.bit()` for `bit` vectors (returning an all-`FALSE` `bit` vector of the same length instead of inspecting the underlying `int32` storage), #64.
 
-1. `merge_setequal(..., method = "unique")` returns correct results when `revx != revy`, fixing a `DONE_A` -> `DONE_B` typo in `int_merge_setequal_unique()`, #73.
+1. `merge_setequal(..., method = "unique")` returns correct results when `revx != revy`, #73.
 
 ## NOTES
 
