@@ -385,3 +385,67 @@ patrick::with_parameters_test_that(
   },
   .cases = expand.grid(revx = c(FALSE, TRUE), revy = c(FALSE, TRUE))
 )
+
+patrick::with_parameters_test_that(
+  "merge_unique() handles empty inputs:",
+  expect_identical(merge_unique(integer(), revx = revx), integer()),
+  revx = c(FALSE, TRUE)
+)
+
+patrick::with_parameters_test_that(
+  "merge_union() handles empty inputs across revx/revy and method:",
+  {
+    x <- c(1L, 1L, 2L)
+    rx <- if (revx) merge_rev(x) else x
+    ry <- if (revy) merge_rev(x) else x
+    expected <- if (method == "unique") unique(x) else x
+
+    expect_identical(
+      merge_union(integer(), ry, revx = revx, revy = revy, method = method),
+      expected
+    )
+    expect_identical(
+      merge_union(rx, integer(), revx = revx, revy = revy, method = method),
+      expected
+    )
+    expect_identical(
+      merge_union(integer(), integer(), revx = revx, revy = revy, method = method),
+      integer()
+    )
+  },
+  .cases = expand.grid(
+    revx = c(FALSE, TRUE),
+    revy = c(FALSE, TRUE),
+    method = c("unique", "exact", "all"),
+    stringsAsFactors = FALSE
+  )
+)
+
+patrick::with_parameters_test_that(
+  "merge_symdiff() handles empty inputs across revx/revy and method:",
+  {
+    x <- c(1L, 1L, 2L)
+    rx <- if (revx) merge_rev(x) else x
+    ry <- if (revy) merge_rev(x) else x
+    expected <- if (method == "unique") unique(x) else x
+
+    expect_identical(
+      merge_symdiff(integer(), ry, revx = revx, revy = revy, method = method),
+      expected
+    )
+    expect_identical(
+      merge_symdiff(rx, integer(), revx = revx, revy = revy, method = method),
+      expected
+    )
+    expect_identical(
+      merge_symdiff(integer(), integer(), revx = revx, revy = revy, method = method),
+      integer()
+    )
+  },
+  .cases = expand.grid(
+    revx = c(FALSE, TRUE),
+    revy = c(FALSE, TRUE),
+    method = c("unique", "exact"),
+    stringsAsFactors = FALSE
+  )
+)

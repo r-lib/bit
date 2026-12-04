@@ -14,6 +14,8 @@
 
 1. `merge_setequal(..., method = "unique")` returns correct results when `revx != revy`, #73.
 
+1. `merge_symdiff()`, `merge_union()`, and `merge_unique()` handle empty inputs without dropping elements or accessing out-of-bounds memory, #74.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).

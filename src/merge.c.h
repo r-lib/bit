@@ -106,8 +106,7 @@ while STILL_A(ia, na){                                                     \
   if (NE(A(ia), A(ia A_MINUS 1)))                                          \
     c[ic++] = A(ia);                                                       \
   A_INC(ia);                                                               \
-}                                                                          \
-goto fin;                                                      
+}
 
 #define FIN_B finb:                                                        \
 if STILL_B(ib, nb)                                                         \
@@ -116,8 +115,7 @@ while STILL_B(ib, nb){                                                     \
   if (NE(B(ib), B(ib B_MINUS 1)))                                          \
     c[ic++] = B(ib);                                                       \
   B_INC(ib);                                                               \
-}                                                                          \
-goto fin;                                                      
+}
 
 
 
@@ -125,7 +123,7 @@ goto fin;
 #ifndef REV_B
 int FUNCNAME(int_merge_unique)(const ValueT *a, IndexT na, ValueT *c){
   IndexT INIT_A(ia, na), ic=0;
-  for (;;){
+  if (na>0) for (;;){
     c[ic++] =  A(ia);
       NEXT_A
   }
@@ -300,7 +298,7 @@ int FUNCNAME(int_merge_union_exact)(const ValueT *a, IndexT na, const ValueT *b,
 
 int FUNCNAME(int_merge_union_unique)(const ValueT *a, IndexT na, const ValueT *b, IndexT nb, ValueT *c){
   IndexT INIT_A(ia, na), INIT_B(ib, nb), ic=0;
-  for (;;){
+  if (na>0 && nb>0) for (;;){
     if(LT(B(ib), A(ia))){
       c[ic++] =  B(ib);
       NEXT_B
@@ -314,7 +312,6 @@ int FUNCNAME(int_merge_union_unique)(const ValueT *a, IndexT na, const ValueT *b
   }
   FIN_A
     FIN_B
-    fin:
     return ic;
 }
 
@@ -361,7 +358,6 @@ int FUNCNAME(int_merge_setdiff_unique)(const ValueT *a, IndexT na, const ValueT 
   }
   FIN_A
     finb:
-    fin:
     return ic;
 }
 
@@ -451,37 +447,33 @@ int FUNCNAME(int_merge_symdiff_exact)(const ValueT *a, IndexT na, const ValueT *
     if(LT(B(ib), A(ia))){
       c[ic++] =  B(B_INC(ib));
       if DONE_B(ib, nb)
-        goto fina;
+        break;
     }else if (LT(A(ia),B(ib))){
       c[ic++] =  A(A_INC(ia));
       if DONE_A(ia, na)
-        goto finb;
+        break;
     }else{
       A_INC(ia);
       B_INC(ib);
       if DONE_A(ia, na)
-        goto finb;
+        break;
       if DONE_B(ib, nb)
-        goto fina;
+        break;
     }
   }
-  fina:
-    while STILL_A(ia, na){
-      c[ic++] =  A(A_INC(ia));
-    }
-    goto fin;
-  finb:
-    while STILL_B(ib, nb){
-      c[ic++] =  B(B_INC(ib));
-    }
-    fin:
-      return ic;
+  while STILL_A(ia, na){
+    c[ic++] =  A(A_INC(ia));
+  }
+  while STILL_B(ib, nb){
+    c[ic++] =  B(B_INC(ib));
+  }
+  return ic;
 }
 
 
 int FUNCNAME(int_merge_symdiff_unique)(const ValueT *a, IndexT na, const ValueT *b, IndexT nb, ValueT *c){
   IndexT INIT_A(ia, na), INIT_B(ib, nb), ic=0;
-  for (;;){
+  if (na>0 && nb>0) for (;;){
     if(LT(B(ib), A(ia))){
       c[ic++] =  B(ib);
       NEXT_B
@@ -494,7 +486,6 @@ int FUNCNAME(int_merge_symdiff_unique)(const ValueT *a, IndexT na, const ValueT 
   }
   FIN_A
     FIN_B
-    fin:
     return ic;
 }
 
