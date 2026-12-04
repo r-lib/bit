@@ -706,7 +706,7 @@ bit_union <- function(x, y) {
   rx <- range_na(x)
   ry <- range_na(y)
   range_na <- c(min(rx[1], ry[1]), max(rx[2], ry[2]), rx[3] + ry[3])
-  if (max(rx[1], ry[1]) > min(rx[2], ry[2])) {
+  if (!is.na(range_na[1]) && max(rx[1], ry[1]) > min(rx[2], ry[2])) {
     if (range_na[3] > 0 && (rx[3] > 0) == (rx[3] > 0))
       return(bit_unique(c(x, y), range_na=range_na))
     else
@@ -737,7 +737,7 @@ bit_intersect <- function(x, y) {
   rx <- range_na(x)
   ry <- range_na(y)
   range_na <- c(max(rx[1], ry[1]), min(rx[2], ry[2]), rx[3] + ry[3])
-  if (range_na[1] > range_na[2])
+  if (!is.na(range_na[1]) && range_na[1] > range_na[2])
     return(integer())
   if (is.na(range_na[1]))
     nr <- 0L  # no numbers, no temp bit vector
@@ -787,7 +787,7 @@ bit_symdiff <- function(x, y) {
   rx <- range_na(x)
   ry <- range_na(y)
   range_na <- c(min(rx[1], ry[1]), max(rx[2], ry[2]), rx[3] + ry[3])
-  if (max(rx[1], ry[1]) > min(rx[2], ry[2])) {
+  if (!is.na(range_na[1]) && max(rx[1], ry[1]) > min(rx[2], ry[2])) {
     if (range_na[3] > 0 && (rx[3] > 0) == (rx[3] > 0))
       return(bit_unique(c(x, y), range_na=range_na))
     else
