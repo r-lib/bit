@@ -71,11 +71,11 @@ SEXP R_still_identical(
 {
   SEXP ret_;
   Rboolean ret;
-  if(!isVectorAtomic(x_)){
+  if (!isVectorAtomic(x_)) {
     error("SEXP is not atomic vector");
   }
-  if (TYPEOF(x_)!=TYPEOF(y_)){
-    error("vectors don't have identic type");
+  if (TYPEOF(x_) != TYPEOF(y_)) {
+    error("vectors don't have identical type");
   }
   //somehow is DATAPTR not declared: ret = DATAPTR(x_)==DATAPTR(y_) ? TRUE : FALSE;
   switch (TYPEOF(x_)) {
