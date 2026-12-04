@@ -524,7 +524,6 @@ as.booltype.default <- function(x, booltype="logical", ...) {
     bit="as.bit",
     bitwhich="as.bitwhich",
     which="as.which",
-    hi=stop("not implemented for booltype hi"),
     ri="as.ri"
   )
   do.call(f, c(list(x, ...)))
@@ -2207,7 +2206,6 @@ all.booltype <- function(x, range=NULL, ...) {
     bit=all.bit(x, range=range, ...),
     bitwhich=all.bitwhich(x, range=range, ...),
     which=all.bit(as.bit(x), range=range, ...),
-    hi=stop("not implemented"),
     ri=all.ri(x, range=range, ...)
   )
 }
@@ -2222,7 +2220,6 @@ any.booltype <- function(x, range=NULL, ...) {
     bit=any.bit(x, range=range, ...),
     bitwhich=any.bitwhich(x, range=range, ...),
     which=any.bit(as.bit(x), range=range, ...),
-    hi=stop("not implemented"),
     ri=any.ri(x, range=range, ...)
   )
 }
@@ -2237,7 +2234,6 @@ anyNA.booltype <- function(x, ...) {
     bit=anyNA.bit(x, ...),
     bitwhich=anyNA.bitwhich(x, ...),
     which=anyNA.bit(as.bit(x), ...),
-    hi=stop("not implemented"),
     ri=anyNA.ri(x, ...)
   )
 }
@@ -2253,7 +2249,6 @@ sum.booltype <- function(x, range=NULL, ...) {
     bit=sum.bit(x, range=range, ...),
     bitwhich=sum.bitwhich(x, range=range, ...),
     which=sum.bit(as.bit(x), range=range, ...),
-    hi=stop("not implemented"),
     ri=sum.ri(x, range=range, ...)
   )
 }
@@ -2268,7 +2263,6 @@ min.booltype <- function(x, range=NULL, ...) {
     bit=min.bit(x, range=range, ...),
     bitwhich=min.bitwhich(x, range=range, ...),
     which=min.bit(as.bit(x), range=range, ...),
-    hi=stop("not implemented"),
     ri=min.ri(x, range=range, ...)
   )
 }
@@ -2283,7 +2277,6 @@ max.booltype <- function(x, range=NULL, ...) {
     bit=max.bit(x, range=range, ...),
     bitwhich=max.bitwhich(x, range=range, ...),
     which=max.bit(as.bit(x), range=range, ...),
-    hi=stop("not implemented"),
     ri=max.ri(x, range=range, ...)
   )
 }
@@ -2298,7 +2291,6 @@ range.booltype <- function(x, range=NULL, ...) {
     bit=range.bit(x, range=range, ...),
     bitwhich=range.bitwhich(x, range=range, ...),
     which=range.bit(as.bit(x), range=range, ...),
-    hi=stop("not implemented"),
     ri=range.ri(x, range=range, ...)
   )
 }
@@ -2313,7 +2305,6 @@ summary.booltype <- function(object, range=NULL, ...) {
     bit=summary.bit(object, range=range, ...),
     bitwhich=summary.bitwhich(object, range=range, ...),
     which=summary.bit(as.bit(object), range=range, ...),
-    hi=stop("not implemented"),
     ri=summary.ri(object, range=range, ...)
   )
 }
