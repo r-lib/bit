@@ -10,7 +10,6 @@
 
 #include "merge.h"
 
-//IndexT randIndex(IndexT n);
 void int_insertionsort(ValueT *x, IndexT l, IndexT r);
 void int_quicksort2(ValueT *x, IndexT l, IndexT r);
 void int_quicksort3(ValueT *x, IndexT l, IndexT r);
