@@ -2,7 +2,7 @@
 
 ## NEW FEATURES
 
-1. `still.identical()` supports character vectors again via `DATAPTR_RO()`.
+1. Character vector support is restored to `still.identical()`.
 
 ## BUG FIXES
 
