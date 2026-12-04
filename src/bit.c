@@ -1671,7 +1671,6 @@ static int bit_setdiff_NA(int *x, int nx, int *y, int ny, int low, int high, bit
 static int bit_setdiff_NoNA(int *x, int nx, int *y, int ny, int low, int high, bitint *b, int *ret){
   register int i;
   register int ib, j, k;
-  register int hasNA = FALSE;
   register int u = 0;
   for (i=0; i<ny; i++){
     ib = y[i];
@@ -1683,20 +1682,12 @@ static int bit_setdiff_NoNA(int *x, int nx, int *y, int ny, int low, int high, b
     }
   }
   for (i=0; i<nx; i++){
-    ib = x[i];
-    if (ib == NA_INTEGER){
-      if (!hasNA){
-        hasNA = TRUE;
-        ret[u++] = NA_INTEGER;
-      }
-    }else{
-      ib -= low;
-      j = ib/BITS;
-      k = ib%BITS;
-      if (~b[j] & mask1[k]){
-        ret[u++] = x[i];
-        b[j] |= mask1[k];
-      }
+    ib = x[i] - low;
+    j = ib/BITS;
+    k = ib%BITS;
+    if (~b[j] & mask1[k]){
+      ret[u++] = x[i];
+      b[j] |= mask1[k];
     }
   }
   return u;
@@ -2189,7 +2180,7 @@ SEXP R_bit_reverse(
   int nt = asInteger(tleng);
   UNPROTECT(6);
   if (ns!= nt)
-    Rf_error("source and target must have same length in R_bit_reverse");
+    Rf_error("source and target must have same length in R_bit_reverse"); // # nocov
   bit_reverse(bsource, btarget, ns);
   return(btarget_);
 }
@@ -2278,13 +2269,11 @@ SEXP R_bit_set_integer(SEXP b_, SEXP l_, SEXP range_){
   bitint *b = (bitint*) INTEGER(b_);
   int *l = INTEGER(l_);
   int *range = INTEGER(range_);
-  int nr, nl = LENGTH(l_);
+  int nl = LENGTH(l_);
   if (nl==1) 
     bit_set_one(b, l[0], range[0], range[1]);
-  else if (nl == (nr = range[1] - range[0] + 1)) 
-    bit_set(b, l, range[0], range[1]);
   else 
-    bit_set_recycle(b, l, range[0], range[1], nl);
+    bit_set(b, l, range[0], range[1]);
   return(b_);
 }
 

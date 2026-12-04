@@ -36,8 +36,6 @@ repeat.time <- function(expr, gcFirst = TRUE, minSec=0.5, envir=parent.frame()) 
       y[2L] <- y[2L] + y[5L]
     y[1L:3L]
   }
-  if (!exists("proc.time"))
-    return(rep(NA_real_, 5L))
   if (gcFirst)
     gc(FALSE)
   time0 <- proc.time()

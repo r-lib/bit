@@ -212,8 +212,6 @@ anyDuplicated.rlepack <- function(x, incomparables = FALSE, ...) {
   if (!tab[2])
     return(0L)
   w <- .Call(C_R_first_zero, x$dat$values)
-  if (!w)
-    return(0L)
   if (w <= 1L)
     return(2L)
   sum(x$dat$lengths[1:(w - 1L)]) + 2L

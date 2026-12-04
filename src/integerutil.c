@@ -73,19 +73,15 @@ SEXP R_still_identical(
   Rboolean ret;
   if(!isVectorAtomic(x_)){
     error("SEXP is not atomic vector");
-    return R_NilValue;
   }
   if (TYPEOF(x_)!=TYPEOF(y_)){
     error("vectors don't have identic type");
-    return R_NilValue;
   }
   //somehow is DATAPTR not declared: ret = DATAPTR(x_)==DATAPTR(y_) ? TRUE : FALSE;
   switch (TYPEOF(x_)) {
-  case CHARSXP:
-    ret = CHAR(x_)==CHAR(y_) ? TRUE : FALSE;
-    break;
   case LGLSXP:
     ret = LOGICAL(x_)==LOGICAL(y_) ? TRUE : FALSE;
+    break;
   case INTSXP:
     ret = INTEGER(x_)==INTEGER(y_) ? TRUE : FALSE;
     break;
@@ -99,16 +95,11 @@ SEXP R_still_identical(
     //ret = STRING_PTR(x_)==STRING_PTR(y_) ? TRUE : FALSE;
     error("Strings no longer implemented in still.identical (STRING_PTR is disallowed by CRAN checks)");
     break;
-  case VECSXP:
-    //ret = VECTOR_PTR(x_)==VECTOR_PTR(y_) ? TRUE : FALSE;
-    error("Lists not implemented in still.identical (VECTOR_PTR is forbidden)");
-    break;
   case RAWSXP:
     ret = RAW(x_)==RAW(y_) ? TRUE : FALSE;
     break;
   default:
-    error("unimplemented type in still.identical");
-  return R_NilValue;
+    error("unimplemented type in still.identical"); // # nocov
   }
   if (LENGTH(x_)!=LENGTH(y_)){
     ret = FALSE;

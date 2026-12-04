@@ -248,7 +248,7 @@ SEXP R_merge_union(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_){
           n = int_merge_union_exact((ValueT *)x,nx,(ValueT *)y,ny,(ValueT *)ret);
       }
     }else
-      error("illegal method");
+      error("illegal method"); // # nocov
     if (n < (nx+ny)){
       ret_ = Rf_lengthgets(ret_, n);  // no REPROTECT needed as long as we leave function immediately
     }
