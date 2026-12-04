@@ -671,7 +671,7 @@ test_that("[<-.bitwhich covers missing/negative/error/warning branches", {
 
 test_that("bit_done() and bit_init() reinitialize masks safely", {
   restored <- FALSE
-  on.exit(if (!restored) bit_init(), add = TRUE)
+  withr::defer(if (!restored) bit_init())
   expect_null(bit_done())
   expect_null(bit_init())
   restored <- TRUE
@@ -681,33 +681,33 @@ test_that("bit_done() and bit_init() reinitialize masks safely", {
 test_that("print(), str(), and as.character() work for bit, bitwhich, ri, physical, virtual", {
   expect_output(print(bit(0L)), "bit length=0")
   expect_output(print(bit(5L)), "bit length=5")
-  expect_output(print(bit(20L)), "\\.\\.")
+  expect_output(print(bit(20L)), "..", fixed = TRUE)
 
   expect_silent(print(bitwhich(0L)))
   expect_output(print(bitwhich(5L, FALSE)), "bitwhich: 0/ 5")
   expect_output(print(bitwhich(5L, 1:2)), "bitwhich: 2/ 5")
-  expect_output(print(bitwhich(20L, 1:2)), "\\.\\.")
+  expect_output(print(bitwhich(20L, 1:2)), "..", fixed = TRUE)
 
-  expect_output(print(ri(1L, 5L, 10L)), "range index \\(ri\\) from 1 to 5 maxindex 10")
+  expect_output(print(ri(1L, 5L, 10L)), "range index (ri) from 1 to 5 maxindex 10", fixed = TRUE)
 
   expect_identical(as.character(as.bit(c(FALSE, TRUE, FALSE))), c("0", "1", "0"))
   expect_identical(as.character(as.bitwhich(c(FALSE, TRUE, FALSE))), c("0", "1", "0"))
 
-  expect_output(str(bit(10L)), "bit  \\[1:10\\]")
-  expect_output(str(bit(100L)), "bit  \\[1:100\\]")
+  expect_output(str(bit(10L)), "bit  [1:10]", fixed = TRUE)
+  expect_output(str(bit(100L)), "bit  [1:100]", fixed = TRUE)
   expect_output(str(bit(1L)), "^bit 0$")
   expect_output(str(bit(4L), give.head = FALSE), "^0 0 0 0$")
 
-  expect_output(str(bitwhich(10L, 1:2)), "bitwhich  \\[1:10\\]")
-  expect_output(str(bitwhich(100L, 1:2)), "bitwhich  \\[1:100\\]")
+  expect_output(str(bitwhich(10L, 1:2)), "bitwhich  [1:10]", fixed = TRUE)
+  expect_output(str(bitwhich(100L, 1:2)), "bitwhich  [1:100]", fixed = TRUE)
   expect_output(str(bitwhich(1L, TRUE)), "^bitwhich 1$")
   expect_output(str(bitwhich(4L, 1:2), give.head = FALSE), "^1 1 0 0$")
 
   b <- bit(4L)
   expect_identical(physical(b), list(vmode = "boolean"))
   expect_identical(virtual(b), list(Length = 4L))
-  expect_output(print(attr(b, "physical")), "hidden, use physical\\(x\\)")
-  expect_output(print(attr(b, "virtual")), "hidden, use virtual\\(x\\)")
+  expect_output(print(attr(b, "physical")), "hidden, use physical(x)", fixed = TRUE)
+  expect_output(print(attr(b, "virtual")), "hidden, use virtual(x)", fixed = TRUE)
 
   x <- 1:3
   physical(x) <- list(foo = 1L)
