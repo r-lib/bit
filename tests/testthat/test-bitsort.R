@@ -290,12 +290,9 @@ test_that("range_sortna() handles factors and validates arguments (#49)", {
 
 patrick::with_parameters_test_that(
   "sorting algorithms work on large and edge-case inputs:",
-  {
+  withr::with_seed(42L, {
     fun <- match.fun(fn)
-    x_large <- withr::with_seed(
-      42L,
-      c(NA_integer_, sample(25L, 80L, replace = TRUE), NA_integer_)
-    )
+    x_large <- c(NA_integer_, sample(25L, 80L, replace = TRUE), NA_integer_)
     expected <- sort.int(x_large, na.last = na.last, method = "quick")
     expect_identical(fun(x_large, na.last = na.last), expected)
 
@@ -304,7 +301,7 @@ patrick::with_parameters_test_that(
     expect_identical(fun(integer(), na.last = na.last), integer())
     expect_identical(fun(all_na, na.last = na.last), exp_na)
     expect_identical(fun(1:5, na.last = na.last), 1:5)
-  },
+  }),
   .cases = expand.grid(
     fn = c("quicksort2", "quicksort3", "countsort", "bitsort"),
     na.last = c(NA, FALSE, TRUE),
@@ -314,15 +311,16 @@ patrick::with_parameters_test_that(
 
 patrick::with_parameters_test_that(
   "bitsort() works across recursion depths and na.last:",
-  {
-    x_wide <- withr::with_seed(42L, c(NA_integer_, rep(sample(45L), 3L), NA_integer_))
+  withr::with_seed(42L, {
+    x_wide <- c(NA_integer_, rep(sample(45L), 3L), NA_integer_)
     exp_wide <- sort.int(x_wide, na.last = na.last, method = "quick")
     expect_identical(bitsort(x_wide, na.last = na.last, depth = depth), exp_wide)
-  },
+  }),
   .cases = expand.grid(depth = 1:3, na.last = c(NA, FALSE, TRUE))
 )
 
 test_that("bit_sort() sorts inputs across range sizes and densities and validates arguments", {
+  withr::local_seed(1L)
   expect_error(bit_sort(1:3, decreasing = TRUE), "decreasing=TRUE not implemented")
   expect_identical(bit_sort(1:10), 1:10)
 
@@ -335,7 +333,6 @@ test_that("bit_sort() sorts inputs across range sizes and densities and validate
   expect_identical(bit_sort(x_big_sparse), c(1L, 25000L, 50000L, 100000L))
 
   # Wide, moderately dense range
-  withr::local_seed(1L)
   x_mid <- c(1L, 70000L, sample(70000L, 5000L, replace = TRUE))
   expect_identical(bit_sort(x_mid), sort.int(x_mid, method = "quick"))
 
