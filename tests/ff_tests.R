@@ -103,11 +103,11 @@ check_as_hi(x_mid_both)
 alternate_pos <- function(from, to) {
   pos <- integer()
   p <- from
-  step <- 1L
+  step_size <- 1L
   while (p <= to) {
     pos <- c(pos, p)
-    p <- p + step
-    step <- 3L - step
+    p <- p + step_size
+    step_size <- 3L - step_size
   }
   pos
 }
