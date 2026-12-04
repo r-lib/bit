@@ -7,7 +7,8 @@
 # Provided 'as is', use at your own risk
 */
 
-#include <stdlib.h>
+#include <stdbool.h>
+#include <string.h>
 
 #include <R.h>
 #include <Rinternals.h>
@@ -30,28 +31,33 @@
 
 typedef unsigned int bitint;
 
-static bitint *mask0, *mask1;
-
-static void bit_init(int   bits){
-  if (bits != BITS)
-    Rf_error("R .BITS and C BITS are not in sync"); // # nocov
-  if (bits-1 != LASTBIT)
-    Rf_error("R .BITS and C LASTBIT are not in sync"); // # nocov
-  mask0 = calloc(BITS, sizeof(bitint));
-  mask1 = calloc(BITS, sizeof(bitint));
-  bitint b = 1;
-  int i;
-  for (i=0; i<BITS; i++){
-    mask1[i] = (bitint) b;
-    mask0[i] = (bitint) ~b;
-    //Rprintf("i=%d mask0[i]=%d mask1[i]=%d\n", i, mask0[i], mask1[i]);
-    b = b << 1;
-  }
+static inline bitint bit_mask1(int k) {
+  return (bitint) 1u << k;
 }
 
-static void bit_done(void){
-  free(mask0);
-  free(mask1);
+static inline bitint bit_mask0(int k) {
+  return ~((bitint) 1u << k);
+}
+
+// Mask with the lowest k bits set (valid for 1 <= k < BITS)
+static inline bitint bit_low_mask(int k) {
+  return ((bitint) 1u << k) - 1u;
+}
+
+static inline int bit_popcount(bitint x) {
+  x = x - ((x >> 1) & 0x55555555u);
+  x = (x & 0x33333333u) + ((x >> 2) & 0x33333333u);
+  return (int) ((((x + (x >> 4)) & 0x0F0F0F0Fu) * 0x01010101u) >> 24);
+}
+
+static void bit_init(int bits) {
+  if (bits != BITS)
+    Rf_error("R .BITS and C BITS are not in sync"); // # nocov
+  if (bits - 1 != LASTBIT)
+    Rf_error("R .BITS and C LASTBIT are not in sync"); // # nocov
+}
+
+static void bit_done(void) {
 }
 
 
@@ -97,13 +103,13 @@ int target_j1 = target_i1 / BITS;
 
 if (upshift){
   /* clean the positions of the new bits for the following OR */
-  btarget[target_j] = (((btarget[target_j] << downshift) >> 1) & mask0[LASTBIT]) >> downshiftrest; /* special treatment of the leftmost bit in downshift to make sure the downshift is filled with zeros */
+  btarget[target_j] = (((btarget[target_j] << downshift) >> 1) & bit_mask0(LASTBIT)) >> downshiftrest; /* special treatment of the leftmost bit in downshift to make sure the downshift is filled with zeros */
   /* now copy into part using OR */
   btarget[target_j] |= bsource[source_j] << upshift;
   target_j++;
   for (; source_j<source_j1; source_j++,target_j++){
-    /* & mask0[LASTBIT] */
-    btarget[target_j] = ( ((bsource[source_j] >> 1) & mask0[LASTBIT]) >> downshiftrest ) | ( bsource[source_j+1] << upshift ); /* special treatment of the leftmost bit in downshift to make sure the downshift is filled with zeros */
+    /* & bit_mask0(LASTBIT) */
+    btarget[target_j] = ( ((bsource[source_j] >> 1) & bit_mask0(LASTBIT)) >> downshiftrest ) | ( bsource[source_j+1] << upshift ); /* special treatment of the leftmost bit in downshift to make sure the downshift is filled with zeros */
   }
 }else{
   for (; source_j<source_j1; source_j++,target_j++){
@@ -113,9 +119,9 @@ if (upshift){
 if (target_j==target_j1){
   if (upshift){
     /* clean the positions of the new bits for the following OR */
-    btarget[target_j1] = ( ((btarget[target_j1] >> 1) & mask0[LASTBIT]) >> (upshift-1)) << upshift;
-    /*  & mask0[LASTBIT] */
-    btarget[target_j1] |= ( ((bsource[source_j1] >> 1) & mask0[LASTBIT]) >> downshiftrest ); /* special treatment of the leftmost bit in downshift to make sure the downshift is filled with zeros */
+    btarget[target_j1] = ( ((btarget[target_j1] >> 1) & bit_mask0(LASTBIT)) >> (upshift-1)) << upshift;
+    /*  & bit_mask0(LASTBIT) */
+    btarget[target_j1] |= ( ((bsource[source_j1] >> 1) & bit_mask0(LASTBIT)) >> downshiftrest ); /* special treatment of the leftmost bit in downshift to make sure the downshift is filled with zeros */
   }else{
     btarget[target_j1] = bsource[source_j1];
   }
@@ -145,19 +151,19 @@ static void bit_reverse(const bitint *s, bitint *t, int n){
         tw = t[--tj];
         tk = LASTBIT;
       }
-      if (sw & mask1[sk])
-        tw |= mask1[tk];
+      if (sw & bit_mask1(sk))
+        tw |= bit_mask1(tk);
       else
-        tw &= mask0[tk];
+        tw &= bit_mask0(tk);
     }
   }
   if (sj==nj){
     sw = s[sj];
     for(sk=0; sk <= nk ;sk++,tk--){
-      if (sw & mask1[sk])
-        tw |= mask1[tk];
+      if (sw & bit_mask1(sk))
+        tw |= bit_mask1(tk);
       else
-        tw &= mask0[tk];
+        tw &= bit_mask0(tk);
     }
   }
   t[tj] = tw;
@@ -183,12 +189,12 @@ static void bit_get(const bitint *b, int *l, int from, int to){
   if (j<j1){
     word = b[j];
     for(; k<BITS; k++){
-      l[i++] = word & mask1[k] ? 1 : 0;
+      l[i++] = word & bit_mask1(k) ? 1 : 0;
     }
     for (j++; j<j1; j++){
       word = b[j];
       for(k=0 ;k<BITS ;k++){
-        l[i++] = word & mask1[k] ? 1 : 0;
+        l[i++] = word & bit_mask1(k) ? 1 : 0;
       }
     }
     k=0;
@@ -196,7 +202,7 @@ static void bit_get(const bitint *b, int *l, int from, int to){
   if (j==j1 && k<=k1){
     word = b[j];
     for(; k<=k1 ;k++){
-      l[i++] = word & mask1[k] ? 1 : 0;
+      l[i++] = word & bit_mask1(k) ? 1 : 0;
     }
   }
 }
@@ -215,18 +221,18 @@ static void bit_set(bitint *b, const int *l, int from, int to){
       word = b[j];
       for(; k<BITS; k++,i++){
         if (l[i]==FALSE || l[i]==NA_INTEGER)
-          word &= mask0[k];
+          word &= bit_mask0(k);
         else
-          word |= mask1[k];
+          word |= bit_mask1(k);
       }
       b[j] = word;
       for (j++; j<j1; j++){
         word = b[j];
         for(k=0 ;k<BITS; k++,i++){
           if (l[i]==FALSE || l[i]==NA_INTEGER)
-            word &= mask0[k];
+            word &= bit_mask0(k);
           else
-            word |= mask1[k];
+            word |= bit_mask1(k);
         }
         b[j] = word;
       }
@@ -236,9 +242,9 @@ static void bit_set(bitint *b, const int *l, int from, int to){
       word = b[j];
       for(; k<=k1 ;k++,i++){
         if (l[i]==FALSE || l[i]==NA_INTEGER)
-          word &= mask0[k];
+          word &= bit_mask0(k);
         else
-          word |= mask1[k];
+          word |= bit_mask1(k);
       }
       b[j] = word;
     }
@@ -261,9 +267,9 @@ static void bit_set_recycle(bitint *b, const int *l, int from, int to, int nl){
       word = b[j];
       for(; k<BITS; k++){
         if (l[il]==FALSE || l[il]==NA_INTEGER)
-          word &= mask0[k];
+          word &= bit_mask0(k);
         else
-          word |= mask1[k];
+          word |= bit_mask1(k);
         if (++il>=nl)
           il -= nl; // recycle l
       }
@@ -272,9 +278,9 @@ static void bit_set_recycle(bitint *b, const int *l, int from, int to, int nl){
         word = b[j];
         for(k=0 ;k<BITS; k++){
           if (l[il]==FALSE || l[il]==NA_INTEGER)
-            word &= mask0[k];
+            word &= bit_mask0(k);
           else
-            word |= mask1[k];
+            word |= bit_mask1(k);
           if (++il>=nl)
             il -= nl; // recycle l
         }
@@ -286,9 +292,9 @@ static void bit_set_recycle(bitint *b, const int *l, int from, int to, int nl){
       word = b[j];
       for(; k<=k1 ;k++){
         if (l[il]==FALSE || l[il]==NA_INTEGER)
-          word &= mask0[k];
+          word &= bit_mask0(k);
         else
-          word |= mask1[k];
+          word |= bit_mask1(k);
         if (++il>=nl)
           il -= nl; // recycle l
       }
@@ -320,18 +326,18 @@ static void bit_set_one(bitint *b, int l, int from, int to){
       word = b[j];
       for(; k<BITS; k++){
         if (l==FALSE)
-          word &= mask0[k];
+          word &= bit_mask0(k);
         else
-          word |= mask1[k];
+          word |= bit_mask1(k);
       }
       b[j] = word;
       for (j++; j<j1; j++){
         word = b[j];
         for(k=0 ;k<BITS; k++){
           if (l==FALSE)
-            word &= mask0[k];
+            word &= bit_mask0(k);
           else
-            word |= mask1[k];
+            word |= bit_mask1(k);
         }
         b[j] = word;
       }
@@ -341,9 +347,9 @@ static void bit_set_one(bitint *b, int l, int from, int to){
       word = b[j];
       for(; k<=k1 ;k++){
         if (l==FALSE)
-          word &= mask0[k];
+          word &= bit_mask0(k);
         else
-          word |= mask1[k];
+          word |= bit_mask1(k);
       }
       b[j] = word;
     }
@@ -370,14 +376,14 @@ static void bit_which_positive(const bitint *b, int *l, int from, int to
   if (j<j1){
     word = b[j];
     for(; k<BITS; k++){
-      if (word & mask1[k])
+      if (word & bit_mask1(k))
         l[h++] = i;
       i++;
     }
     for (j++; j<j1; j++){
       word = b[j];
       for(k=0 ;k<BITS; k++){
-        if (word & mask1[k])
+        if (word & bit_mask1(k))
           l[h++] = i;
         i++;
       }
@@ -387,7 +393,7 @@ static void bit_which_positive(const bitint *b, int *l, int from, int to
   if (j==j1 && k<=k1){
     word = b[j];
     for(; k<=k1 ;k++){
-      if (word & mask1[k])
+      if (word & bit_mask1(k))
         l[h++] = i;
       i++;
     }
@@ -408,14 +414,14 @@ static void bit_which_negative(const bitint *b, int *l, int from, int to){
   if (j>j0){
     word = b[j];
     for(; k>=0; k--){
-      if (!(word & mask1[k]))
+      if (!(word & bit_mask1(k)))
         l[h++] = i;
       i++;
     }
     for (j--; j>j0; j--){
       word = b[j];
       for(k=LASTBIT ;k>=0 ;k--){
-        if (!(word & mask1[k]))
+        if (!(word & bit_mask1(k)))
           l[h++] = i;
         i++;
       }
@@ -425,7 +431,7 @@ static void bit_which_negative(const bitint *b, int *l, int from, int to){
   if (j==j0 && k>=k0){
     word = b[j];
     for( ;k>=k0 ;k--){
-      if (!(word & mask1[k]))
+      if (!(word & bit_mask1(k)))
         l[h++] = i;
       i++;
     }
@@ -448,7 +454,7 @@ static int bit_extract_unsorted(const bitint *b, int nb, const int *i, int ni, i
       if (ib<nb){  // in range
         j = ib/BITS;
         k = ib%BITS;
-        l[il++] = b[j] & mask1[k] ? 1 : 0;
+        l[il++] = b[j] & bit_mask1(k) ? 1 : 0;
       }else{
         l[il++] = NA_INTEGER;
       }
@@ -495,7 +501,7 @@ static int bit_extract_but_sorted(const bitint *b, int nb, const int *i, int ni,
       }
       // filter transformation
       if ( i[ni] < w){
-        l[il++] = b[j] & mask1[k] ? 1 : 0;
+        l[il++] = b[j] & bit_mask1(k) ? 1 : 0;
       }
     }
   }
@@ -511,18 +517,18 @@ static int bit_extract_but_sorted(const bitint *b, int nb, const int *i, int ni,
         goto finrest;
     }
     if ( i[ni] < w){
-      l[il++] = b[j] & mask1[k] ? 1 : 0;
+      l[il++] = b[j] & bit_mask1(k) ? 1 : 0;
     }
   }
   return il;
   
   finmain:
     for (; k<BITS; k++){
-      l[il++] = b[j] & mask1[k] ? 1 : 0;
+      l[il++] = b[j] & bit_mask1(k) ? 1 : 0;
     }
     for (++j; j<n; j++){
       for (k=0; k<BITS; k++){
-        l[il++] = b[j] & mask1[k] ? 1 : 0;
+        l[il++] = b[j] & bit_mask1(k) ? 1 : 0;
       }
     }
     n = nb%BITS;
@@ -530,7 +536,7 @@ static int bit_extract_but_sorted(const bitint *b, int nb, const int *i, int ni,
   
   finrest:
     for (; k<n; k++){
-      l[il++] = b[j] & mask1[k] ? 1 : 0;
+      l[il++] = b[j] & bit_mask1(k) ? 1 : 0;
     }
     
     return il;
@@ -548,9 +554,9 @@ static void bit_replace_unsorted(bitint *b, const int *i, int ni, const int *l){
       j = ib/BITS;
       k = ib%BITS;
       if (l[il]==FALSE || l[il]==NA_INTEGER)  // testing both allows l to be integer (not only logical)
-        b[j] &= mask0[k];
+        b[j] &= bit_mask0(k);
       else
-        b[j] |= mask1[k];
+        b[j] |= bit_mask1(k);
       ++il;
     }
   }
@@ -565,9 +571,9 @@ static void bit_replace_unsorted_recycle(bitint *b, const int *i, int ni, const 
       j = ib/BITS;
       k = ib%BITS;
       if (l[il]==FALSE || l[il]==NA_INTEGER)  // testing both allows l to be integer (not only logical)
-        b[j] &= mask0[k];
+        b[j] &= bit_mask0(k);
       else
-        b[j] |= mask1[k];
+        b[j] |= bit_mask1(k);
     }
     if (++il>=nl)
       il -= nl;  // recycle l
@@ -585,9 +591,9 @@ static void bit_replace_unsorted_one(bitint *b, const int *i, int ni, int l){
       j = ib/BITS;
       k = ib%BITS;
       if (l==FALSE)
-        b[j] &= mask0[k];
+        b[j] &= bit_mask0(k);
       else
-        b[j] |= mask1[k];
+        b[j] |= bit_mask1(k);
     }
   }
 }
@@ -610,9 +616,9 @@ static void bit_replace_but_sorted(bitint *b, int nb, const int *i, int ni, cons
       }
       if ( i[ni] < w){
         if (l[il]==FALSE || l[il]==NA_INTEGER)  // testing both allows l to be integer (not only logical)
-          b[j] &= mask0[k];
+          b[j] &= bit_mask0(k);
         else
-          b[j] |= mask1[k];
+          b[j] |= bit_mask1(k);
         il++;
       }
     }
@@ -630,9 +636,9 @@ static void bit_replace_but_sorted(bitint *b, int nb, const int *i, int ni, cons
     }
     if ( i[ni] < w){
       if (l[il]==FALSE || l[il]==NA_INTEGER)  // testing both allows l to be integer (not only logical)
-        b[j] &= mask0[k];
+        b[j] &= bit_mask0(k);
       else
-        b[j] |= mask1[k];
+        b[j] |= bit_mask1(k);
       il++;
     }
   }
@@ -641,17 +647,17 @@ static void bit_replace_but_sorted(bitint *b, int nb, const int *i, int ni, cons
   finmain:
     for (; k<BITS; k++){
       if (l[il]==FALSE || l[il]==NA_INTEGER)  // testing both allows l to be integer (not only logical)
-        b[j] &= mask0[k];
+        b[j] &= bit_mask0(k);
       else
-        b[j] |= mask1[k];
+        b[j] |= bit_mask1(k);
       il++;
     }
     for (++j; j<n; j++){
       for (k=0; k<BITS; k++){
         if (l[il]==FALSE || l[il]==NA_INTEGER)  // testing both allows l to be integer (not only logical)
-          b[j] &= mask0[k];
+          b[j] &= bit_mask0(k);
         else
-          b[j] |= mask1[k];
+          b[j] |= bit_mask1(k);
         il++;
       }
     }
@@ -661,9 +667,9 @@ static void bit_replace_but_sorted(bitint *b, int nb, const int *i, int ni, cons
   finrest:
     for (; k<n; k++){
       if (l[il]==FALSE || l[il]==NA_INTEGER)  // testing both allows l to be integer (not only logical)
-        b[j] &= mask0[k];
+        b[j] &= bit_mask0(k);
       else
-        b[j] |= mask1[k];
+        b[j] |= bit_mask1(k);
       il++;
     }
 }
@@ -689,9 +695,9 @@ static void bit_replace_but_sorted_recycle(bitint *b, int nb, const int *i, int 
       if ( i[ni] < w){
         //Rprintf("1 main j=%d k=%d w=%d il=%d\n", j, k, w, il);
         if (l[il]==FALSE || l[il]==NA_INTEGER)  // testing both allows l to be integer (not only logical)
-          b[j] &= mask0[k];
+          b[j] &= bit_mask0(k);
         else
-          b[j] |= mask1[k];
+          b[j] |= bit_mask1(k);
         if (++il>=nl)
           il -= nl;  // recycle l
       }
@@ -711,9 +717,9 @@ static void bit_replace_but_sorted_recycle(bitint *b, int nb, const int *i, int 
     if ( i[ni] < w){
       //Rprintf("1 rest j=%d k=%d w=%d il=%d\n", j, k, w, il);
       if (l[il]==FALSE || l[il]==NA_INTEGER)  // testing both allows l to be integer (not only logical)
-        b[j] &= mask0[k];
+        b[j] &= bit_mask0(k);
       else
-        b[j] |= mask1[k];
+        b[j] |= bit_mask1(k);
       if (++il>=nl)
         il -= nl;  // recycle l
     }
@@ -724,9 +730,9 @@ static void bit_replace_but_sorted_recycle(bitint *b, int nb, const int *i, int 
     for (; k<BITS; k++){
       //Rprintf("2 pre j=%d k=%d w=%d il=%d\n", j, k, w, il);
       if (l[il]==FALSE || l[il]==NA_INTEGER)  // testing both allows l to be integer (not only logical)
-        b[j] &= mask0[k];
+        b[j] &= bit_mask0(k);
       else
-        b[j] |= mask1[k];
+        b[j] |= bit_mask1(k);
       if (++il>=nl)
         il -= nl;  // recycle l
     }
@@ -734,9 +740,9 @@ static void bit_replace_but_sorted_recycle(bitint *b, int nb, const int *i, int 
       for (k=0; k<BITS; k++){
         //Rprintf("2 main j=%d k=%d w=%d il=%d\n", j, k, w, il);
         if (l[il]==FALSE || l[il]==NA_INTEGER)  // testing both allows l to be integer (not only logical)
-          b[j] &= mask0[k];
+          b[j] &= bit_mask0(k);
         else
-          b[j] |= mask1[k];
+          b[j] |= bit_mask1(k);
         if (++il>=nl)
           il -= nl;  // recycle l
       }
@@ -748,9 +754,9 @@ static void bit_replace_but_sorted_recycle(bitint *b, int nb, const int *i, int 
     for (; k<n; k++){
       //Rprintf("2 post j=%d k=%d w=%d il=%d\n", j, k, w, il);
       if (l[il]==FALSE || l[il]==NA_INTEGER)  // testing both allows l to be integer (not only logical)
-        b[j] &= mask0[k];
+        b[j] &= bit_mask0(k);
       else
-        b[j] |= mask1[k];
+        b[j] |= bit_mask1(k);
       if (++il>=nl)
         il -= nl;  // recycle l
     }
@@ -775,9 +781,9 @@ static void bit_replace_but_sorted_one(bitint *b, int nb, const int *i, int ni, 
       }
       if ( i[ni] < w){
         if (l==FALSE || l==NA_INTEGER)  // testing both allows l to be integer (not only logical)
-          b[j] &= mask0[k];
+          b[j] &= bit_mask0(k);
         else
-          b[j] |= mask1[k];
+          b[j] |= bit_mask1(k);
       }
     }
   }
@@ -794,9 +800,9 @@ static void bit_replace_but_sorted_one(bitint *b, int nb, const int *i, int ni, 
     }
     if ( i[ni] < w){
       if (l==FALSE || l==NA_INTEGER)  // testing both allows l to be integer (not only logical)
-        b[j] &= mask0[k];
+        b[j] &= bit_mask0(k);
       else
-        b[j] |= mask1[k];
+        b[j] |= bit_mask1(k);
     }
   }
   return;
@@ -804,16 +810,16 @@ static void bit_replace_but_sorted_one(bitint *b, int nb, const int *i, int ni, 
   finmain:
     for (; k<BITS; k++){
       if (l==FALSE || l==NA_INTEGER)  // testing both allows l to be integer (not only logical)
-        b[j] &= mask0[k];
+        b[j] &= bit_mask0(k);
       else
-        b[j] |= mask1[k];
+        b[j] |= bit_mask1(k);
     }
     for (++j; j<n; j++){
       for (k=0; k<BITS; k++){
         if (l==FALSE || l==NA_INTEGER)  // testing both allows l to be integer (not only logical)
-          b[j] &= mask0[k];
+          b[j] &= bit_mask0(k);
         else
-          b[j] |= mask1[k];
+          b[j] |= bit_mask1(k);
       }
     }
     n = nb%BITS;
@@ -822,9 +828,9 @@ static void bit_replace_but_sorted_one(bitint *b, int nb, const int *i, int ni, 
   finrest:
     for (; k<n; k++){
       if (l==FALSE || l==NA_INTEGER)  // testing both allows l to be integer (not only logical)
-        b[j] &= mask0[k];
+        b[j] &= bit_mask0(k);
       else
-        b[j] |= mask1[k];
+        b[j] |= bit_mask1(k);
     }
 }
 
@@ -842,8 +848,8 @@ static void bit_rangediff_int2bit_lr(int low, int high, const int *y, int ny, bi
     if (x != NA_INTEGER && low <= x && x <= high){
       j = (x-low)/BITS;
       k = (x-low)%BITS;
-      if (~b[j] & mask1[k]){
-        b[j] |= mask1[k];
+      if (~b[j] & bit_mask1(k)){
+        b[j] |= bit_mask1(k);
       }
     }
   }
@@ -857,8 +863,8 @@ static void bit_rangediff_int2bit_rl(int low, int high, const int *y, int ny, bi
     if (x != NA_INTEGER && low <= x && x <= high){
       j = (high-x)/BITS;
       k = (high-x)%BITS;
-      if (~b[j] & mask1[k]){
-        b[j] |= mask1[k];
+      if (~b[j] & bit_mask1(k)){
+        b[j] |= bit_mask1(k);
       }
     }
   }
@@ -872,13 +878,13 @@ static int bit_rangediff_bit2int_lr(int low, int high, const bitint *b, int *ret
   n = (high-low+1)/BITS;
   for (j=0,jb=0; j<n; j++,jb+=BITS){
     for (k=0; k<BITS; k++){
-      if (~b[j] & mask1[k])
+      if (~b[j] & bit_mask1(k))
         ret[u++] = low+jb+k;
     }
   }
   n= (high-low+1)%BITS;
   for (k=0; k<n; k++){
-    if (~b[j] & mask1[k])
+    if (~b[j] & bit_mask1(k))
       ret[u++] = low+jb+k;
   }
   return u;
@@ -891,14 +897,14 @@ static int bit_rangediff_bit2int_rl(int low, int high, const bitint *b, int *ret
   n = (high-low+1)/BITS;
   for (j=0,jb=0; j<n; j++,jb+=BITS){
     for (k=0; k<BITS; k++){
-      if (~b[j] & mask1[k]){
+      if (~b[j] & bit_mask1(k)){
         ret[u++] = high-(jb+k);
       }
     }
   }
   n= (high-low+1)%BITS;
   for (k=0; k<n; k++){
-    if (~b[j] & mask1[k]){
+    if (~b[j] & bit_mask1(k)){
       ret[u++] = high-(jb+k);
     }
   }
@@ -912,13 +918,13 @@ static int bit_rangediff_bit2int_lr_rev(int low, int high, const bitint *b, int 
   n = (high-low+1)/BITS;
   for (j=0,jb=0; j<n; j++,jb+=BITS){
     for (k=0; k<BITS; k++){
-      if (~b[j] & mask1[k])
+      if (~b[j] & bit_mask1(k))
         ret[u++] = -low-jb-k;
     }
   }
   n= (high-low+1)%BITS;
   for (k=0; k<n; k++){
-    if (~b[j] & mask1[k])
+    if (~b[j] & bit_mask1(k))
       ret[u++] = -low-jb-k;
   }
   return u;
@@ -931,13 +937,13 @@ static int bit_rangediff_bit2int_rl_rev(int low, int high, const bitint *b, int 
   n = (high-low+1)/BITS;
   for (j=0,jb=0; j<n; j++,jb+=BITS){
     for (k=0; k<BITS; k++){
-      if (~b[j] & mask1[k])
+      if (~b[j] & bit_mask1(k))
         ret[u++] = (jb+k)-high;
     }
   }
   n= (high-low+1)%BITS;
   for (k=0; k<n; k++){
-    if (~b[j] & mask1[k])
+    if (~b[j] & bit_mask1(k))
       ret[u++] = (jb+k)-high;
   }
   return u;
@@ -959,7 +965,7 @@ static int bit_sort_int2bit_lr(const int *i, int ni, int low, bitint *b){
       ib = i[ii] - low;
       j = ib/BITS;
       k = ib%BITS;
-      b[j] |= mask1[k];
+      b[j] |= bit_mask1(k);
     }
   }
   return sumNA;
@@ -975,7 +981,7 @@ static int bit_sort_int2bit_rl(const int *i, int ni, int high, bitint *b){
       ib = high - i[ii];
       j = ib/BITS;
       k = ib%BITS;
-      b[j] |= mask1[k];
+      b[j] |= bit_mask1(k);
     }
   }
   return sumNA;
@@ -987,13 +993,13 @@ static int bit_sort_bit2int_lr(const bitint *b, int nb, int low, int *i){
   int j, jb, k, ii=0, n= nb/BITS;
   for (j=0,jb=0; j<n; j++,jb+=BITS){
     for (k=0; k<BITS; k++){
-      if (b[j] & mask1[k])
+      if (b[j] & bit_mask1(k))
         i[ii++] = low + jb + k;
     }
   }
   n= nb%BITS;
   for (k=0; k<n; k++){
-    if (b[j] & mask1[k])
+    if (b[j] & bit_mask1(k))
       i[ii++] = low + jb + k;
   }
   return ii;
@@ -1004,13 +1010,13 @@ static int bit_sort_bit2int_rl(const bitint *b, int nb, int high, int *i){
   int j, jb, k, ii=0, n= nb/BITS;
   for (j=0,jb=0; j<n; j++,jb+=BITS){
     for (k=0; k<BITS; k++){
-      if (b[j] & mask1[k])
+      if (b[j] & bit_mask1(k))
         i[ii++] = high - (jb + k);
     }
   }
   n= nb%BITS;
   for (k=0; k<n; k++){
-    if (b[j] & mask1[k]){
+    if (b[j] & bit_mask1(k)){
       i[ii++] = high - (jb + k);
     }
   }
@@ -1031,10 +1037,10 @@ static int *bit_sort(bitint *b, int nb, int offset, int ni, int *x, int*y, int d
     ib = x[r] - offset;
     j = ib/BITS;
     k = ib%BITS;
-    if (b[j] & mask1[k]){
+    if (b[j] & bit_mask1(k)){
       x[w++] = x[r];
     }else{
-      b[j] |= mask1[k];
+      b[j] |= bit_mask1(k);
     }
   }
   // now we have w unsorted elements in 0..(w-1)
@@ -1046,16 +1052,16 @@ static int *bit_sort(bitint *b, int nb, int offset, int ni, int *x, int*y, int d
   r = 0;   // now used as write index
   for (j=0,ib=0; j<n; j++,ib+=BITS){
     for (k=0; k<BITS; k++){
-      if (b[j] & mask1[k]){
-        b[j] &= mask0[k];
+      if (b[j] & bit_mask1(k)){
+        b[j] &= bit_mask0(k);
         z[r++] = offset + ib + k;
       }
     }
   }
   n= nb%BITS;
   for (k=0; k<n; k++){
-    if (b[j] & mask1[k]){
-      b[j] &= mask0[k];
+    if (b[j] & bit_mask1(k)){
+      b[j] &= bit_mask0(k);
       z[r++] = offset + ib + k;
     }
   }
@@ -1103,9 +1109,9 @@ static int bit_unique_compareNA(const int *i, int ni, int offset, bitint *b, int
       ib = i[ii] - offset;
       j = ib/BITS;
       k = ib%BITS;
-      if (!(b[j] & mask1[k])){
+      if (!(b[j] & bit_mask1(k))){
         ret[u++] = i[ii];
-        b[j] |= mask1[k];
+        b[j] |= bit_mask1(k);
       }
     }
   }
@@ -1123,9 +1129,9 @@ static int bit_unique_incomparableNA(const int *i, int ni, int offset, bitint *b
       ib = i[ii] - offset;
       j = ib/BITS;
       k = ib%BITS;
-      if (!(b[j] & mask1[k])){
+      if (!(b[j] & bit_mask1(k))){
         ret[u++] = i[ii];
-        b[j] |= mask1[k];
+        b[j] |= bit_mask1(k);
       }
     }
   }
@@ -1141,9 +1147,9 @@ static int bit_unique_removeNA(const int *i, int ni, int offset, bitint *b, int 
       ib = i[ii] - offset;
       j = ib/BITS;
       k = ib%BITS;
-      if (!(b[j] & mask1[k])){
+      if (!(b[j] & bit_mask1(k))){
         ret[u++] = i[ii];
-        b[j] |= mask1[k];
+        b[j] |= bit_mask1(k);
       }
     }
   }
@@ -1159,19 +1165,19 @@ static void bit_duplicated_compareNA(const int *i, int ni, int offset, bitint *b
       if (hasNA){
         j = ii/BITS;
         k = ii%BITS;
-        ret[j] |= mask1[k];
+        ret[j] |= bit_mask1(k);
       }else
         hasNA = TRUE;
     }else{
       ib = i[ii] - offset;
       j = ib/BITS;
       k = ib%BITS;
-      if (b[j] & mask1[k]){
+      if (b[j] & bit_mask1(k)){
         j = ii/BITS;
         k = ii%BITS;
-        ret[j] |= mask1[k];
+        ret[j] |= bit_mask1(k);
       }else
-        b[j] |= mask1[k];
+        b[j] |= bit_mask1(k);
     }
   }
 }
@@ -1186,12 +1192,12 @@ static void bit_duplicated_incomparableNA(const int *i, int ni, int offset, biti
       ib = i[ii] - offset;
       j = ib/BITS;
       k = ib%BITS;
-      if (b[j] & mask1[k]){
+      if (b[j] & bit_mask1(k)){
         j = ii/BITS;
         k = ii%BITS;
-        ret[j] |= mask1[k];
+        ret[j] |= bit_mask1(k);
       }else
-        b[j] |= mask1[k];
+        b[j] |= bit_mask1(k);
     }
   }
 }
@@ -1205,17 +1211,17 @@ static void bit_duplicated_removeNA(const int *i, int ni, int offset, bitint *b,
     if (i[ii] == NA_INTEGER){
       j = ii/BITS;
       k = ii%BITS;
-      ret[j] |= mask1[k];
+      ret[j] |= bit_mask1(k);
     }else{
       ib = i[ii] - offset;
       j = ib/BITS;
       k = ib%BITS;
-      if (b[j] & mask1[k]){
+      if (b[j] & bit_mask1(k)){
         j = ii/BITS;
         k = ii%BITS;
-        ret[j] |= mask1[k];
+        ret[j] |= bit_mask1(k);
       }else
-        b[j] |= mask1[k];
+        b[j] |= bit_mask1(k);
     }
   }
 }
@@ -1234,11 +1240,11 @@ static int bit_anyDuplicated_compareNA(const int *i, int ni, int offset, bitint 
       ib = i[ii] - offset;
       j = ib/BITS;
       k = ib%BITS;
-      if (b[j] & mask1[k]){
+      if (b[j] & bit_mask1(k)){
         s=ii+1; // one-based position of first non-NA duplicate
         break;
       }else
-        b[j] |= mask1[k];
+        b[j] |= bit_mask1(k);
     }
   }
   return s;
@@ -1252,11 +1258,11 @@ static int bit_anyDuplicated_incomparableNA(const int *i, int ni, int offset, bi
       ib = i[ii] - offset;
       j = ib/BITS;
       k = ib%BITS;
-      if (b[j] & mask1[k]){
+      if (b[j] & bit_mask1(k)){
         s=ii+1; // one-based position of first non-NA duplicate
         break;
       }else
-        b[j] |= mask1[k];
+        b[j] |= bit_mask1(k);
     }
   }
   return s;
@@ -1272,11 +1278,11 @@ static int bit_anyDuplicated_removeNA(const int *i, int ni, int offset, bitint *
       ib = i[ii] - offset;
       j = ib/BITS;
       k = ib%BITS;
-      if (b[j] & mask1[k]){
+      if (b[j] & bit_mask1(k)){
         s=ii+1; // one-based position of first non-NA duplicate
         break;
       }else
-        b[j] |= mask1[k];
+        b[j] |= bit_mask1(k);
     }
   }
   return s;
@@ -1292,10 +1298,10 @@ static void bit_sumDuplicatedNA(const int *i, int ni, int offset, bitint *b, int
       ib = i[ii] - offset;
       j = ib/BITS;
       k = ib%BITS;
-      if (b[j] & mask1[k])
+      if (b[j] & bit_mask1(k))
         s++;
       else
-        b[j] |= mask1[k];
+        b[j] |= bit_mask1(k);
     }
   }
   ret[0] = s;
@@ -1315,33 +1321,33 @@ static void bit_in_table_NA(const int *t, int nt, const int *x, int nx, int tmin
       bt = t[i] - tmin;
       jt = bt/BITS;
       kt = bt%BITS;
-      b[jt] |= mask1[kt];
+      b[jt] |= bit_mask1(kt);
     }
   }
   for (jx=0,i=0; jx<n; jx++){
     for (kx=0; kx<BITS; kx++,i++){
       bx = x[i];
       if (bx == NA_INTEGER){
-        ret[jx] |= mask1[kx];
+        ret[jx] |= bit_mask1(kx);
       }else if (tmin<=bx && bx<=tmax){
         bx -= tmin;
         jt = bx/BITS;
         kt = bx%BITS;
-        if (b[jt] & mask1[kt])
-          ret[jx] |= mask1[kx];
+        if (b[jt] & bit_mask1(kt))
+          ret[jx] |= bit_mask1(kx);
       }
     }
   }
   for (kx=0; i<nx; kx++,i++){
     bx = x[i];
     if (bx == NA_INTEGER){
-      ret[jx] |= mask1[kx];
+      ret[jx] |= bit_mask1(kx);
     }else if (tmin<=bx && bx<=tmax){
       bx -= tmin;
       jt = bx/BITS;
       kt = bx%BITS;
-      if (b[jt] & mask1[kt])
-        ret[jx] |= mask1[kx];
+      if (b[jt] & bit_mask1(kt))
+        ret[jx] |= bit_mask1(kx);
     }
   }
 }
@@ -1357,7 +1363,7 @@ static void bit_in_table_NoNA(const int *t, int nt, const int *x, int nx, int tm
     bt = t[i] - tmin;
     jt = bt/BITS;
     kt = bt%BITS;
-    b[jt] |= mask1[kt];
+    b[jt] |= bit_mask1(kt);
   }
   for (jx=0,i=0; jx<n; jx++){
     for (kx=0; kx<BITS; kx++,i++){
@@ -1366,8 +1372,8 @@ static void bit_in_table_NoNA(const int *t, int nt, const int *x, int nx, int tm
         bx -= tmin;
         jt = bx/BITS;
         kt = bx%BITS;
-        if (b[jt] & mask1[kt])
-          ret[jx] |= mask1[kx];
+        if (b[jt] & bit_mask1(kt))
+          ret[jx] |= bit_mask1(kx);
       }
     }
   }
@@ -1377,8 +1383,8 @@ static void bit_in_table_NoNA(const int *t, int nt, const int *x, int nx, int tm
       bx -= tmin;
       jt = bx/BITS;
       kt = bx%BITS;
-      if (b[jt] & mask1[kt])
-        ret[jx] |= mask1[kx];
+      if (b[jt] & bit_mask1(kt))
+        ret[jx] |= bit_mask1(kx);
     }
   }
 }  
@@ -1401,7 +1407,7 @@ static void bit_table_in_NA(const int *t, int nt, const int *x, int nx, int xmin
       bt -= xmin;
       jt = bt/BITS;
       kt = bt%BITS;
-      b[jt] |= mask1[kt];
+      b[jt] |= bit_mask1(kt);
     }
   }
   // mark table in bits skipping marking NA
@@ -1411,7 +1417,7 @@ static void bit_table_in_NA(const int *t, int nt, const int *x, int nx, int xmin
       bt -= xmin;
       jt = bt/BITS;
       kt = bt%BITS;
-      b[jt] |= mask1[kt];
+      b[jt] |= bit_mask1(kt);
     }
   }
   for (jx=0,i=0; jx<n; jx++){
@@ -1419,13 +1425,13 @@ static void bit_table_in_NA(const int *t, int nt, const int *x, int nx, int xmin
       bx = x[i];
       if (bx == NA_INTEGER){
         if (hasna)
-          ret[jx] |= mask1[kx];
+          ret[jx] |= bit_mask1(kx);
       }else{
         bx -= xmin;
         jt = bx/BITS;
         kt = bx%BITS;
-        if (b[jt] & mask1[kt])
-          ret[jx] |= mask1[kx];
+        if (b[jt] & bit_mask1(kt))
+          ret[jx] |= bit_mask1(kx);
       }
     }
   }
@@ -1433,13 +1439,13 @@ static void bit_table_in_NA(const int *t, int nt, const int *x, int nx, int xmin
     bx = x[i];
     if (bx == NA_INTEGER){
       if (hasna)
-        ret[jx] |= mask1[kx];
+        ret[jx] |= bit_mask1(kx);
     }else{
       bx -= xmin;
       jt = bx/BITS;
       kt = bx%BITS;
-      if (b[jt] & mask1[kt])
-        ret[jx] |= mask1[kx];
+      if (b[jt] & bit_mask1(kt))
+        ret[jx] |= bit_mask1(kx);
     }
   }
 }
@@ -1456,7 +1462,7 @@ static void bit_table_in_NoNA(const int *t, int nt, const int *x, int nx, int xm
       bt -= xmin;
       jt = bt/BITS;
       kt = bt%BITS;
-      b[jt] |= mask1[kt];
+      b[jt] |= bit_mask1(kt);
     }
   }
   for (jx=0,i=0; jx<n; jx++){
@@ -1465,8 +1471,8 @@ static void bit_table_in_NoNA(const int *t, int nt, const int *x, int nx, int xm
       bx -= xmin;
       jt = bx/BITS;
       kt = bx%BITS;
-      if (b[jt] & mask1[kt])
-        ret[jx] |= mask1[kx];
+      if (b[jt] & bit_mask1(kt))
+        ret[jx] |= bit_mask1(kx);
     }
   }
   for (kx=0; i<nx; kx++,i++){
@@ -1474,8 +1480,8 @@ static void bit_table_in_NoNA(const int *t, int nt, const int *x, int nx, int xm
     bx -= xmin;
     jt = bx/BITS;
     kt = bx%BITS;
-    if (b[jt] & mask1[kt])
-      ret[jx] |= mask1[kx];
+    if (b[jt] & bit_mask1(kt))
+      ret[jx] |= bit_mask1(kx);
   }
 }
 
@@ -1495,9 +1501,9 @@ static int bit_union_NA(const int *x, int nx, const int *y, int ny, int low, bit
       ib = x[i] - low;
       j = ib/BITS;
       k = ib%BITS;
-      if (!(b[j] & mask1[k])){
+      if (!(b[j] & bit_mask1(k))){
         ret[u++] = x[i];
-        b[j] |= mask1[k];
+        b[j] |= bit_mask1(k);
       }
     }
   }
@@ -1511,9 +1517,9 @@ static int bit_union_NA(const int *x, int nx, const int *y, int ny, int low, bit
       ib = y[i] - low;
       j = ib/BITS;
       k = ib%BITS;
-      if (!(b[j] & mask1[k])){
+      if (!(b[j] & bit_mask1(k))){
         ret[u++] = y[i];
-        b[j] |= mask1[k];
+        b[j] |= bit_mask1(k);
       }
     }
   }
@@ -1528,18 +1534,18 @@ static int bit_union_NoNA(const int *x, int nx, const int *y, int ny, int low, b
     ib = x[i] - low;
     j = ib/BITS;
     k = ib%BITS;
-    if (!(b[j] & mask1[k])){
+    if (!(b[j] & bit_mask1(k))){
       ret[u++] = x[i];
-      b[j] |= mask1[k];
+      b[j] |= bit_mask1(k);
     }
   }
   for (i=0; i<ny; i++){
     ib = y[i] - low;
     j = ib/BITS;
     k = ib%BITS;
-    if (!(b[j] & mask1[k])){
+    if (!(b[j] & bit_mask1(k))){
       ret[u++] = y[i];
-      b[j] |= mask1[k];
+      b[j] |= bit_mask1(k);
     }
   }
   return u;
@@ -1562,7 +1568,7 @@ static int bit_intersect_NA(const int *x, int nx, const int *y, int ny, int low,
       ib -= low;
       j = ib/BITS;
       k = ib%BITS;
-      b[j] |= mask1[k];
+      b[j] |= bit_mask1(k);
     }
   }
   for (i=0; i<nx; i++){
@@ -1576,9 +1582,9 @@ static int bit_intersect_NA(const int *x, int nx, const int *y, int ny, int low,
       ib -= low;
       j = ib/BITS;
       k = ib%BITS;
-      if (b[j] & mask1[k]){
+      if (b[j] & bit_mask1(k)){
         ret[u++] = x[i];
-        b[j] &= mask0[k];
+        b[j] &= bit_mask0(k);
       }
     }
   }
@@ -1595,7 +1601,7 @@ static int bit_intersect_NoNA(const int *x, int nx, const int *y, int ny, int lo
       ib -= low;
       j = ib/BITS;
       k = ib%BITS;
-      b[j] |= mask1[k];
+      b[j] |= bit_mask1(k);
     }
   }
   for (i=0; i<nx; i++){
@@ -1604,9 +1610,9 @@ static int bit_intersect_NoNA(const int *x, int nx, const int *y, int ny, int lo
       ib -= low;
       j = ib/BITS;
       k = ib%BITS;
-      if (b[j] & mask1[k]){
+      if (b[j] & bit_mask1(k)){
         ret[u++] = x[i];
-        b[j] &= mask0[k];
+        b[j] &= bit_mask0(k);
       }
     }
   }
@@ -1630,7 +1636,7 @@ static int bit_setdiff_NA(const int *x, int nx, const int *y, int ny, int low, i
       ib -= low;
       j = ib/BITS;
       k = ib%BITS;
-      b[j] |= mask1[k];
+      b[j] |= bit_mask1(k);
     }
   }
   for (i=0; i<nx; i++){
@@ -1644,9 +1650,9 @@ static int bit_setdiff_NA(const int *x, int nx, const int *y, int ny, int low, i
       ib -= low;
       j = ib/BITS;
       k = ib%BITS;
-      if (~b[j] & mask1[k]){
+      if (~b[j] & bit_mask1(k)){
         ret[u++] = x[i];
-        b[j] |= mask1[k];
+        b[j] |= bit_mask1(k);
       }
     }
   }
@@ -1663,16 +1669,16 @@ static int bit_setdiff_NoNA(const int *x, int nx, const int *y, int ny, int low,
       ib -= low;
       j = ib/BITS;
       k = ib%BITS;
-      b[j] |= mask1[k];
+      b[j] |= bit_mask1(k);
     }
   }
   for (i=0; i<nx; i++){
     ib = x[i] - low;
     j = ib/BITS;
     k = ib%BITS;
-    if (~b[j] & mask1[k]){
+    if (~b[j] & bit_mask1(k)){
       ret[u++] = x[i];
-      b[j] |= mask1[k];
+      b[j] |= bit_mask1(k);
     }
   }
   return u;
@@ -1690,14 +1696,14 @@ static int bit_symdiff_NA(const int *x, int nx, const int *y, int ny, int low, i
       if (y[i] != NA_INTEGER){
         j = (y[i] - low)/BITS;
         k = (y[i] - low)%BITS;
-        by[j] |= mask1[k];
+        by[j] |= bit_mask1(k);
       }
     }
   }else{
     for (i=0; i<ny; i++){
       j = (y[i] - low)/BITS;
       k = (y[i] - low)%BITS;
-      by[j] |= mask1[k];
+      by[j] |= bit_mask1(k);
     }
   }
   if (xhasNA){ 
@@ -1705,14 +1711,14 @@ static int bit_symdiff_NA(const int *x, int nx, const int *y, int ny, int low, i
       if (x[i] != NA_INTEGER){
         j = (x[i] - low)/BITS;
         k = (x[i] - low)%BITS;
-        bx[j] |= mask1[k];
+        bx[j] |= bit_mask1(k);
       }
     }
   }else{
     for (i=0; i<nx; i++){
       j = (x[i] - low)/BITS;
       k = (x[i] - low)%BITS;
-      bx[j] |= mask1[k];
+      bx[j] |= bit_mask1(k);
     }
   }
   // now scan x and y using by and bx
@@ -1726,8 +1732,8 @@ static int bit_symdiff_NA(const int *x, int nx, const int *y, int ny, int low, i
       }else{
         j = (x[i] - low)/BITS;
         k = (x[i] - low)%BITS;
-        if (!(by[j] & mask1[k])){
-          by[j] |= mask1[k];
+        if (!(by[j] & bit_mask1(k))){
+          by[j] |= bit_mask1(k);
           ret[u++] = x[i];
         }
       }
@@ -1736,8 +1742,8 @@ static int bit_symdiff_NA(const int *x, int nx, const int *y, int ny, int low, i
     for (i=0; i<nx; i++){
       j = (x[i] - low)/BITS;
       k = (x[i] - low)%BITS;
-      if (!(by[j] & mask1[k])){
-        by[j] |= mask1[k];
+      if (!(by[j] & bit_mask1(k))){
+        by[j] |= bit_mask1(k);
         ret[u++] = x[i];
       }
     }
@@ -1753,8 +1759,8 @@ static int bit_symdiff_NA(const int *x, int nx, const int *y, int ny, int low, i
       }else{
         j = (y[i] - low)/BITS;
         k = (y[i] - low)%BITS;
-        if (!(bx[j] & mask1[k])){
-          bx[j] |= mask1[k];
+        if (!(bx[j] & bit_mask1(k))){
+          bx[j] |= bit_mask1(k);
           ret[u++] = y[i];
         }
       }
@@ -1763,8 +1769,8 @@ static int bit_symdiff_NA(const int *x, int nx, const int *y, int ny, int low, i
     for (i=0; i<ny; i++){
       j = (y[i] - low)/BITS;
       k = (y[i] - low)%BITS;
-      if (!(bx[j] & mask1[k])){
-        bx[j] |= mask1[k];
+      if (!(bx[j] & bit_mask1(k))){
+        bx[j] |= bit_mask1(k);
         ret[u++] = y[i];
       }
     }
@@ -1781,27 +1787,27 @@ static int bit_symdiff_NoNA(const int *x, int nx, const int *y, int ny, int low,
   for (i=0; i<ny; i++){
     j = (y[i] - low)/BITS;
     k = (y[i] - low)%BITS;
-    by[j] |= mask1[k];
+    by[j] |= bit_mask1(k);
   }
   for (i=0; i<nx; i++){
     j = (x[i] - low)/BITS;
     k = (x[i] - low)%BITS;
-    bx[j] |= mask1[k];
+    bx[j] |= bit_mask1(k);
   }
   // now scan x and y using by and bx
   for (i=0; i<nx; i++){
     j = (x[i] - low)/BITS;
     k = (x[i] - low)%BITS;
-    if (!(by[j] & mask1[k])){
-      by[j] |= mask1[k];
+    if (!(by[j] & bit_mask1(k))){
+      by[j] |= bit_mask1(k);
       ret[u++] = x[i];
     }
   }
   for (i=0; i<ny; i++){
     j = (y[i] - low)/BITS;
     k = (y[i] - low)%BITS;
-    if (!(bx[j] & mask1[k])){
-      bx[j] |= mask1[k];
+    if (!(bx[j] & bit_mask1(k))){
+      bx[j] |= bit_mask1(k);
       ret[u++] = y[i];
     }
   }
@@ -1819,7 +1825,7 @@ static int bit_setequal_NA(const int *x, int nx, const int *y, int ny, int low, 
       ib -= low;
       j = ib/BITS;
       k = ib%BITS;
-      bx[j] |= mask1[k];
+      bx[j] |= bit_mask1(k);
     }
   }
   for (i=0; i<ny; i++){
@@ -1828,7 +1834,7 @@ static int bit_setequal_NA(const int *x, int nx, const int *y, int ny, int low, 
       ib -= low;
       j = ib/BITS;
       k = ib%BITS;
-      by[j] |= mask1[k];
+      by[j] |= bit_mask1(k);
     }
   }
   nx = (high-low+1);
@@ -1847,13 +1853,13 @@ static int bit_setequal_NoNA(const int *x, int nx, const int *y, int ny, int low
     ib = x[i] - low;
     j = ib/BITS;
     k = ib%BITS;
-    bx[j] |= mask1[k];
+    bx[j] |= bit_mask1(k);
   }
   for (i=0; i<ny; i++){
     ib = y[i] - low;
     j = ib/BITS;
     k = ib%BITS;
-    by[j] |= mask1[k];
+    by[j] |= bit_mask1(k);
   }
   nx = (high-low+1);
   nx = nx/BITS + (nx%BITS ? 1 : 0);
@@ -1881,11 +1887,8 @@ static void bit_not(bitint *b, int n){
     b[i] = ~b[i];
   }
   if (k){
-    // last bitint
-    b[i] = ~b[i];
-    // set unused bits to zero
-    while(k<BITS)
-      b[i] &= mask0[k++];
+    // last bitint, clearing unused high bits
+    b[i] = (~b[i]) & bit_low_mask(k);
   }
 }
 
@@ -1897,11 +1900,8 @@ static void bit_and(const bitint *b1, const bitint *b2, bitint *ret, int n){
     ret[i] = b1[i] & b2[i];
   }
   if (k){
-    // last bitint
-    ret[i] = b1[i] & b2[i];
-    // set unused bits to zero
-    while(k<BITS)
-      ret[i] &= mask0[k++];
+    // last bitint, clearing unused high bits
+    ret[i] = (b1[i] & b2[i]) & bit_low_mask(k);
   }
 }
 
@@ -1912,11 +1912,8 @@ static void bit_or(const bitint *b1, const bitint *b2, bitint *ret, int n){
     ret[i] = b1[i] | b2[i];
   }
   if (k){
-    // last bitint
-    ret[i] = b1[i] | b2[i];
-    // set unused bits to zero
-    while(k<BITS)
-      ret[i] &= mask0[k++];
+    // last bitint, clearing unused high bits
+    ret[i] = (b1[i] | b2[i]) & bit_low_mask(k);
   }
 }
 
@@ -1927,11 +1924,8 @@ static void bit_xor(const bitint *b1, const bitint *b2, bitint *ret, int n){
     ret[i] = b1[i] ^ b2[i];
   }
   if (k){
-    // last bitint
-    ret[i] = b1[i] ^ b2[i];
-    // set unused bits to zero
-    while(k<BITS)
-      ret[i] &= mask0[k++];
+    // last bitint, clearing unused high bits
+    ret[i] = (b1[i] ^ b2[i]) & bit_low_mask(k);
   }
 }
 
@@ -1942,45 +1936,30 @@ static void bit_equal(const bitint *b1, const bitint *b2, bitint *ret, int n){
     ret[i] = ~(b1[i] ^ b2[i]);
   }
   if (k){
-    // last bitint
-    ret[i] = ~(b1[i] ^ b2[i]);
-    // set unused bits to zero
-    while(k<BITS)
-      ret[i] &= mask0[k++];
+    // last bitint, clearing unused high bits
+    ret[i] = (~(b1[i] ^ b2[i])) & bit_low_mask(k);
   }
 }
 
 
-static int bit_sum(const bitint *b, int from, int to){
+static int bit_sum(const bitint *b, int from, int to) {
   from--;
   to--;
-  bitint word;
-  int s=0;
-  int k=from%BITS;
-  int j=from/BITS;
-  int k1=to%BITS;
-  int j1=to/BITS;
-  if (j<j1){
-    word = b[j];
-    for(; k<BITS; k++){
-      if (word & mask1[k])
-        s++;
+  int s = 0;
+  int k = from % BITS;
+  int j = from / BITS;
+  int k1 = to % BITS;
+  int j1 = to / BITS;
+  if (j < j1) {
+    s += bit_popcount(b[j] & (~((bitint) 0u) << k));
+    for (j++; j < j1; j++) {
+      s += bit_popcount(b[j]);
     }
-    for (j++; j<j1; j++){
-      word = b[j];
-      for(k=0; k<BITS; k++){
-        if (word & mask1[k])
-          s++;
-      }
-    }
-    k=0;
+    k = 0;
   }
-  if (j==j1 && k<=k1){
-    word = b[j];
-    for(; k<=k1; k++){
-      if (word & mask1[k])
-        s++;
-    }
+  if (j == j1 && k <= k1) {
+    bitint hi = (k1 == LASTBIT) ? ~((bitint) 0u) : bit_low_mask(k1 + 1);
+    s += bit_popcount(b[j] & hi & (~((bitint) 0u) << k));
   }
   return s;
 }
@@ -1997,7 +1976,7 @@ static int bit_all(const bitint *b, int from, int to){
   if (j<j1){
     word = b[j];
     for(; k<BITS; k++){
-      if (!(word & mask1[k]))
+      if (!(word & bit_mask1(k)))
         return 0;
     }
     for (j++; j<j1; j++){
@@ -2009,7 +1988,7 @@ static int bit_all(const bitint *b, int from, int to){
   if (j==j1 && k<=k1){
     word = b[j];
     for(; k<=k1; k++){
-      if (!(word & mask1[k]))
+      if (!(word & bit_mask1(k)))
         return 0;
     }
   }
@@ -2029,7 +2008,7 @@ static int bit_any(const bitint *b, int from, int to){
   if (j<j1){
     word = b[j];
     for(; k<BITS; k++){
-      if (word & mask1[k])
+      if (word & bit_mask1(k))
         return 1;
     }
     for (j++; j<j1; j++){
@@ -2062,7 +2041,7 @@ static int bit_min(const bitint *b, int from, int to){
     word = b[j];
     if(word){
       for(; k<BITS; k++){
-        if (word & mask1[k]){
+        if (word & bit_mask1(k)){
           return j*BITS + k + 1;
         }
       }
@@ -2071,7 +2050,7 @@ static int bit_min(const bitint *b, int from, int to){
       word = b[j];
       if (word)
         for(k=0; k<BITS ;k++){
-          if (word & mask1[k]){
+          if (word & bit_mask1(k)){
             return j*BITS + k + 1;
           }
         }
@@ -2082,7 +2061,7 @@ static int bit_min(const bitint *b, int from, int to){
     word = b[j];
     if (word)
       for(; k<=k1; k++){
-        if (word & mask1[k]){
+        if (word & bit_mask1(k)){
           return j*BITS+k+1;
         }
       }
@@ -2105,7 +2084,7 @@ static int bit_max(const bitint *b, int from, int to){
     word = b[j];
     if (word){
       for(; k>=0; k--){
-        if (word & mask1[k])
+        if (word & bit_mask1(k))
           return j*BITS+k+1;
       }
     }
@@ -2113,7 +2092,7 @@ static int bit_max(const bitint *b, int from, int to){
       word = b[j];
       if (word){
         for(k=LASTBIT; k>=0; k--){
-          if (word & mask1[k])
+          if (word & bit_mask1(k))
             return j*BITS+k+1;
         }
       }
@@ -2124,7 +2103,7 @@ static int bit_max(const bitint *b, int from, int to){
     word = b[j];
     if (word){
       for(; k>=k0; k--){
-        if (word & mask1[k])
+        if (word & bit_mask1(k))
           return j*BITS+k+1;
       }
     }
@@ -2184,10 +2163,7 @@ SEXP R_bit_recycle(SEXP b_, SEXP r_){
     for (i=0; i<n; i++)
       b[i] = r[i];
     if (k){
-      b[i] = r[i];
-      // set unused bits to zero
-      while(k<BITS)
-        b[i] &= mask0[k++];
+      b[i] = r[i] & bit_low_mask(k);
     }
   }else{
     k = nr % BITS;
@@ -2637,28 +2613,39 @@ SEXP R_bit_sumDuplicated(SEXP b_, SEXP i_, SEXP range_, SEXP na_rm_){
 }
 
 
-#define HANDLE_TRUE                     \
-d = i - li;                             \
-li = i;                                 \
-if (d==ld){                             \
-  ln++;                                 \
-}else{                                  \
-  val[c] = ld;                          \
-  len[c] = ln;                          \
-  s+=ln;                                \
-  c++;                                  \
-  if (c==n2){                           \
-    R_Free(val);                          \
-    R_Free(len);                          \
-    last = NA_INTEGER; j=j1 + 1; break; \
-  }                                     \
-  ld = d;                               \
-  ln = 1;                               \
+typedef struct {
+  int *val;
+  int *len;
+  int n2;
+  int c;
+  int li;
+  int ld;
+  int ln;
+  int s;
+} RleState;
+
+// # nocov start: only intended to be covered by {ff} tests
+static inline bool rle_append_diff(RleState *st, int i) {
+  int d = i - st->li;
+  st->li = i;
+  if (d == st->ld) {
+    st->ln++;
+    return true;
+  }
+  st->val[st->c] = st->ld;
+  st->len[st->c] = st->ln;
+  st->s += st->ln;
+  st->c++;
+  if (st->c == st->n2) {
+    return false;
+  }
+  st->ld = d;
+  st->ln = 1;
+  return true;
 }
 
 /* last=0 means aborting rle */
 
-// # nocov start: only intended to be covered by {ff} tests
 SEXP R_bit_as_hi(SEXP b_, SEXP range_, SEXP offset_)
 {
   const bitint *b = (const bitint*) INTEGER_RO(b_);
@@ -2667,70 +2654,63 @@ SEXP R_bit_as_hi(SEXP b_, SEXP range_, SEXP offset_)
   int offset = asInteger(offset_);
   SEXP ret_, first_, dat_, last_, len_, retnames_, rlepackclass_;
   int protectcount = 0;
-  
+
   bitint word;
-  int k=(range[0]-1)%BITS;
-  int j=(range[0]-1)/BITS;
-  int k1=(range[1]-1)%BITS;
-  int j1=(range[1]-1)/BITS;
+  int k = (range[0] - 1) % BITS;
+  int j = (range[0] - 1) / BITS;
+  int k1 = (range[1] - 1) % BITS;
+  int j1 = (range[1] - 1) / BITS;
   int first = NA_INTEGER;
   int last = -1;  /* setting this to NA_INTEGER means: abort rle */
 
-  int  c = 0;                   /* rle position */
-  int  i = NA_INTEGER; /* position     */
-  int li = NA_INTEGER; /* last position */
-  int  d = NA_INTEGER; /* difference */
-  int ld = NA_INTEGER; /* last difference */
-  int ln = 0;          /* counter of last difference */
-  int s = 1;                    /* sum of TRUE */
+  int i = NA_INTEGER; /* position */
+  RleState st = {NULL, NULL, 0, 0, NA_INTEGER, NA_INTEGER, 0, 1};
 
   /* begin determine first and first increment d (stored in last_diff ld) */
   if (b_length > 0 && j < j1) {
     word = b[j];
-    for(; k<BITS; k++){
-      //Rprintf(" pre1 j=%d k=%d i=%d\n", j,k, j*BITS+k);
-      if (word & mask1[k]){
-        if (first==NA_INTEGER)
-          first = j*BITS + k;
-        else{
-          li = j*BITS + k;
-          ld = li - first;
-          ln = 1;
+    for (; k < BITS; k++) {
+      if (word & bit_mask1(k)) {
+        if (first == NA_INTEGER)
+          first = j * BITS + k;
+        else {
+          st.li = j * BITS + k;
+          st.ld = st.li - first;
+          st.ln = 1;
           break;
         }
       }
     }
-    if (!ln){
-      for (j++; j<j1; j++){
+    if (!st.ln) {
+      for (j++; j < j1; j++) {
         word = b[j];
-        for(k=0; k<BITS; k++){
-          //Rprintf("main1 j=%d k=%d i=%d\n", j,k, j*BITS+k);
-          if (word & mask1[k]){
-            if (first==NA_INTEGER)
-              first = j*BITS + k;
-            else{
-              li = j*BITS + k;
-              ld = li - first;
-              ln = 1;
-              j = j1 + 1; break;;
+        for (k = 0; k < BITS; k++) {
+          if (word & bit_mask1(k)) {
+            if (first == NA_INTEGER)
+              first = j * BITS + k;
+            else {
+              st.li = j * BITS + k;
+              st.ld = st.li - first;
+              st.ln = 1;
+              j = j1 + 1;
+              break;
             }
           }
         }
       }
     }
-    k=0;
+    k = 0;
   }
-  if (b_length > 0 && !ln && j==j1 && k<=k1) {
+  if (b_length > 0 && !st.ln && j == j1 && k <= k1) {
     word = b[j];
-    for(; k<=k1; k++){
-      //Rprintf("post1 j=%d k=%d i=%d\n", j,k, j*BITS+k);
-      if (word & mask1[k]){
-        if (first==NA_INTEGER)
-          first = j*BITS + k;
-        else{
-          li = j*BITS + k;
-          ld = li - first;
-          ln = 1;
+    for (; k <= k1; k++) {
+      if (word & bit_mask1(k)) {
+        if (first == NA_INTEGER)
+          first = j * BITS + k;
+        else {
+          st.li = j * BITS + k;
+          st.ld = st.li - first;
+          st.ln = 1;
           break;
         }
       }
@@ -2738,13 +2718,10 @@ SEXP R_bit_as_hi(SEXP b_, SEXP range_, SEXP offset_)
   }
   /* end determine first and first increment d */
 
-
-  if (first!=NA_INTEGER) {  /* we have found at least one TRUE position */
+  if (first != NA_INTEGER) {  /* we have found at least one TRUE position */
     int n = range[1] - first;
-  
-    //Rprintf("CHECK: first=%d last=%d range[0]=%d range[1]=%d n=%d ln=%d\n", first, last, range[0], range[1], n, ln);
-  
-    if (ln && n >= 3) {
+
+    if (st.ln && n >= 3) {
       /* see function intrle in package ff:
       max RAM requirement 2x, but rle only if at least 2/3 savings,
       using 2 instead of 3 would need 50% more time,
@@ -2752,36 +2729,38 @@ SEXP R_bit_as_hi(SEXP b_, SEXP range_, SEXP offset_)
       NOTE that n is a fuzzy worst case estimate of the number of TRUEs
       i.e. in some cases we miss the rle abort and use rle although simple positions would cost less RAM
       */
-      int *val, *len;
-      int n2 = n / 3;
-      val = R_Calloc(n2, int);
-      len = R_Calloc(n2, int);
-      
-      i=first+ld;
-      k=(i+1)%BITS;
-      j=(i+1)/BITS;
-      
-      //Rprintf("first=%d li=%d\n", first, li);
-      
-      
+      st.n2 = n / 3;
+      st.val = (int *) R_alloc(st.n2, sizeof(int));
+      st.len = (int *) R_alloc(st.n2, sizeof(int));
+
+      i = first + st.ld;
+      k = (i + 1) % BITS;
+      j = (i + 1) / BITS;
+
       /* begin determine increments */
       if (b_length > 0 && j < j1) {
         word = b[j];
-        for(; k<BITS; k++) {
+        for (; k < BITS; k++) {
           i++;
-          //Rprintf(" pre2 j=%d k=%d j*BITS+k=%d i=%d\n", j, k, j*BITS+k, i);
-          if (word & mask1[k]){
-            HANDLE_TRUE
+          if (word & bit_mask1(k)) {
+            if (!rle_append_diff(&st, i)) {
+              last = NA_INTEGER;
+              j = j1 + 1;
+              break;
+            }
           }
         }
-        if (last!=NA_INTEGER) { /* not aborted rle */
-          for (j++; j<j1; j++){
+        if (last != NA_INTEGER) { /* not aborted rle */
+          for (j++; j < j1; j++) {
             word = b[j];
-            for(k=0; k<BITS ;k++) {
+            for (k = 0; k < BITS; k++) {
               i++;
-              //Rprintf("main2 j=%d k=%d j*BITS+k=%d i=%d\n", j, k, j*BITS+k, i);
-              if (word & mask1[k]) {
-                HANDLE_TRUE
+              if (word & bit_mask1(k)) {
+                if (!rle_append_diff(&st, i)) {
+                  last = NA_INTEGER;
+                  j = j1 + 1;
+                  break;
+                }
               }
             }
           }
@@ -2790,39 +2769,37 @@ SEXP R_bit_as_hi(SEXP b_, SEXP range_, SEXP offset_)
       }
       if (b_length > 0 && last != NA_INTEGER && j == j1) { /* not aborted rle */
         word = b[j];
-        for(; k<=k1; k++) {
+        for (; k <= k1; k++) {
           i++;
-          //Rprintf("post2 j=%d k=%d j*BITS+k=%d i=%d\n", j, k, j*BITS+k, i);
-          if (word & mask1[k]){
-            HANDLE_TRUE
+          if (word & bit_mask1(k)) {
+            if (!rle_append_diff(&st, i)) {
+              last = NA_INTEGER;
+              break;
+            }
           }
         }
       }
       if (last != NA_INTEGER) { /* not aborted rle */
         int *values, *lengths;
         SEXP lengths_, values_, datnames_, rleclass_;
-        s += ln;
-        val[c] = ld;
-        len[c] = ln;
-        c++;
+        st.s += st.ln;
+        st.val[st.c] = st.ld;
+        st.len[st.c] = st.ln;
+        st.c++;
         first++;
-        last = range[1] - (i-li);
+        last = range[1] - (i - st.li);
         /* end determine increments */
-        PROTECT( values_ = allocVector(INTSXP, c) );
+        PROTECT(values_ = allocVector(INTSXP, st.c));
         values = INTEGER(values_);
-        for (i=0;i<c;i++)
-          values[i] = val[i];
-        R_Free(val);
-        PROTECT( lengths_ = allocVector(INTSXP, c) );
+        memcpy(values, st.val, (size_t) st.c * sizeof(int));
+        PROTECT(lengths_ = allocVector(INTSXP, st.c));
         lengths = INTEGER(lengths_);
-        for (i=0;i<c;i++)
-          lengths[i] = len[i];
-        R_Free(len);
-        
-        PROTECT( dat_ = allocVector(VECSXP, 2) );
-        PROTECT( datnames_ = allocVector(STRSXP, 2));
-        PROTECT( rleclass_ = allocVector(STRSXP, 1));
-        
+        memcpy(lengths, st.len, (size_t) st.c * sizeof(int));
+
+        PROTECT(dat_ = allocVector(VECSXP, 2));
+        PROTECT(datnames_ = allocVector(STRSXP, 2));
+        PROTECT(rleclass_ = allocVector(STRSXP, 1));
+
         SET_STRING_ELT(datnames_, 0, mkChar("lengths"));
         SET_STRING_ELT(datnames_, 1, mkChar("values"));
         SET_STRING_ELT(rleclass_, 0, mkChar("rle"));
@@ -2830,46 +2807,40 @@ SEXP R_bit_as_hi(SEXP b_, SEXP range_, SEXP offset_)
         SET_VECTOR_ELT(dat_, 1, values_);
         setAttrib(dat_, R_NamesSymbol, datnames_);
         classgets(dat_, rleclass_);
-        
+
         protectcount += 5;
       }
-      
+
     } else {
       last = NA_INTEGER; /* abort rle */
     }
 
     /* if rle aborted, do the simple positions */
-    
+
     if (last == NA_INTEGER) {
       int *dat;
-      
+
       first++;
-      s = bit_sum(b, first, range[1]);
-      PROTECT( dat_ = allocVector(INTSXP, s) );
+      st.s = bit_sum(b, first, range[1]);
+      PROTECT(dat_ = allocVector(INTSXP, st.s));
       dat = INTEGER(dat_);
-      //Rprintf("1: offset=%d first=%d last=%d\n", offset, first, last);
       bit_which_positive(b, dat, first, range[1], offset);
-      last = dat[s-1] - offset;
-      //Rprintf("2: offset=%d first=%d last=%d\n", offset, first, last);
-      
+      last = dat[st.s - 1] - offset;
+
       protectcount++;
     }
-  
+
   } else {
     /* all FALSE */
     last = NA_INTEGER;
-    s = 0;
-    PROTECT( dat_ = allocVector(INTSXP,0) );
+    st.s = 0;
+    PROTECT(dat_ = allocVector(INTSXP, 0));
     protectcount++;
   }
 
-  PROTECT(first_ = allocVector(INTSXP, 1));
-  PROTECT(last_ = allocVector(INTSXP, 1));
-  PROTECT(len_ = allocVector(INTSXP, 1));
-  //Rprintf("3: offset=%d first=%d last=%d\n", offset, first, last);
-  INTEGER(first_)[0] = offset + first;
-  INTEGER(last_)[0] = offset + last;
-  INTEGER(len_)[0] = s;
+  PROTECT(first_ = ScalarInteger(offset + first));
+  PROTECT(last_ = ScalarInteger(offset + last));
+  PROTECT(len_ = ScalarInteger(st.s));
   PROTECT(ret_ = allocVector(VECSXP, 4));
 
   PROTECT(retnames_ = allocVector(STRSXP, 4));
@@ -2893,8 +2864,6 @@ SEXP R_bit_as_hi(SEXP b_, SEXP range_, SEXP offset_)
   return ret_;
 }
 // # nocov end
-
-#undef HANDLE_TRUE
 
 
 // i_ must be either all pos or all neg
