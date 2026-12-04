@@ -542,8 +542,8 @@ test_that("bitwhich() validates arguments and edge cases", {
     fixed = TRUE
   )
   expect_error(bitwhich(10L, c(-1L, 1L)), "mixed negative and positive subscripts not allowed")
-  expect_error(bitwhich(10L, -11L), "index value outside -maxindex..-1")
-  expect_error(bitwhich(10L, 11L), "index value outside 1..maxindex")
+  expect_error(bitwhich(10L, -11L), "index value outside -maxindex..-1", fixed = TRUE)
+  expect_error(bitwhich(10L, 11L), "index value outside 1..maxindex", fixed = TRUE)
 
   expect_error(bitwhich(10L, c(3L, 2L, 1L), poslength = 3L), "x is not sorted unique")
   expect_error(bitwhich(10L, c(-2L, -1L), poslength = 5L), "wrong poslength")
@@ -639,8 +639,8 @@ test_that("[<-.bitwhich covers missing/negative/error/warning branches", {
   w[] <- TRUE
   expect_identical(as.logical(w), rep(TRUE, 5L))
 
-  expect_error(w[bit(5L)] <- TRUE, "please use as.which\\(bit\\)")
-  expect_error(w[bitwhich(5L, 1L)] <- TRUE, "please use unclass\\(bitwhich\\)")
+  expect_error(w[bit(5L)] <- TRUE, "please use as.which(bit)", fixed = TRUE)
+  expect_error(w[bitwhich(5L, 1L)] <- TRUE, "please use unclass(bitwhich)", fixed = TRUE)
   expect_error(w[c(TRUE, FALSE)] <- TRUE, "logical only scalar TRUE or FALSE allowed")
   expect_error(w[NA] <- TRUE, "logical only scalar TRUE or FALSE allowed")
   expect_error(w[TRUE] <- logical(), "replacement has length zero")
