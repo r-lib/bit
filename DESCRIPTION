@@ -16,7 +16,8 @@ Suggests:
     rmarkdown,
     microbenchmark,
     bit64 (>= 4.0.0),
-    ff (>= 4.0.0)
+    ff (>= 4.0.0),
+    withr (>= 2.4.0)
 Description: Provided are classes for boolean and skewed boolean vectors,
     fast boolean methods, fast unique and non-unique integer sorting,
     fast set operations on sorted and unsorted sets of integers, and
