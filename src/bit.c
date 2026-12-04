@@ -2608,7 +2608,6 @@ typedef struct {
   int s;
 } RleState;
 
-// # nocov start: only intended to be covered by {ff} tests
 static inline bool rle_append_diff(RleState *st, int i) {
   int d = i - st->li;
   st->li = i;
@@ -2847,7 +2846,6 @@ SEXP R_bit_as_hi(SEXP b_, SEXP range_, SEXP offset_)
   UNPROTECT(protectcount);
   return ret_;
 }
-// # nocov end
 
 
 // i_ must be either all pos or all neg
