@@ -14,7 +14,6 @@ SEXP R_bit_extract(SEXP b_, SEXP i_);
 SEXP R_bit_get_integer(SEXP b_, SEXP l_, SEXP range_);
 SEXP R_bit_get_logical(SEXP b_, SEXP l_, SEXP range_);
 SEXP R_bit_in_table(SEXP b_, SEXP i_, SEXP t_, SEXP range_na_, SEXP ret_);
-SEXP R_bit_init(SEXP bits_);
 SEXP R_bit_intersect(SEXP b_, SEXP x_, SEXP y_, SEXP range_na_);
 SEXP R_bit_max(SEXP b_, SEXP range_);
 SEXP R_bit_min(SEXP b_, SEXP range_);
