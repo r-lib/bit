@@ -11,32 +11,18 @@
 // remember that NA_INTEGER==-2147483648
 // and the allowed range of R's integer is -2147483647..-2147483647
 
-SEXP R_bitwhich_representation(SEXP x_){
-  SEXP ret_;
-  if (TYPEOF(x_) == LGLSXP){
-    if (LENGTH(x_)){
-      PROTECT( ret_ = allocVector(LGLSXP,1));
-      LOGICAL(ret_)[0] = LOGICAL_RO(x_)[0];
-    }else{
-      PROTECT( ret_ = allocVector(LGLSXP,0));
+SEXP R_bitwhich_representation(SEXP x_) {
+  if (TYPEOF(x_) == LGLSXP) {
+    if (LENGTH(x_)) {
+      return ScalarLogical(LOGICAL_RO(x_)[0]);
     }
-  }else{
-    PROTECT( ret_ = allocVector(INTSXP,1));
-    if (INTEGER_RO(x_)[0]<0)  
-      INTEGER(ret_)[0] = -1;
-    else
-      INTEGER(ret_)[0] = 1;
+    return allocVector(LGLSXP, 0);
   }
-  UNPROTECT(1);
-  return(ret_);
+  return ScalarInteger(INTEGER_RO(x_)[0] < 0 ? -1 : 1);
 }
 
-SEXP R_get_length(SEXP x_){
-  SEXP y_;
-  PROTECT( y_ = allocVector(INTSXP,1));
-  INTEGER(y_)[0] = LENGTH(x_);
-  UNPROTECT(1);
-  return(y_);
+SEXP R_get_length(SEXP x_) {
+  return ScalarInteger(LENGTH(x_));
 }
 
 SEXP R_still_identical(
@@ -153,49 +139,40 @@ SEXP R_reverse_vector(SEXP x_){
 
 
 
-SEXP R_firstNA(SEXP x_){
-  SEXP y_;
-  int i, n=LENGTH(x_);
+SEXP R_firstNA(SEXP x_) {
+  int i, n = LENGTH(x_);
   const int *intx;
   const double *realx;
-  PROTECT( y_ = allocVector(INTSXP,1) );
-  int *y = INTEGER(y_);
-  y[0] = 0;
-  switch(TYPEOF(x_)) {
+  switch (TYPEOF(x_)) {
   case REALSXP:
     realx = REAL_RO(x_);
-    for (i=0;i<n;i++){
-      if (ISNA(realx[i])){
-        y[0] = i+1;
-        break;
+    for (i = 0; i < n; i++) {
+      if (ISNA(realx[i])) {
+        return ScalarInteger(i + 1);
       }
     }
-    break;
+    return ScalarInteger(0);
   case LGLSXP:
     intx = LOGICAL_RO(x_);
-    for (i=0;i<n;i++){
-      if (intx[i] == NA_LOGICAL){
-        y[0] = i+1;
-        break;
+    for (i = 0; i < n; i++) {
+      if (intx[i] == NA_LOGICAL) {
+        return ScalarInteger(i + 1);
       }
     }
-    break;
+    return ScalarInteger(0);
   case INTSXP:
     intx = INTEGER_RO(x_);
-    for (i=0;i<n;i++){
-      if (intx[i] == NA_INTEGER){
-        y[0] = i+1;
-        break;
+    for (i = 0; i < n; i++) {
+      if (intx[i] == NA_INTEGER) {
+        return ScalarInteger(i + 1);
       }
     }
-    break;
+    return ScalarInteger(0);
   case CPLXSXP:
   case STRSXP:
   default:
     error("non-implemented type in firstNA");
   }
-  UNPROTECT(1);
-  return(y_);
 }
 
 

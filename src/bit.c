@@ -7,13 +7,10 @@
 # Provided 'as is', use at your own risk
 */
 
-#include <R.h>
-#include <Rdefines.h>
-#include <Rinternals.h>
-#include <R_ext/Arith.h>
-#include <R_ext/Error.h>
-#include <R_ext/RS.h>
 #include <stdlib.h>
+
+#include <R.h>
+#include <Rinternals.h>
 
 #include "merge.h"
 #include "sort.h"
@@ -2138,6 +2135,14 @@ static int bit_max(const bitint *b, int from, int to){
 
 /* R interface functions -------------------- */
 
+static inline int bit_length(SEXP b_) {
+  SEXP bvirt = PROTECT(getAttrib(b_, install("virtual")));
+  SEXP bleng = PROTECT(getAttrib(bvirt, install("Length")));
+  int nb = asInteger(bleng);
+  UNPROTECT(2);
+  return nb;
+}
+
 SEXP R_bit_shiftcopy(
     SEXP bsource_  /* bit source */
 , SEXP btarget_    /* bit target: assuming FALSE in the target positions and above */
@@ -2158,15 +2163,8 @@ SEXP R_bit_reverse(
 ){
   const bitint *bsource = (const bitint*) INTEGER_RO(bsource_);
   bitint *btarget = (bitint*) INTEGER(btarget_);
-  SEXP virt = PROTECT(install("virtual"));   
-  SEXP leng = PROTECT(install("Length"));
-  SEXP svirt = PROTECT(getAttrib(bsource_, virt));
-  SEXP sleng = PROTECT(getAttrib(svirt, leng));
-  SEXP tvirt = PROTECT(getAttrib(btarget_, virt));
-  SEXP tleng = PROTECT(getAttrib(tvirt, leng));
-  int ns = asInteger(sleng);
-  int nt = asInteger(tleng);
-  UNPROTECT(6);
+  int ns = bit_length(bsource_);
+  int nt = bit_length(btarget_);
   if (ns!= nt)
     Rf_error("source and target must have same length in R_bit_reverse"); // # nocov
   bit_reverse(bsource, btarget, ns);
@@ -2177,15 +2175,8 @@ SEXP R_bit_reverse(
 SEXP R_bit_recycle(SEXP b_, SEXP r_){
   bitint *b = (bitint*) INTEGER(b_);
   const bitint *r = (const bitint*) INTEGER_RO(r_);
-  SEXP virt = PROTECT(install("virtual"));   
-  SEXP leng = PROTECT(install("Length"));
-  SEXP bvirt = PROTECT(getAttrib(b_, virt));
-  SEXP bleng = PROTECT(getAttrib(bvirt, leng));
-  SEXP rvirt = PROTECT(getAttrib(r_, virt));
-  SEXP rleng = PROTECT(getAttrib(rvirt, leng));
-  int nb = asInteger(bleng);
-  int nr = asInteger(rleng);
-  UNPROTECT(6);
+  int nb = bit_length(b_);
+  int nr = bit_length(r_);
   int dr,i,k,n;
   if (nb<nr){
     k = nb % BITS;
@@ -2290,12 +2281,7 @@ SEXP R_bit_which(SEXP b_, SEXP s_, SEXP range_, SEXP negative_){
 
 SEXP R_bit_sort(SEXP b_, SEXP i_, SEXP range_, SEXP na_last_, SEXP depth_){
   bitint *b = (bitint*) INTEGER(b_);
-  SEXP virt = PROTECT(install("virtual"));   
-  SEXP leng = PROTECT(install("Length"));
-  SEXP bvirt = PROTECT(getAttrib(b_, virt));
-  SEXP bleng = PROTECT(getAttrib(bvirt, leng));
-  int nb = asInteger(bleng);
-  UNPROTECT(4);
+  int nb = bit_length(b_);
   int *i = INTEGER(i_);
   const int *r = INTEGER_RO(range_);
   int na_last = asLogical(na_last_);
@@ -2337,12 +2323,7 @@ SEXP R_bit_sort(SEXP b_, SEXP i_, SEXP range_, SEXP na_last_, SEXP depth_){
 
 SEXP R_bit_sort_unique(SEXP b_, SEXP i_, SEXP range_, SEXP nalast_, SEXP decreasing_){
   bitint *b = (bitint*) INTEGER(b_);
-  SEXP virt = PROTECT(install("virtual"));   
-  SEXP leng = PROTECT(install("Length"));
-  SEXP bvirt = PROTECT(getAttrib(b_, virt));
-  SEXP bleng = PROTECT(getAttrib(bvirt, leng));
-  int nb = asInteger(bleng);
-  UNPROTECT(4);
+  int nb = bit_length(b_);
   int nalast = asLogical(nalast_);
   int decreasing = asLogical(decreasing_);
   const int *i = INTEGER_RO(i_);
@@ -2388,12 +2369,6 @@ SEXP R_bit_sort_unique(SEXP b_, SEXP i_, SEXP range_, SEXP nalast_, SEXP decreas
 
 SEXP R_bit_rangediff(SEXP b_, SEXP rx_, SEXP y_, SEXP revx_, SEXP revy_){
   bitint *b = (bitint*) INTEGER(b_);
-  // SEXP virt = PROTECT(install("virtual"));   
-  // SEXP leng = PROTECT(install("Length"));
-  // SEXP bvirt = PROTECT(getAttrib(b_, virt));
-  // SEXP bleng = PROTECT(getAttrib(bvirt, leng));
-  // int nb = asInteger(bleng);
-  // UNPROTECT(4);
   int revx = asLogical(revx_);
   int revy = asLogical(revy_);
   const int *rx = INTEGER_RO(rx_);
@@ -2615,7 +2590,6 @@ SEXP R_bit_symdiff(SEXP bx_, SEXP by_, SEXP x_, SEXP y_, SEXP range_na_, SEXP xh
 }
 
 SEXP R_bit_setequal(SEXP bx_, SEXP by_, SEXP x_, SEXP y_, SEXP range_na_){
-  SEXP ret_;
   bitint *bx = (bitint*) INTEGER(bx_);
   bitint *by = (bitint*) INTEGER(by_);
   const int *x = INTEGER_RO(x_);
@@ -2623,14 +2597,10 @@ SEXP R_bit_setequal(SEXP bx_, SEXP by_, SEXP x_, SEXP y_, SEXP range_na_){
   int nx = LENGTH(x_);
   int ny = LENGTH(y_);
   const int *range_na = INTEGER_RO(range_na_);
-  PROTECT( ret_ = allocVector(LGLSXP,1) );
-  if (range_na[2]>0){
-    LOGICAL(ret_)[0] = bit_setequal_NA(x, nx, y, ny, range_na[0], range_na[1], bx, by);
-  }else{
-    LOGICAL(ret_)[0] = bit_setequal_NoNA(x, nx, y, ny, range_na[0], range_na[1], bx, by);
+  if (range_na[2] > 0) {
+    return ScalarLogical(bit_setequal_NA(x, nx, y, ny, range_na[0], range_na[1], bx, by));
   }
-  UNPROTECT(1);
-  return(ret_);
+  return ScalarLogical(bit_setequal_NoNA(x, nx, y, ny, range_na[0], range_na[1], bx, by));
 }
 
 
@@ -2640,17 +2610,13 @@ SEXP R_bit_anyDuplicated(SEXP b_, SEXP i_, SEXP range_, SEXP na_rm_){
   const int *i = INTEGER_RO(i_);
   const int *r = INTEGER_RO(range_);
   int n = LENGTH(i_);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(INTSXP,1) );
-  if (na_rm == NA_INTEGER){
-    INTEGER(ret_)[0] = bit_anyDuplicated_compareNA(i, n, r[0], b);
-  }else if (na_rm == FALSE){
-    INTEGER(ret_)[0] = bit_anyDuplicated_incomparableNA(i, n, r[0], b);
-  }else{  // na_rm == TRUE
-    INTEGER(ret_)[0] = bit_anyDuplicated_removeNA(i, n, r[0], b);
+  if (na_rm == NA_INTEGER) {
+    return ScalarInteger(bit_anyDuplicated_compareNA(i, n, r[0], b));
   }
-  UNPROTECT(1);
-  return(ret_);
+  if (na_rm == FALSE) {
+    return ScalarInteger(bit_anyDuplicated_incomparableNA(i, n, r[0], b));
+  }
+  return ScalarInteger(bit_anyDuplicated_removeNA(i, n, r[0], b));
 }
 
 SEXP R_bit_sumDuplicated(SEXP b_, SEXP i_, SEXP range_, SEXP na_rm_){
@@ -2661,17 +2627,13 @@ SEXP R_bit_sumDuplicated(SEXP b_, SEXP i_, SEXP range_, SEXP na_rm_){
   int n = LENGTH(i_);
   int counter[2];
   bit_sumDuplicatedNA(i, n, r[0], b, counter);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(INTSXP,1) );
-  if (na_rm == NA_INTEGER){
-    INTEGER(ret_)[0] = counter[0] + ((counter[1]>0) ? (counter[1] - 1) : 0);
-  }else if (na_rm == FALSE){
-    INTEGER(ret_)[0] = counter[0];
-  }else{  // na_rm == TRUE
-    INTEGER(ret_)[0] = counter[0] + counter[1];
+  if (na_rm == NA_INTEGER) {
+    return ScalarInteger(counter[0] + ((counter[1] > 0) ? (counter[1] - 1) : 0));
   }
-  UNPROTECT(1);
-  return(ret_);
+  if (na_rm == FALSE) {
+    return ScalarInteger(counter[0]);
+  }
+  return ScalarInteger(counter[0] + counter[1]);
 }
 
 
@@ -2942,12 +2904,7 @@ SEXP R_bit_as_hi(SEXP b_, SEXP range_, SEXP offset_)
 SEXP R_bit_extract(SEXP b_, SEXP i_){
   SEXP l_;
   const bitint *b = (const bitint*) INTEGER_RO(b_);
-  SEXP virt = PROTECT(install("virtual"));   
-  SEXP leng = PROTECT(install("Length"));
-  SEXP bvirt = PROTECT(getAttrib(b_, virt));
-  SEXP bleng = PROTECT(getAttrib(bvirt, leng));
-  int nb = asInteger(bleng);
-  UNPROTECT(4);
+  int nb = bit_length(b_);
   int *l;
   const int *i = INTEGER_RO(i_);
   int nl, ni = LENGTH(i_);
@@ -2984,12 +2941,7 @@ SEXP R_bit_extract(SEXP b_, SEXP i_){
 // only pos may contain NAs
 SEXP R_bit_replace(SEXP b_, SEXP i_, SEXP l_){
   bitint *b = (bitint*) INTEGER(b_);
-  SEXP virt = PROTECT(install("virtual"));   
-  SEXP leng = PROTECT(install("Length"));
-  SEXP bvirt = PROTECT(getAttrib(b_, virt));
-  SEXP bleng = PROTECT(getAttrib(bvirt, leng));
-  int nb = asInteger(bleng);
-  UNPROTECT(4);
+  int nb = bit_length(b_);
   const int *i = INTEGER_RO(i_);
   const int *l = LOGICAL_RO(l_);
   int ni = LENGTH(i_);
@@ -3012,12 +2964,7 @@ SEXP R_bit_replace(SEXP b_, SEXP i_, SEXP l_){
 // this alters b_
 SEXP R_bit_not(SEXP b_){
   bitint *b = (bitint*) INTEGER(b_);
-  SEXP virt = PROTECT(install("virtual"));   
-  SEXP leng = PROTECT(install("Length"));
-  SEXP bvirt = PROTECT(getAttrib(b_, virt));
-  SEXP bleng = PROTECT(getAttrib(bvirt, leng));
-  int nb = asInteger(bleng);
-  UNPROTECT(4);
+  int nb = bit_length(b_);
   bit_not(b, nb);
   return(b_);
 }
@@ -3027,12 +2974,7 @@ SEXP R_bit_and(SEXP b1_, SEXP b2_, SEXP ret_){
   const bitint *b1 = (const bitint*) INTEGER_RO(b1_);
   const bitint *b2 = (const bitint*) INTEGER_RO(b2_);
   bitint *ret = (bitint*) INTEGER(ret_);
-  SEXP virt = PROTECT(install("virtual"));   
-  SEXP leng = PROTECT(install("Length"));
-  SEXP bvirt = PROTECT(getAttrib(b1_, virt));
-  SEXP bleng = PROTECT(getAttrib(bvirt, leng));
-  int nb = asInteger(bleng);
-  UNPROTECT(4);
+  int nb = bit_length(b1_);
   bit_and(b1, b2, ret, nb);
   return(ret_);
 }
@@ -3042,12 +2984,7 @@ SEXP R_bit_or(SEXP b1_, SEXP b2_, SEXP ret_){
   const bitint *b1 = (const bitint*) INTEGER_RO(b1_);
   const bitint *b2 = (const bitint*) INTEGER_RO(b2_);
   bitint *ret = (bitint*) INTEGER(ret_);
-  SEXP virt = PROTECT(install("virtual"));   
-  SEXP leng = PROTECT(install("Length"));
-  SEXP bvirt = PROTECT(getAttrib(b1_, virt));
-  SEXP bleng = PROTECT(getAttrib(bvirt, leng));
-  int nb = asInteger(bleng);
-  UNPROTECT(4);
+  int nb = bit_length(b1_);
   bit_or(b1, b2, ret, nb);
   return(ret_);
 }
@@ -3057,12 +2994,7 @@ SEXP R_bit_xor(SEXP b1_, SEXP b2_, SEXP ret_){
   const bitint *b1 = (const bitint*) INTEGER_RO(b1_);
   const bitint *b2 = (const bitint*) INTEGER_RO(b2_);
   bitint *ret = (bitint*) INTEGER(ret_);
-  SEXP virt = PROTECT(install("virtual"));   
-  SEXP leng = PROTECT(install("Length"));
-  SEXP bvirt = PROTECT(getAttrib(b1_, virt));
-  SEXP bleng = PROTECT(getAttrib(bvirt, leng));
-  int nb = asInteger(bleng);
-  UNPROTECT(4);
+  int nb = bit_length(b1_);
   bit_xor(b1, b2, ret, nb);
   return(ret_);
 }
@@ -3072,12 +3004,7 @@ SEXP R_bit_equal(SEXP b1_, SEXP b2_, SEXP ret_){
   const bitint *b1 = (const bitint*) INTEGER_RO(b1_);
   const bitint *b2 = (const bitint*) INTEGER_RO(b2_);
   bitint *ret = (bitint*) INTEGER(ret_);
-  SEXP virt = PROTECT(install("virtual"));   
-  SEXP leng = PROTECT(install("Length"));
-  SEXP bvirt = PROTECT(getAttrib(b1_, virt));
-  SEXP bleng = PROTECT(getAttrib(bvirt, leng));
-  int nb = asInteger(bleng);
-  UNPROTECT(4);
+  int nb = bit_length(b1_);
   bit_equal(b1, b2, ret, nb);
   return(ret_);
 }
@@ -3086,51 +3013,31 @@ SEXP R_bit_equal(SEXP b1_, SEXP b2_, SEXP ret_){
 SEXP R_bit_sum(SEXP b_, SEXP range_){
   const bitint *b = (const bitint*) INTEGER_RO(b_);
   const int *range = INTEGER_RO(range_);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(INTSXP,1) );
-  INTEGER(ret_)[0] = bit_sum(b, range[0],  range[1]);
-  UNPROTECT(1);
-  return(ret_);
+  return ScalarInteger(bit_sum(b, range[0], range[1]));
 }
 
 SEXP R_bit_all(SEXP b_, SEXP range_){
   const bitint *b = (const bitint*) INTEGER_RO(b_);
   const int *range = INTEGER_RO(range_);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(LGLSXP,1) );
-  LOGICAL(ret_)[0] = bit_all(b, range[0],  range[1]);
-  UNPROTECT(1);
-  return(ret_);
+  return ScalarLogical(bit_all(b, range[0], range[1]));
 }
 
 
 SEXP R_bit_any(SEXP b_, SEXP range_){
   const bitint *b = (const bitint*) INTEGER_RO(b_);
   const int *range = INTEGER_RO(range_);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(LGLSXP,1) );
-  LOGICAL(ret_)[0] = bit_any(b, range[0],  range[1]);
-  UNPROTECT(1);
-  return(ret_);
+  return ScalarLogical(bit_any(b, range[0], range[1]));
 }
 
 SEXP R_bit_min(SEXP b_, SEXP range_){
   const bitint *b = (const bitint*) INTEGER_RO(b_);
   const int *range = INTEGER_RO(range_);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(INTSXP,1) );
-  INTEGER(ret_)[0] = bit_min(b, range[0],  range[1]);
-  UNPROTECT(1);
-  return(ret_);
+  return ScalarInteger(bit_min(b, range[0], range[1]));
 }
 
 SEXP R_bit_max(SEXP b_, SEXP range_){
   const bitint *b = (const bitint*) INTEGER_RO(b_);
   const int *range = INTEGER_RO(range_);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(INTSXP,1) );
-  INTEGER(ret_)[0] = bit_max(b, range[0],  range[1]);
-  UNPROTECT(1);
-  return(ret_);
+  return ScalarInteger(bit_max(b, range[0], range[1]));
 }
 

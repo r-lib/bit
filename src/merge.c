@@ -5,6 +5,9 @@
 # Provided 'as is', use at your own risk
 */
 
+#include <stdlib.h> // abs
+#include <string.h> // strcmp
+
 #include "merge.h"
 
 #define REV_A
@@ -163,7 +166,7 @@ SEXP R_merge_duplicated(SEXP x_, SEXP revx_){
   int nx = LENGTH(x_);
   SEXP ret_;
   PROTECT( ret_ = allocVector(LGLSXP,nx) );
-  int *ret = INTEGER(ret_);
+  int *ret = LOGICAL(ret_);
   if (asLogical(revx_)){
     int_merge_duplicated_reva((const ValueT *)x,nx,(ValueT *)ret);
   }else{
@@ -176,29 +179,19 @@ SEXP R_merge_duplicated(SEXP x_, SEXP revx_){
 SEXP R_merge_anyDuplicated(SEXP x_, SEXP revx_){
   const int *x = INTEGER_RO(x_);
   int nx = LENGTH(x_);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(LGLSXP,1) );
-  if (asLogical(revx_)){
-    LOGICAL(ret_)[0] = int_merge_anyDuplicated_reva((const ValueT *)x,nx);
-  }else{
-    LOGICAL(ret_)[0] = int_merge_anyDuplicated((const ValueT *)x,nx);
+  if (asLogical(revx_)) {
+    return ScalarLogical(int_merge_anyDuplicated_reva((const ValueT *)x, nx));
   }
-  UNPROTECT(1);
-  return(ret_);
+  return ScalarLogical(int_merge_anyDuplicated((const ValueT *)x, nx));
 }
 
 SEXP R_merge_sumDuplicated(SEXP x_, SEXP revx_){
   const int *x = INTEGER_RO(x_);
   int nx = LENGTH(x_);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(INTSXP,1) );
-  if (asLogical(revx_)){
-    INTEGER(ret_)[0] = int_merge_sumDuplicated_reva((const ValueT *)x,nx);
-  }else{
-    INTEGER(ret_)[0] = int_merge_sumDuplicated((const ValueT *)x,nx);
+  if (asLogical(revx_)) {
+    return ScalarInteger(int_merge_sumDuplicated_reva((const ValueT *)x, nx));
   }
-  UNPROTECT(1);
-  return(ret_);
+  return ScalarInteger(int_merge_sumDuplicated((const ValueT *)x, nx));
 }
 
 
@@ -306,36 +299,34 @@ SEXP R_merge_setequal(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_){
   const int *y = INTEGER_RO(y_);
   int nx = LENGTH(x_);
   int ny = LENGTH(y_);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(LGLSXP,1) );
+  int res;
   if(strcmp(CHAR(STRING_ELT(method_, 0)), "unique") == 0) {
     if (asLogical(revx_)){
       if (asLogical(revy_))
-        LOGICAL(ret_)[0] = int_merge_setequal_unique_revab((const ValueT *)x,nx,(const ValueT *)y,ny);
+        res = int_merge_setequal_unique_revab((const ValueT *)x,nx,(const ValueT *)y,ny);
       else
-        LOGICAL(ret_)[0] = int_merge_setequal_unique_reva((const ValueT *)x,nx,(const ValueT *)y,ny);
+        res = int_merge_setequal_unique_reva((const ValueT *)x,nx,(const ValueT *)y,ny);
     }else{
       if (asLogical(revy_))
-        LOGICAL(ret_)[0] = int_merge_setequal_unique_revb((const ValueT *)x,nx,(const ValueT *)y,ny);
+        res = int_merge_setequal_unique_revb((const ValueT *)x,nx,(const ValueT *)y,ny);
       else
-        LOGICAL(ret_)[0] = int_merge_setequal_unique((const ValueT *)x,nx,(const ValueT *)y,ny);
+        res = int_merge_setequal_unique((const ValueT *)x,nx,(const ValueT *)y,ny);
     }
   }else if(strcmp(CHAR(STRING_ELT(method_, 0)), "exact") == 0) {
     if (asLogical(revx_)){
       if (asLogical(revy_))
-        LOGICAL(ret_)[0] = int_merge_setequal_exact_revab((const ValueT *)x,nx,(const ValueT *)y,ny);
+        res = int_merge_setequal_exact_revab((const ValueT *)x,nx,(const ValueT *)y,ny);
       else
-        LOGICAL(ret_)[0] = int_merge_setequal_exact_reva((const ValueT *)x,nx,(const ValueT *)y,ny);
+        res = int_merge_setequal_exact_reva((const ValueT *)x,nx,(const ValueT *)y,ny);
     }else{
       if (asLogical(revy_))
-        LOGICAL(ret_)[0] = int_merge_setequal_exact_revb((const ValueT *)x,nx,(const ValueT *)y,ny);
+        res = int_merge_setequal_exact_revb((const ValueT *)x,nx,(const ValueT *)y,ny);
       else
-        LOGICAL(ret_)[0] = int_merge_setequal_exact((const ValueT *)x,nx,(const ValueT *)y,ny);
+        res = int_merge_setequal_exact((const ValueT *)x,nx,(const ValueT *)y,ny);
     }
   }else
     error("illegal method");
-  UNPROTECT(1);
-  return(ret_);
+  return ScalarLogical(res);
 }
 
 
@@ -424,30 +415,20 @@ SEXP R_merge_symdiff(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_){
 }
 
 
-SEXP R_merge_first(SEXP x_, SEXP revx_){
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(INTSXP,1) );
-  if (LENGTH(x_)==0)
-    INTEGER(ret_)[0] = NA_INTEGER;
-  else if (asLogical(revx_))
-    INTEGER(ret_)[0] = -INTEGER_RO(x_)[LENGTH(x_)-1];
-  else
-    INTEGER(ret_)[0] = INTEGER_RO(x_)[0];
-  UNPROTECT(1);
-  return(ret_);
+SEXP R_merge_first(SEXP x_, SEXP revx_) {
+  if (LENGTH(x_) == 0)
+    return ScalarInteger(NA_INTEGER);
+  if (asLogical(revx_))
+    return ScalarInteger(-INTEGER_RO(x_)[LENGTH(x_) - 1]);
+  return ScalarInteger(INTEGER_RO(x_)[0]);
 }
 
-SEXP R_merge_last(SEXP x_, SEXP revx_){
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(INTSXP,1) );
-  if (LENGTH(x_)==0)
-    INTEGER(ret_)[0] = NA_INTEGER;
-  else if (asLogical(revx_))
-    INTEGER(ret_)[0] = -INTEGER_RO(x_)[0];
-  else
-    INTEGER(ret_)[0] = INTEGER_RO(x_)[LENGTH(x_)-1];
-  UNPROTECT(1);
-  return(ret_);
+SEXP R_merge_last(SEXP x_, SEXP revx_) {
+  if (LENGTH(x_) == 0)
+    return ScalarInteger(NA_INTEGER);
+  if (asLogical(revx_))
+    return ScalarInteger(-INTEGER_RO(x_)[0]);
+  return ScalarInteger(INTEGER_RO(x_)[LENGTH(x_) - 1]);
 }
 
 
@@ -456,23 +437,21 @@ SEXP R_merge_firstin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_){
   const int *rx = INTEGER_RO(rangex_);
   const int *y = INTEGER_RO(y_);
   int ny = LENGTH(y_);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(INTSXP,1) );
+  int res;
   if (asLogical(revx_)){
     if (asLogical(revy_)){
-      INTEGER(ret_)[0] = int_merge_firstin_revab(rx,(const ValueT *)y,ny);
+      res = int_merge_firstin_revab(rx,(const ValueT *)y,ny);
     }else{
-      INTEGER(ret_)[0] = int_merge_firstin_reva(rx,(const ValueT *)y,ny);
+      res = int_merge_firstin_reva(rx,(const ValueT *)y,ny);
     }
   }else{
     if (asLogical(revy_)){
-      INTEGER(ret_)[0] = int_merge_firstin_revb(rx,(const ValueT *)y,ny);
+      res = int_merge_firstin_revb(rx,(const ValueT *)y,ny);
     }else{
-      INTEGER(ret_)[0] = int_merge_firstin(rx,(const ValueT *)y,ny); 
+      res = int_merge_firstin(rx,(const ValueT *)y,ny);
     }
   }
-  UNPROTECT(1);
-  return(ret_);
+  return ScalarInteger(res);
 }
 
 SEXP R_merge_lastin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_){
@@ -481,23 +460,21 @@ SEXP R_merge_lastin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_){
   rx[1]  = -INTEGER_RO(rangex_)[0];
   const int *y = INTEGER_RO(y_);
   int ny = LENGTH(y_);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(INTSXP,1) );
+  int res;
   if (asLogical(revx_)){
     if (!asLogical(revy_)){
-      INTEGER(ret_)[0] = -int_merge_firstin_revab(rx,(const ValueT *)y,ny);
+      res = -int_merge_firstin_revab(rx,(const ValueT *)y,ny);
     }else{
-      INTEGER(ret_)[0] = -int_merge_firstin_reva(rx,(const ValueT *)y,ny);
+      res = -int_merge_firstin_reva(rx,(const ValueT *)y,ny);
     }
   }else{
     if (!asLogical(revy_)){
-      INTEGER(ret_)[0] = -int_merge_firstin_revb(rx,(const ValueT *)y,ny);
+      res = -int_merge_firstin_revb(rx,(const ValueT *)y,ny);
     }else{
-      INTEGER(ret_)[0] = -int_merge_firstin(rx,(const ValueT *)y,ny); 
+      res = -int_merge_firstin(rx,(const ValueT *)y,ny);
     }
   }
-  UNPROTECT(1);
-  return(ret_);
+  return ScalarInteger(res);
 }
 
 
@@ -506,23 +483,21 @@ SEXP R_merge_firstnotin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_){
   const int *rx = INTEGER_RO(rangex_);
   const int *y = INTEGER_RO(y_);
   int ny = LENGTH(y_);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(INTSXP,1) );
+  int res;
   if (asLogical(revx_)){
     if (asLogical(revy_)){
-      INTEGER(ret_)[0] = int_merge_firstnotin_revab(rx,(const ValueT *)y,ny);
+      res = int_merge_firstnotin_revab(rx,(const ValueT *)y,ny);
     }else{
-      INTEGER(ret_)[0] = int_merge_firstnotin_reva(rx,(const ValueT *)y,ny);
+      res = int_merge_firstnotin_reva(rx,(const ValueT *)y,ny);
     }
   }else{
     if (asLogical(revy_)){
-      INTEGER(ret_)[0] = int_merge_firstnotin_revb(rx,(const ValueT *)y,ny);
+      res = int_merge_firstnotin_revb(rx,(const ValueT *)y,ny);
     }else{
-      INTEGER(ret_)[0] = int_merge_firstnotin(rx,(const ValueT *)y,ny); 
+      res = int_merge_firstnotin(rx,(const ValueT *)y,ny);
     }
   }
-  UNPROTECT(1);
-  return(ret_);
+  return ScalarInteger(res);
 }
 
 SEXP R_merge_lastnotin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_){
@@ -531,23 +506,21 @@ SEXP R_merge_lastnotin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_){
   rx[1]  = -INTEGER_RO(rangex_)[0];
   const int *y = INTEGER_RO(y_);
   int ny = LENGTH(y_);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(INTSXP,1) );
+  int res;
   if (asLogical(revx_)){
     if (!asLogical(revy_)){
-      INTEGER(ret_)[0] = -int_merge_firstnotin_revab(rx,(const ValueT *)y,ny);
+      res = -int_merge_firstnotin_revab(rx,(const ValueT *)y,ny);
     }else{
-      INTEGER(ret_)[0] = -int_merge_firstnotin_reva(rx,(const ValueT *)y,ny);
+      res = -int_merge_firstnotin_reva(rx,(const ValueT *)y,ny);
     }
   }else{
     if (!asLogical(revy_)){
-      INTEGER(ret_)[0] = -int_merge_firstnotin_revb(rx,(const ValueT *)y,ny);
+      res = -int_merge_firstnotin_revb(rx,(const ValueT *)y,ny);
     }else{
-      INTEGER(ret_)[0] = -int_merge_firstnotin(rx,(const ValueT *)y,ny); 
+      res = -int_merge_firstnotin(rx,(const ValueT *)y,ny);
     }
   }
-  UNPROTECT(1);
-  return(ret_);
+  return ScalarInteger(res);
 }
 
 
