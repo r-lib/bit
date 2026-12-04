@@ -1419,6 +1419,7 @@ as.bitwhich.bit <- function(x, range=NULL, poslength=NULL, ...) {
 #' @examples
 #' is.na(bit(6))
 #' is.na(bitwhich(6))
+#' @export
 is.na.bit <- function(x) bit(length(x))
 
 #' @describeIn is.na.bit method for [is.na()] from [bitwhich()]

@@ -86,6 +86,7 @@ S3method(c,bitwhich)
 S3method(c,booltype)
 S3method(chunk,default)
 S3method(clone,default)
+S3method(is.na,bit)
 S3method(is.na,bitwhich)
 S3method(length,bit)
 S3method(length,bitwhich)
@@ -284,6 +285,8 @@ export(vecseq)
 export(virtual)
 export(xor)
 export(xor.booltype)
-importFrom(utils,packageDescription)
-importFrom(utils,strOptions)
+importFrom(utils,
+  packageDescription,
+  strOptions
+)
 useDynLib(bit, .registration = TRUE, .fixes = "C_")
