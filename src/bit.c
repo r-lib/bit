@@ -2001,10 +2001,10 @@ static int bit_any(const bitint *b, int from, int to){
     }
     k=0;
   }
-  if (j==j1 && k<=k1){
+  if (j == j1 && k <= k1) {
     word = b[j];
-    for(; k<=k1; k++){
-      if(b[j])
+    for (; k <= k1; k++) {
+      if (word & bit_mask1(k))
         return 1;
     }
   }

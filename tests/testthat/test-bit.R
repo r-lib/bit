@@ -1172,3 +1172,22 @@ test_that("[[, [[<-, [, in.bitwhich, ri(), and long bit indexing work", {
   l_big[-1L] <- TRUE
   expect_identical(as.logical(b_big), l_big)
 })
+
+patrick::with_parameters_test_that(
+  "any.bit() respects range bounds when TRUE bits sit outside range (#86):",
+  {
+    l <- rep(FALSE, n)
+    l[true_pos] <- TRUE
+    b <- as.bit(l)
+    expect_identical(any(b, range = range), any(l[range[1L]:range[2L]]))
+  },
+  .cases = patrick::cases(
+    single_word_before = list(n = 10L, true_pos = 1L, range = c(2L, 8L)),
+    single_word_after = list(n = 10L, true_pos = 9L, range = c(2L, 8L)),
+    single_word_both_outside = list(n = 10L, true_pos = c(1L, 10L), range = c(2L, 8L)),
+    single_word_inside = list(n = 10L, true_pos = 5L, range = c(2L, 8L)),
+    multi_word_after_tail = list(n = 80L, true_pos = 75L, range = c(5L, 70L)),
+    multi_word_before_and_after = list(n = 80L, true_pos = c(2L, 75L), range = c(5L, 70L)),
+    multi_word_inside_tail = list(n = 80L, true_pos = 68L, range = c(5L, 70L))
+  )
+)
