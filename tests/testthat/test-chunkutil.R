@@ -72,8 +72,12 @@ test_that("chunks() validates arguments", {
   expect_error(chunks(from = 1:2, to = 5, by = 2), "'from' must be scalar")
   expect_error(chunks(from = 1, to = 1:2, by = 2), "'to' must be scalar")
   expect_error(chunks(from = 5, to = 2, by = 1), "to < from")
-  expect_error(chunks(from = 1, to = 5), "need either 'by' or 'length.out'")
-  expect_error(chunks(from = 1, to = 5, length.out = 1:2), "'length.out' must be scalar")
+  expect_error(chunks(from = 1, to = 5), "need either 'by' or 'length.out'", fixed = TRUE)
+  expect_error(
+    chunks(from = 1, to = 5, length.out = 1:2),
+    "'length.out' must be scalar",
+    fixed = TRUE
+  )
   expect_error(chunks(from = 1, to = 5, by = 0), "'by' must be > 0")
   expect_error(chunks(from = 1, to = 5, by = 1:2), "'by' must be scalar")
 })
