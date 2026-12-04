@@ -356,6 +356,7 @@ patrick::with_parameters_test_that(
     withr::with_seed(1L, {
       w <- bitwhich(n, as.integer(sign(x)) * sample(n, abs(x), TRUE))
       rng <- quicksort2(sample(n, 2L, TRUE))
+      i_elem <- sample(n, 1L)
     })
     l <- as.logical(w)
     b <- as.bit(l)
@@ -385,17 +386,16 @@ patrick::with_parameters_test_that(
       expect_identical(w2, as.bitwhich(l2))
     }
 
-    i <- sample(n, 1L)
-    v <- l[[i]]
-    expect_identical(b[[i]], v, ignore_attr = "vmode")
-    expect_identical(w[[i]], v, ignore_attr = "vmode")
+    v <- l[[i_elem]]
+    expect_identical(b[[i_elem]], v, ignore_attr = "vmode")
+    expect_identical(w[[i_elem]], v, ignore_attr = "vmode")
     l2 <- l
-    l2[[i]] <- !v
+    l2[[i_elem]] <- !v
     b2 <- b
-    b2[[i]] <- !v
+    b2[[i_elem]] <- !v
     expect_identical(b2, as.bit(l2))
     w2 <- w
-    w2[[i]] <- !v
+    w2[[i_elem]] <- !v
     expect_identical(w2, as.bitwhich(l2))
   },
   .cases = subscript_cases
