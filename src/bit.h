@@ -8,7 +8,6 @@ SEXP R_bit_and(SEXP b1_, SEXP b2_, SEXP ret_);
 SEXP R_bit_any(SEXP b_, SEXP range_);
 SEXP R_bit_anyDuplicated(SEXP b_, SEXP i_, SEXP range_, SEXP na_rm_);
 SEXP R_bit_as_hi(SEXP b_, SEXP range_, SEXP offset_);
-SEXP R_bit_done(void);
 SEXP R_bit_duplicated(SEXP b_, SEXP i_, SEXP range_, SEXP ret_, SEXP na_rm_);
 SEXP R_bit_equal(SEXP b1_, SEXP b2_, SEXP ret_);
 SEXP R_bit_extract(SEXP b_, SEXP i_);
