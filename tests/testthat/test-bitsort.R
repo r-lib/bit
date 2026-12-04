@@ -512,3 +512,18 @@ patrick::with_parameters_test_that(
     empty_na = list(x = integer(), y = NA_integer_)
   )
 )
+
+patrick::with_parameters_test_that(
+  "bit setops handle NA with disjoint non-NA ranges (#76):",
+  {
+    x <- if (x_na) c(1L, NA_integer_, 2L, 1L) else c(1L, 2L, 1L)
+    y <- if (y_na) c(10L, NA_integer_, 11L, 10L) else c(10L, 11L, 10L)
+
+    expect_identical(bit_union(x, y), union(x, y))
+    expect_identical(bit_intersect(x, y), intersect(x, y))
+    expect_identical(bit_setdiff(x, y), setdiff(x, y))
+    expect_identical(bit_symdiff(x, y), symdiff(x, y))
+    expect_identical(bit_setequal(x, y), setequal(x, y))
+  },
+  .cases = expand.grid(x_na = c(FALSE, TRUE), y_na = c(FALSE, TRUE))
+)
