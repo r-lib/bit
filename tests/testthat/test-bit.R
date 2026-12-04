@@ -175,8 +175,7 @@ patrick::with_parameters_test_that(
   {
     l <- c(i, j, k)
     if (m > 0L) {
-      set.seed(m)
-      l <- sample(l, 3L * .BITS, TRUE)
+      l <- withr::with_seed(m, sample(l, 3L * .BITS, TRUE))
     }
     expect_identical(as.logical(as.bit(l)), l)
     expect_identical(as.logical(as.bitwhich(l)), l)
@@ -194,15 +193,17 @@ patrick::with_parameters_test_that(
 patrick::with_parameters_test_that(
   "coercions work across lengths 0..3*.BITS:",
   {
-    set.seed(k + 1L)
-    l <- sample(c(FALSE, TRUE), k, TRUE)
+    withr::with_seed(k + 1L, {
+      l <- sample(c(FALSE, TRUE), k, TRUE)
+      l_na <- sample(c(NA, FALSE, TRUE), k, TRUE)
+      i <- sample(-2:2, k, TRUE)
+    })
     expect_identical(as.logical(as.bit(l)), l)
     expect_identical(as.logical(as.bit(as.bit(l))), l)
     expect_identical(as.logical(as.bit(as.bitwhich(l))), l)
     expect_identical(as.logical(as.bitwhich(as.bit(l))), l)
     expect_identical(as.logical(as.bitwhich(as.bitwhich(l))), l)
 
-    l_na <- sample(c(NA, FALSE, TRUE), k, TRUE)
     b <- as.bit(l_na)
     expect_identical(as.bit(as.bit(l_na)), b)
     expect_identical(as.bit(as.bit(as.bit(l_na))), b)
@@ -210,7 +211,6 @@ patrick::with_parameters_test_that(
     expect_identical(as.bit(as.bitwhich(as.bit(l_na))), b)
     expect_identical(as.bit(as.bitwhich(as.bitwhich(l_na))), b)
 
-    i <- sample(-2:2, k, TRUE)
     expect_identical(as.logical(as.bit(i)), as.logical(i))
     expect_identical(as.logical(as.bitwhich(i)), as.logical(i))
     d <- as.double(i)
@@ -231,9 +231,10 @@ patrick::with_parameters_test_that(
   "boolean operations work:",
   {
     fx <- function(x, n) as.integer(sign(x)) * sample(n, abs(x))
-    set.seed(1)
-    w1 <- bitwhich(n, fx(x1, n))
-    w2 <- bitwhich(n, fx(x2, n))
+    withr::with_seed(1L, {
+      w1 <- bitwhich(n, fx(x1, n))
+      w2 <- bitwhich(n, fx(x2, n))
+    })
     l1 <- as.logical(w1)
     l2 <- as.logical(w2)
     b1 <- as.bit(l1)
@@ -304,17 +305,18 @@ subscript_index_cases <- local({
 patrick::with_parameters_test_that(
   "subscript [ and [<- work for logical, integer, and which indices:",
   {
-    set.seed(1)
-    w <- bitwhich(n, as.integer(sign(x)) * sample(n, abs(x), TRUE))
+    withr::with_seed(1L, {
+      w <- bitwhich(n, as.integer(sign(x)) * sample(n, abs(x), TRUE))
+      i <- switch(
+        idx_type,
+        "FALSE" = FALSE,
+        "TRUE" = TRUE,
+        integer = as.integer(sign(j)) * sample(0:n, abs(j), FALSE),
+        which = as.which(as.integer(sign(j)) * sample(0:n, abs(j), FALSE), maxindex = n)
+      )
+    })
     l <- as.logical(w)
     b <- as.bit(l)
-    i <- switch(
-      idx_type,
-      "FALSE" = FALSE,
-      "TRUE" = TRUE,
-      integer = as.integer(sign(j)) * sample(0:n, abs(j), FALSE),
-      which = as.which(as.integer(sign(j)) * sample(0:n, abs(j), FALSE), maxindex = n)
-    )
 
     v <- l[i]
     expect_identical(b[i], v, ignore_attr = "vmode")
@@ -351,12 +353,13 @@ subscript_cases <- local({
 patrick::with_parameters_test_that(
   "subscript operations work for ri and [[:",
   {
-    set.seed(1)
-    w <- bitwhich(n, as.integer(sign(x)) * sample(n, abs(x), TRUE))
+    withr::with_seed(1L, {
+      w <- bitwhich(n, as.integer(sign(x)) * sample(n, abs(x), TRUE))
+      rng <- quicksort2(sample(n, 2L, TRUE))
+    })
     l <- as.logical(w)
     b <- as.bit(l)
 
-    rng <- quicksort2(sample(n, 2L, TRUE))
     i <- ri(rng[1L], rng[2L], n)
     i2 <- i[1L]:i[2L]
     v <- l[i2]

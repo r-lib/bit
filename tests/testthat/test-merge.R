@@ -101,9 +101,10 @@ patrick::with_parameters_test_that(
 patrick::with_parameters_test_that(
   "reversed merging is OK (without NAs):",
   {
-    set.seed(i)
-    x <- sort.int(sample(9L, replace = TRUE), na.last = FALSE, method = "quick")
-    y <- sort.int(sample(9L, replace = TRUE), na.last = FALSE, method = "quick")
+    withr::with_seed(i, {
+      x <- sort.int(sample(9L, replace = TRUE), na.last = FALSE, method = "quick")
+      y <- sort.int(sample(9L, replace = TRUE), na.last = FALSE, method = "quick")
+    })
     rx <- if (revx) rev(-x) else x
     ry <- if (revy) rev(-y) else y
     expect_identical(
@@ -153,8 +154,11 @@ patrick::with_parameters_test_that(
     x <- seq_len(nx)
     rx <- if (revx) rev(-x) else x
     rnx <- if (revx) c(-nx, -1L) else c(1L, nx)
-    set.seed(i)
-    y <- sort.int(sample(nx, replace = TRUE), na.last = FALSE, method = "quick")
+    y <- sort.int(
+      withr::with_seed(i, sample(nx, replace = TRUE)),
+      na.last = FALSE,
+      method = "quick"
+    )
     ry <- if (revy) rev(-y) else y
     expect_identical(
       merge_rangesect(rnx, ry, revx = revx, revy = revy),

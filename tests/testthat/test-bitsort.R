@@ -14,9 +14,8 @@ bitsort_test_input <- function(num, na) {
     two_na = c(NA_integer_, NA_integer_)
   )
   x <- c(nums[[num]], nas[[na]])
-  set.seed(1)
   if (length(x) > 1L) {
-    x <- sample(x)
+    x <- withr::with_seed(1L, sample(x))
   }
   x
 }
@@ -104,7 +103,7 @@ patrick::with_parameters_test_that(
 )
 
 make_napos_sample <- function(s, napos, has.dup, n = 6L) {
-  set.seed(s)
+  withr::local_seed(s)
   x <- 2L * sample(n, replace = TRUE)
   if (napos == -1L) {
     y <- c(NA_integer_, x)
