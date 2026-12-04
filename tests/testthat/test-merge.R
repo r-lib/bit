@@ -353,3 +353,35 @@ patrick::with_parameters_test_that(
   expect_error(match.fun(fn)(1:2, 1:2, method = "bad"), "illegal method"),
   fn = c("merge_setdiff", "merge_symdiff", "merge_intersect", "merge_setequal")
 )
+
+patrick::with_parameters_test_that(
+  "merge_setequal() works for unique and exact methods across revx/revy:",
+  {
+    x <- c(1L, 2L, 2L, 3L)
+    y_uniq <- c(1L, 2L, 3L)
+    y_diff <- c(1L, 2L, 4L)
+    y_diff_eqlen <- c(1L, 2L, 2L, 4L)
+    y_short <- c(1L, 2L)
+
+    rx <- if (revx) merge_rev(x) else x
+    ry_same <- if (revy) merge_rev(x) else x
+    ry_uniq <- if (revy) merge_rev(y_uniq) else y_uniq
+    ry_diff <- if (revy) merge_rev(y_diff) else y_diff
+    ry_diff_eqlen <- if (revy) merge_rev(y_diff_eqlen) else y_diff_eqlen
+    ry_short <- if (revy) merge_rev(y_short) else y_short
+
+    expect_true(merge_setequal(rx, ry_same, revx = revx, revy = revy, method = "unique"))
+    expect_true(merge_setequal(rx, ry_uniq, revx = revx, revy = revy, method = "unique"))
+    expect_false(merge_setequal(rx, ry_diff, revx = revx, revy = revy, method = "unique"))
+    expect_false(merge_setequal(rx, ry_short, revx = revx, revy = revy, method = "unique"))
+    expect_true(merge_setequal(integer(), integer(), revx = revx, revy = revy, method = "unique"))
+    expect_false(merge_setequal(rx, integer(), revx = revx, revy = revy, method = "unique"))
+
+    expect_true(merge_setequal(rx, ry_same, revx = revx, revy = revy, method = "exact"))
+    expect_false(merge_setequal(rx, ry_uniq, revx = revx, revy = revy, method = "exact"))
+    expect_false(merge_setequal(rx, ry_diff, revx = revx, revy = revy, method = "exact"))
+    expect_false(merge_setequal(rx, ry_diff_eqlen, revx = revx, revy = revy, method = "exact"))
+    expect_true(merge_setequal(integer(), integer(), revx = revx, revy = revy, method = "exact"))
+  },
+  .cases = expand.grid(revx = c(FALSE, TRUE), revy = c(FALSE, TRUE))
+)
