@@ -7,8 +7,8 @@
 .BITS
 }
 \description{
-Number of bits stored per integer word in \code{\link[=bit]{bit()}} vectors (\code{32L}), matching
-\code{BITS} in \code{src/bit.c}.
+Number of bits stored per integer word in \code{\link[=bit]{bit()}} vectors
+(\code{32L}), matching \code{BITS} in \code{src/bit.c}.
 }
 \seealso{
 \code{\link[=bit]{bit()}}

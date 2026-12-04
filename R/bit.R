@@ -7,8 +7,8 @@
 
 #' Bit word size
 #'
-#' Number of bits stored per integer word in [bit()] vectors (`32L`), matching
-#' `BITS` in `src/bit.c`.
+#' Number of bits stored per integer word in [bit()] vectors
+#' (\code{`r deparse(.BITS)`}), matching `BITS` in `src/bit.c`.
 #'
 #' @author Jens Oehlschlägel
 #' @seealso [bit()]
