@@ -7,6 +7,8 @@
 # Last changed: 2007-11-29
 */
 
+#include <string.h>
+
 #include <R.h>
 #include <Rinternals.h>
 
@@ -16,189 +18,150 @@ SEXP R_first_zero(SEXP x)
   int i;
   int n = LENGTH(x);
   const int *p = INTEGER_RO(x);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(INTSXP, 1) );
-  INTEGER(ret_)[0] = 0;
-  if (n){
-    for (i=0;i<n;i++){
-      if (p[i]==0){
-        INTEGER(ret_)[0] = i + 1;
-        break;
-      }
+  for (i = 0; i < n; i++) {
+    if (p[i] == 0) {
+      return ScalarInteger(i + 1);
     }
   }
-  UNPROTECT(1);
-  return ret_;
+  return ScalarInteger(0);
 }
 
 SEXP R_int_is_asc_none(SEXP x)
 {
-  Rboolean status=TRUE;
+  Rboolean status = TRUE;
   int i;
   int n = LENGTH(x);
   const int *p = INTEGER_RO(x);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(LGLSXP, 1) );
 
-  if (n){
-    for (i=1;i<n;i++){
-      if(p[i]<p[i-1]){
-        status = FALSE;
-        break;
-      }
+  for (i = 1; i < n; i++) {
+    if (p[i] < p[i - 1]) {
+      status = FALSE;
+      break;
     }
   }
 
-  INTEGER(ret_)[0] = status;
-  UNPROTECT(1);
-  return ret_;
+  return ScalarLogical(status);
 }
 
 SEXP R_int_is_asc_skip(SEXP x)
 {
-  Rboolean status=TRUE;
-  int i, last=NA_INTEGER; // assignment to keep compiler quiet
+  Rboolean status = TRUE;
+  int i, last = NA_INTEGER; // assignment to keep compiler quiet
   int n = LENGTH(x);
   const int *p = INTEGER_RO(x);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(LGLSXP, 1) );
 
-  if (n){
-    for (i=0;i<n;i++){
-      if (p[i]!=NA_INTEGER){
-        last = p[i];
+  for (i = 0; i < n; i++) {
+    if (p[i] != NA_INTEGER) {
+      last = p[i];
+      break;
+    }
+  }
+  for (i++; i < n; i++) {
+    if (p[i] != NA_INTEGER) {
+      if (p[i] < last) {
+        status = FALSE;
         break;
       }
-    }
-    for (i++;i<n;i++){
-      if (p[i]!=NA_INTEGER){
-        if (p[i]<last){
-          status = FALSE;
-          break;
-        }
-        last = p[i];
-      }
+      last = p[i];
     }
   }
 
-  INTEGER(ret_)[0] = status;
-  UNPROTECT(1);
-  return ret_;
+  return ScalarLogical(status);
 }
 
 
 SEXP R_int_is_asc_break(SEXP x)
 {
-  Rboolean status=TRUE;
+  Rboolean status = TRUE;
   int i;
   int n = LENGTH(x);
   const int *p = INTEGER_RO(x);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(LGLSXP, 1) );
 
-  if (n){
-    if (p[0]==NA_INTEGER){
-      status=NA_LOGICAL;
-    }else{
-      for (i=1;i<n;i++){
-        if (p[i]==NA_INTEGER){
+  if (n) {
+    if (p[0] == NA_INTEGER) {
+      status = NA_LOGICAL;
+    } else {
+      for (i = 1; i < n; i++) {
+        if (p[i] == NA_INTEGER) {
           status = NA_LOGICAL;
           break;
-        }else if (p[i]<p[i-1]){
+        } else if (p[i] < p[i - 1]) {
           status = FALSE;
         }
       }
     }
   }
 
-  INTEGER(ret_)[0] = status;
-  UNPROTECT(1);
-  return ret_;
+  return ScalarLogical(status);
 }
 
 SEXP R_int_is_desc_none(SEXP x)
 {
-  Rboolean status=TRUE;
+  Rboolean status = TRUE;
   int i;
   int n = LENGTH(x);
   const int *p = INTEGER_RO(x);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(LGLSXP, 1) );
 
-  if (n){
-    for (i=1;i<n;i++){
-      if (p[i]>p[i-1]){
-        status = FALSE;
-        break;
-      }
+  for (i = 1; i < n; i++) {
+    if (p[i] > p[i - 1]) {
+      status = FALSE;
+      break;
     }
   }
 
-  INTEGER(ret_)[0] = status;
-  UNPROTECT(1);
-  return ret_;
+  return ScalarLogical(status);
 }
 
 SEXP R_int_is_desc_skip(SEXP x)
 {
-  Rboolean status=TRUE;
-  int i, last=NA_INTEGER; // assignment to keep compiler quiet
+  Rboolean status = TRUE;
+  int i, last = NA_INTEGER; // assignment to keep compiler quiet
   int n = LENGTH(x);
   const int *p = INTEGER_RO(x);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(LGLSXP, 1) );
 
-  if (n){
-    for (i=0;i<n;i++){
-      if (p[i]!=NA_INTEGER){
-        last = p[i];
+  for (i = 0; i < n; i++) {
+    if (p[i] != NA_INTEGER) {
+      last = p[i];
+      break;
+    }
+  }
+  for (i++; i < n; i++) {
+    if (p[i] != NA_INTEGER) {
+      if (p[i] > last) {
+        status = FALSE;
         break;
       }
-    }
-    for (i++;i<n;i++){
-      if (p[i]!=NA_INTEGER){
-        if (p[i]>last){
-          status = FALSE;
-          break;
-        }
-        last = p[i];
-      }
+      last = p[i];
     }
   }
 
-  INTEGER(ret_)[0] = status;
-  UNPROTECT(1);
-  return ret_;
+  return ScalarLogical(status);
 }
 
 
 SEXP R_int_is_desc_break(SEXP x)
 {
-  Rboolean status=TRUE;
+  Rboolean status = TRUE;
   int i;
   int n = LENGTH(x);
   const int *p = INTEGER_RO(x);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(LGLSXP, 1) );
 
-  if (n){
-    if (p[0]==NA_INTEGER){
-      status=NA_LOGICAL;
-    }else{
-      for (i=1;i<n;i++){
-        if (p[i]==NA_INTEGER){
+  if (n) {
+    if (p[0] == NA_INTEGER) {
+      status = NA_LOGICAL;
+    } else {
+      for (i = 1; i < n; i++) {
+        if (p[i] == NA_INTEGER) {
           status = NA_LOGICAL;
           break;
-        }else if (p[i]>p[i-1]){
+        } else if (p[i] > p[i - 1]) {
           status = FALSE;
         }
       }
     }
   }
 
-  INTEGER(ret_)[0] = status;
-  UNPROTECT(1);
-  return ret_;
+  return ScalarLogical(status);
 }
 
 
@@ -218,20 +181,18 @@ SEXP R_int_rle(SEXP x_)
   int *val, *len, *values, *lengths;
   SEXP ret_, lengths_, values_, names_, class_;
 
-  val = R_Calloc(n2, int);
-  len = R_Calloc(n2, int);
+  val = (int *) R_alloc(n2, sizeof(int));
+  len = (int *) R_alloc(n2, sizeof(int));
   lv = x[0];
   ln = 1;
-  for (i=1;i<n;i++){
-    if (x[i]==lv){
+  for (i = 1; i < n; i++) {
+    if (x[i] == lv) {
       ln++;
-    }else{
+    } else {
       val[c] = lv;
       len[c] = ln;
       c++;
-      if (c==n2){
-        R_Free(val);
-        R_Free(len);
+      if (c == n2) {
         return R_NilValue;
       }
       lv = x[i];
@@ -241,16 +202,12 @@ SEXP R_int_rle(SEXP x_)
   val[c] = lv;
   len[c] = ln;
   c++;
-  PROTECT( values_ = allocVector(INTSXP, c) );
+  PROTECT(values_ = allocVector(INTSXP, c));
   values = INTEGER(values_);
-  for (i=0;i<c;i++)
-    values[i] = val[i];
-  R_Free(val);
-  PROTECT( lengths_ = allocVector(INTSXP, c) );
+  memcpy(values, val, (size_t) c * sizeof(int));
+  PROTECT(lengths_ = allocVector(INTSXP, c));
   lengths = INTEGER(lengths_);
-  for (i=0;i<c;i++)
-    lengths[i] = len[i];
-  R_Free(len);
+  memcpy(lengths, len, (size_t) c * sizeof(int));
 
   PROTECT( ret_ = allocVector(VECSXP, 2) );
   PROTECT( names_ = allocVector(STRSXP, 2));
