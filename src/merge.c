@@ -5,56 +5,543 @@
 # Provided 'as is', use at your own risk
 */
 
+#include <stdbool.h>
 #include <stdlib.h> // abs
 #include <string.h> // strcmp
 
+#include <R.h>
+#include <Rinternals.h>
+
 #include "merge.h"
 
-#define REV_A
-#define REV_B
-#include "merge.c.h"
-#include "range.c.h"
+// Iterator helpers for sorted integer vectors (forward or negated-reversed)
 
-#undef REV_A
-#include "merge.c.h"
-#include "range.c.h"
+static inline int vec_init(int n, bool rev) {
+  return rev ? n - 1 : 0;
+}
 
-#define REV_A
-#undef REV_B
-#include "merge.c.h"
-#include "range.c.h"
+static inline int vec_step(bool rev) {
+  return rev ? -1 : 1;
+}
 
-#undef REV_A
-#include "merge.c.h"
-#include "range.c.h"
+static inline bool vec_still(int i, int n, bool rev) {
+  return rev ? i >= 0 : i < n;
+}
 
-SEXP R_merge_rev(SEXP x_){
+static inline int vec_val(const int *a, int i, bool rev) {
+  return rev ? -a[i] : a[i];
+}
+
+static inline int vec_pos1(int i, int n, bool rev) {
+  return rev ? n - i : i + 1;
+}
+
+static inline int vec_next_unique(const int *a, int n, int i, bool rev) {
+  int step = vec_step(rev);
+  int cur = a[i];
+  i += step;
+  while (vec_still(i, n, rev) && a[i] == cur) {
+    i += step;
+  }
+  return i;
+}
+
+static inline int vec_append_unique(const int *a, int n, int i, bool rev, int *c, int ic) {
+  while (vec_still(i, n, rev)) {
+    c[ic++] = vec_val(a, i, rev);
+    i = vec_next_unique(a, n, i, rev);
+  }
+  return ic;
+}
+
+// Iterator helpers for inclusive integer ranges ra[0]..ra[1]
+
+static inline int rng_init(const int *ra, bool rev) {
+  return rev ? ra[1] : ra[0];
+}
+
+static inline bool rng_still(int i, const int *ra, bool rev) {
+  return rev ? i >= ra[0] : i <= ra[1];
+}
+
+static inline int rng_val(int i, bool rev) {
+  return rev ? -i : i;
+}
+
+// Unary merge helpers
+
+static inline int merge_unique_impl(const int *a, int na, int *c, bool rev_a) {
+  return vec_append_unique(a, na, vec_init(na, rev_a), rev_a, c, 0);
+}
+
+static inline void merge_duplicated_impl(const int *a, int na, int *c, bool rev_a) {
+  int ia = vec_init(na, rev_a);
+  int step = vec_step(rev_a);
+  int ic = 0;
+  while (vec_still(ia, na, rev_a)) {
+    int last = a[ia];
+    c[ic++] = FALSE;
+    ia += step;
+    while (vec_still(ia, na, rev_a) && a[ia] == last) {
+      c[ic++] = TRUE;
+      ia += step;
+    }
+  }
+}
+
+static inline Rboolean merge_anyDuplicated_impl(const int *a, int na, bool rev_a) {
+  int ia = vec_init(na, rev_a);
+  int step = vec_step(rev_a);
+  while (vec_still(ia, na, rev_a)) {
+    int last = a[ia];
+    ia += step;
+    if (vec_still(ia, na, rev_a) && a[ia] == last) {
+      return TRUE;
+    }
+  }
+  return FALSE;
+}
+
+static inline int merge_sumDuplicated_impl(const int *a, int na, bool rev_a) {
+  int ia = vec_init(na, rev_a);
+  int step = vec_step(rev_a);
+  int ic = 0;
+  while (vec_still(ia, na, rev_a)) {
+    int last = a[ia];
+    ia += step;
+    while (vec_still(ia, na, rev_a) && a[ia] == last) {
+      ic++;
+      ia += step;
+    }
+  }
+  return ic;
+}
+
+// Binary merge helpers
+
+static inline void merge_match_impl(
+    const int *a, int na, const int *b, int nb, int *c, int nomatch,
+    bool rev_a, bool rev_b) {
+  int ia = vec_init(na, rev_a), ib = vec_init(nb, rev_b), ic = 0;
+  int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
+  while (vec_still(ia, na, rev_a) && vec_still(ib, nb, rev_b)) {
+    int va = vec_val(a, ia, rev_a), vb = vec_val(b, ib, rev_b);
+    if (vb < va) {
+      ib += step_b;
+    } else {
+      c[ic++] = (va < vb) ? nomatch : vec_pos1(ib, nb, rev_b);
+      ia += step_a;
+    }
+  }
+  while (vec_still(ia, na, rev_a)) {
+    c[ic++] = nomatch;
+    ia += step_a;
+  }
+}
+
+static inline void merge_membership_impl(
+    const int *a, int na, const int *b, int nb, int *c,
+    bool rev_a, bool rev_b, bool invert) {
+  int ia = vec_init(na, rev_a), ib = vec_init(nb, rev_b), ic = 0;
+  int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
+  int hit = invert ? FALSE : TRUE;
+  int miss = invert ? TRUE : FALSE;
+  while (vec_still(ia, na, rev_a) && vec_still(ib, nb, rev_b)) {
+    int va = vec_val(a, ia, rev_a), vb = vec_val(b, ib, rev_b);
+    if (vb < va) {
+      ib += step_b;
+    } else {
+      c[ic++] = (va < vb) ? miss : hit;
+      ia += step_a;
+    }
+  }
+  while (vec_still(ia, na, rev_a)) {
+    c[ic++] = miss;
+    ia += step_a;
+  }
+}
+
+// Classical stable merge: takes from a instead of b in case of ties
+static inline void merge_union_all_impl(
+    const int *a, int na, const int *b, int nb, int *c,
+    bool rev_a, bool rev_b) {
+  int ia = vec_init(na, rev_a), ib = vec_init(nb, rev_b), ic = 0;
+  int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
+  while (vec_still(ia, na, rev_a) && vec_still(ib, nb, rev_b)) {
+    int va = vec_val(a, ia, rev_a), vb = vec_val(b, ib, rev_b);
+    if (vb < va) {
+      c[ic++] = vb;
+      ib += step_b;
+    } else {
+      c[ic++] = va;
+      ia += step_a;
+    }
+  }
+  while (vec_still(ia, na, rev_a)) {
+    c[ic++] = vec_val(a, ia, rev_a);
+    ia += step_a;
+  }
+  while (vec_still(ib, nb, rev_b)) {
+    c[ic++] = vec_val(b, ib, rev_b);
+    ib += step_b;
+  }
+}
+
+void int_merge_union_all(const int *a, int na, const int *b, int nb, int *c) {
+  merge_union_all_impl(a, na, b, nb, c, false, false);
+}
+
+static inline int merge_union_exact_impl(
+    const int *a, int na, const int *b, int nb, int *c,
+    bool rev_a, bool rev_b) {
+  int ia = vec_init(na, rev_a), ib = vec_init(nb, rev_b), ic = 0;
+  int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
+  while (vec_still(ia, na, rev_a) && vec_still(ib, nb, rev_b)) {
+    int va = vec_val(a, ia, rev_a), vb = vec_val(b, ib, rev_b);
+    if (vb < va) {
+      c[ic++] = vb;
+      ib += step_b;
+    } else {
+      c[ic++] = va;
+      ia += step_a;
+      if (va == vb) {
+        ib += step_b;
+      }
+    }
+  }
+  while (vec_still(ia, na, rev_a)) {
+    c[ic++] = vec_val(a, ia, rev_a);
+    ia += step_a;
+  }
+  while (vec_still(ib, nb, rev_b)) {
+    c[ic++] = vec_val(b, ib, rev_b);
+    ib += step_b;
+  }
+  return ic;
+}
+
+static inline int merge_union_unique_impl(
+    const int *a, int na, const int *b, int nb, int *c,
+    bool rev_a, bool rev_b) {
+  int ia = vec_init(na, rev_a), ib = vec_init(nb, rev_b), ic = 0;
+  while (vec_still(ia, na, rev_a) && vec_still(ib, nb, rev_b)) {
+    int va = vec_val(a, ia, rev_a), vb = vec_val(b, ib, rev_b);
+    if (vb < va) {
+      c[ic++] = vb;
+      ib = vec_next_unique(b, nb, ib, rev_b);
+    } else {
+      c[ic++] = va;
+      ia = vec_next_unique(a, na, ia, rev_a);
+      if (va == vb) {
+        ib = vec_next_unique(b, nb, ib, rev_b);
+      }
+    }
+  }
+  ic = vec_append_unique(a, na, ia, rev_a, c, ic);
+  ic = vec_append_unique(b, nb, ib, rev_b, c, ic);
+  return ic;
+}
+
+static inline int merge_setdiff_exact_impl(
+    const int *a, int na, const int *b, int nb, int *c,
+    bool rev_a, bool rev_b) {
+  int ia = vec_init(na, rev_a), ib = vec_init(nb, rev_b), ic = 0;
+  int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
+  while (vec_still(ia, na, rev_a) && vec_still(ib, nb, rev_b)) {
+    int va = vec_val(a, ia, rev_a), vb = vec_val(b, ib, rev_b);
+    if (va < vb) {
+      c[ic++] = va;
+      ia += step_a;
+    } else if (vb < va) {
+      ib += step_b;
+    } else {
+      ia += step_a;
+      ib += step_b;
+    }
+  }
+  while (vec_still(ia, na, rev_a)) {
+    c[ic++] = vec_val(a, ia, rev_a);
+    ia += step_a;
+  }
+  return ic;
+}
+
+static inline int merge_setdiff_unique_impl(
+    const int *a, int na, const int *b, int nb, int *c,
+    bool rev_a, bool rev_b) {
+  int ia = vec_init(na, rev_a), ib = vec_init(nb, rev_b), ic = 0;
+  while (vec_still(ia, na, rev_a) && vec_still(ib, nb, rev_b)) {
+    int va = vec_val(a, ia, rev_a), vb = vec_val(b, ib, rev_b);
+    if (va < vb) {
+      c[ic++] = va;
+      ia = vec_next_unique(a, na, ia, rev_a);
+    } else if (vb < va) {
+      ib = vec_next_unique(b, nb, ib, rev_b);
+    } else {
+      ia = vec_next_unique(a, na, ia, rev_a);
+      ib = vec_next_unique(b, nb, ib, rev_b);
+    }
+  }
+  return vec_append_unique(a, na, ia, rev_a, c, ic);
+}
+
+static inline int merge_setequal_exact_impl(
+    const int *a, int na, const int *b, int nb,
+    bool rev_a, bool rev_b) {
+  if (na != nb) {
+    return FALSE;
+  }
+  int ia = vec_init(na, rev_a), ib = vec_init(nb, rev_b);
+  int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
+  while (vec_still(ia, na, rev_a)) {
+    if (vec_val(a, ia, rev_a) != vec_val(b, ib, rev_b)) {
+      return FALSE;
+    }
+    ia += step_a;
+    ib += step_b;
+  }
+  return TRUE;
+}
+
+static inline int merge_setequal_unique_impl(
+    const int *a, int na, const int *b, int nb,
+    bool rev_a, bool rev_b) {
+  int ia = vec_init(na, rev_a), ib = vec_init(nb, rev_b);
+  while (vec_still(ia, na, rev_a) && vec_still(ib, nb, rev_b)) {
+    if (vec_val(a, ia, rev_a) != vec_val(b, ib, rev_b)) {
+      return FALSE;
+    }
+    ia = vec_next_unique(a, na, ia, rev_a);
+    ib = vec_next_unique(b, nb, ib, rev_b);
+  }
+  return !vec_still(ia, na, rev_a) && !vec_still(ib, nb, rev_b);
+}
+
+static inline int merge_intersect_exact_impl(
+    const int *a, int na, const int *b, int nb, int *c,
+    bool rev_a, bool rev_b) {
+  int ia = vec_init(na, rev_a), ib = vec_init(nb, rev_b), ic = 0;
+  int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
+  while (vec_still(ia, na, rev_a) && vec_still(ib, nb, rev_b)) {
+    int va = vec_val(a, ia, rev_a), vb = vec_val(b, ib, rev_b);
+    if (vb < va) {
+      ib += step_b;
+    } else if (va < vb) {
+      ia += step_a;
+    } else {
+      c[ic++] = va;
+      ia += step_a;
+      ib += step_b;
+    }
+  }
+  return ic;
+}
+
+static inline int merge_intersect_unique_impl(
+    const int *a, int na, const int *b, int nb, int *c,
+    bool rev_a, bool rev_b) {
+  int ia = vec_init(na, rev_a), ib = vec_init(nb, rev_b), ic = 0;
+  while (vec_still(ia, na, rev_a) && vec_still(ib, nb, rev_b)) {
+    int va = vec_val(a, ia, rev_a), vb = vec_val(b, ib, rev_b);
+    if (vb < va) {
+      ib = vec_next_unique(b, nb, ib, rev_b);
+    } else if (va < vb) {
+      ia = vec_next_unique(a, na, ia, rev_a);
+    } else {
+      c[ic++] = va;
+      ia = vec_next_unique(a, na, ia, rev_a);
+      ib = vec_next_unique(b, nb, ib, rev_b);
+    }
+  }
+  return ic;
+}
+
+static inline int merge_symdiff_exact_impl(
+    const int *a, int na, const int *b, int nb, int *c,
+    bool rev_a, bool rev_b) {
+  int ia = vec_init(na, rev_a), ib = vec_init(nb, rev_b), ic = 0;
+  int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
+  while (vec_still(ia, na, rev_a) && vec_still(ib, nb, rev_b)) {
+    int va = vec_val(a, ia, rev_a), vb = vec_val(b, ib, rev_b);
+    if (vb < va) {
+      c[ic++] = vb;
+      ib += step_b;
+    } else if (va < vb) {
+      c[ic++] = va;
+      ia += step_a;
+    } else {
+      ia += step_a;
+      ib += step_b;
+    }
+  }
+  while (vec_still(ia, na, rev_a)) {
+    c[ic++] = vec_val(a, ia, rev_a);
+    ia += step_a;
+  }
+  while (vec_still(ib, nb, rev_b)) {
+    c[ic++] = vec_val(b, ib, rev_b);
+    ib += step_b;
+  }
+  return ic;
+}
+
+static inline int merge_symdiff_unique_impl(
+    const int *a, int na, const int *b, int nb, int *c,
+    bool rev_a, bool rev_b) {
+  int ia = vec_init(na, rev_a), ib = vec_init(nb, rev_b), ic = 0;
+  while (vec_still(ia, na, rev_a) && vec_still(ib, nb, rev_b)) {
+    int va = vec_val(a, ia, rev_a), vb = vec_val(b, ib, rev_b);
+    if (vb < va) {
+      c[ic++] = vb;
+      ib = vec_next_unique(b, nb, ib, rev_b);
+    } else if (va < vb) {
+      c[ic++] = va;
+      ia = vec_next_unique(a, na, ia, rev_a);
+    } else {
+      ia = vec_next_unique(a, na, ia, rev_a);
+      ib = vec_next_unique(b, nb, ib, rev_b);
+    }
+  }
+  ic = vec_append_unique(a, na, ia, rev_a, c, ic);
+  ic = vec_append_unique(b, nb, ib, rev_b, c, ic);
+  return ic;
+}
+
+// Range merge helpers (first argument is inclusive range ra[0]..ra[1])
+
+static inline int merge_firstin_impl(
+    const int *ra, const int *b, int nb,
+    bool rev_a, bool rev_b) {
+  int ia = rng_init(ra, rev_a), ib = vec_init(nb, rev_b);
+  int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
+  while (rng_still(ia, ra, rev_a) && vec_still(ib, nb, rev_b)) {
+    int va = rng_val(ia, rev_a), vb = vec_val(b, ib, rev_b);
+    if (va < vb) {
+      ia += step_a;
+    } else if (vb < va) {
+      ib += step_b;
+    } else {
+      return va;
+    }
+  }
+  return NA_INTEGER;
+}
+
+static inline int merge_firstnotin_impl(
+    const int *ra, const int *b, int nb,
+    bool rev_a, bool rev_b) {
+  int ia = rng_init(ra, rev_a), ib = vec_init(nb, rev_b);
+  int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
+  while (rng_still(ia, ra, rev_a) && vec_still(ib, nb, rev_b)) {
+    int va = rng_val(ia, rev_a), vb = vec_val(b, ib, rev_b);
+    if (va < vb) {
+      return va;
+    }
+    if (vb < va) {
+      ib += step_b;
+    } else {
+      ia += step_a;
+      ib += step_b;
+    }
+  }
+  return rng_still(ia, ra, rev_a) ? rng_val(ia, rev_a) : NA_INTEGER;
+}
+
+static inline int merge_rangesect_impl(
+    const int *ra, const int *b, int nb, int *c,
+    bool rev_a, bool rev_b) {
+  int ia = rng_init(ra, rev_a), ib = vec_init(nb, rev_b), ic = 0;
+  int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
+  while (rng_still(ia, ra, rev_a) && vec_still(ib, nb, rev_b)) {
+    int va = rng_val(ia, rev_a), vb = vec_val(b, ib, rev_b);
+    if (va < vb) {
+      ia += step_a;
+    } else if (vb < va) {
+      ib += step_b;
+    } else {
+      c[ic++] = va;
+      ia += step_a;
+      ib += step_b;
+    }
+  }
+  return ic;
+}
+
+static inline int merge_rangediff_impl(
+    const int *ra, const int *b, int nb, int *c,
+    bool rev_a, bool rev_b) {
+  int ia = rng_init(ra, rev_a), ib = vec_init(nb, rev_b), ic = 0;
+  int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
+  while (rng_still(ia, ra, rev_a) && vec_still(ib, nb, rev_b)) {
+    int va = rng_val(ia, rev_a), vb = vec_val(b, ib, rev_b);
+    if (va < vb) {
+      c[ic++] = va;
+      ia += step_a;
+    } else if (vb < va) {
+      ib += step_b;
+    } else {
+      ia += step_a;
+      ib += step_b;
+    }
+  }
+  while (rng_still(ia, ra, rev_a)) {
+    c[ic++] = rng_val(ia, rev_a);
+    ia += step_a;
+  }
+  return ic;
+}
+
+static inline void merge_range_membership_impl(
+    const int *ra, const int *b, int nb, int *c,
+    bool rev_a, bool rev_b, bool invert) {
+  int ia = rng_init(ra, rev_a), ib = vec_init(nb, rev_b), ic = 0;
+  int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
+  int hit = invert ? FALSE : TRUE;
+  int miss = invert ? TRUE : FALSE;
+  while (rng_still(ia, ra, rev_a) && vec_still(ib, nb, rev_b)) {
+    int va = rng_val(ia, rev_a), vb = vec_val(b, ib, rev_b);
+    if (vb < va) {
+      ib += step_b;
+    } else {
+      c[ic++] = (va < vb) ? miss : hit;
+      ia += step_a;
+    }
+  }
+  while (rng_still(ia, ra, rev_a)) {
+    c[ic++] = miss;
+    ia += step_a;
+  }
+}
+
+// R .Call entry points
+
+SEXP R_merge_rev(SEXP x_) {
   SEXP y_;
-  int i, j, n=LENGTH(x_);
+  int i, j, n = LENGTH(x_);
   const int *intx;
   int *inty;
   const double *realx;
   double *realy;
-  switch(TYPEOF(x_)) {
+  switch (TYPEOF(x_)) {
   case REALSXP:
-    PROTECT( y_ = allocVector(REALSXP,n) );
+    PROTECT(y_ = allocVector(REALSXP, n));
     realx = REAL_RO(x_);
     realy = REAL(y_);
-    for (i=0,j=n-1;i<n;i++,j--)
+    for (i = 0, j = n - 1; i < n; i++, j--)
       realy[i] = -realx[j];
     break;
   case LGLSXP:
-    PROTECT( y_ = allocVector(LGLSXP,n) );
+    PROTECT(y_ = allocVector(LGLSXP, n));
     intx = LOGICAL_RO(x_);
     inty = LOGICAL(y_);
-    for (i=0,j=n-1;i<n;i++,j--)
+    for (i = 0, j = n - 1; i < n; i++, j--)
       inty[i] = TRUE - intx[j];
     break;
   case INTSXP:
-    PROTECT( y_ = allocVector(INTSXP,n) );
+    PROTECT(y_ = allocVector(INTSXP, n));
     intx = INTEGER_RO(x_);
     inty = INTEGER(y_);
-    for (i=0,j=n-1;i<n;i++,j--)
+    for (i = 0, j = n - 1; i < n; i++, j--)
       inty[i] = -intx[j];
     break;
   case CPLXSXP:
@@ -63,357 +550,316 @@ SEXP R_merge_rev(SEXP x_){
     error("non-implemented type in merge_rev");
   }
   UNPROTECT(1);
-  return(y_);
+  return y_;
 }
 
-SEXP R_merge_match(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP nomatch_){
+SEXP R_merge_match(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP nomatch_) {
   const int *x = INTEGER_RO(x_);
   const int *y = INTEGER_RO(y_);
   int nx = LENGTH(x_);
   int ny = LENGTH(y_);
   int nomatch = asInteger(nomatch_);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(INTSXP,nx) );
+  bool revx = asLogical(revx_);
+  bool revy = asLogical(revy_);
+  SEXP ret_ = PROTECT(allocVector(INTSXP, nx));
   int *ret = INTEGER(ret_);
-  if (asLogical(revx_)){
-    if (asLogical(revy_))
-      int_merge_match_revab((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret, nomatch);
+  if (revx) {
+    if (revy)
+      merge_match_impl(x, nx, y, ny, ret, nomatch, true, true);
     else
-      int_merge_match_reva((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret, nomatch);
-  }else{
-    if (asLogical(revy_))
-      int_merge_match_revb((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret, nomatch);
+      merge_match_impl(x, nx, y, ny, ret, nomatch, true, false);
+  } else {
+    if (revy)
+      merge_match_impl(x, nx, y, ny, ret, nomatch, false, true);
     else
-      int_merge_match((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret, nomatch);
+      merge_match_impl(x, nx, y, ny, ret, nomatch, false, false);
   }
-  
   UNPROTECT(1);
-  return(ret_);
+  return ret_;
 }
 
-SEXP R_merge_in(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_){
+SEXP R_merge_in(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_) {
   const int *x = INTEGER_RO(x_);
   const int *y = INTEGER_RO(y_);
   int nx = LENGTH(x_);
   int ny = LENGTH(y_);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(LGLSXP,nx) );
+  bool revx = asLogical(revx_);
+  bool revy = asLogical(revy_);
+  SEXP ret_ = PROTECT(allocVector(LGLSXP, nx));
   int *ret = LOGICAL(ret_);
-  if (asLogical(revx_)){
-    if (asLogical(revy_))
-      int_merge_in_revab((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
+  if (revx) {
+    if (revy)
+      merge_membership_impl(x, nx, y, ny, ret, true, true, false);
     else
-      int_merge_in_reva((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-  }else{
-    if (asLogical(revy_))
-      int_merge_in_revb((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
+      merge_membership_impl(x, nx, y, ny, ret, true, false, false);
+  } else {
+    if (revy)
+      merge_membership_impl(x, nx, y, ny, ret, false, true, false);
     else
-      int_merge_in((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
+      merge_membership_impl(x, nx, y, ny, ret, false, false, false);
   }
-  
   UNPROTECT(1);
-  return(ret_);
+  return ret_;
 }
 
-SEXP R_merge_notin(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_){
+SEXP R_merge_notin(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_) {
   const int *x = INTEGER_RO(x_);
   const int *y = INTEGER_RO(y_);
   int nx = LENGTH(x_);
   int ny = LENGTH(y_);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(LGLSXP,nx) );
+  bool revx = asLogical(revx_);
+  bool revy = asLogical(revy_);
+  SEXP ret_ = PROTECT(allocVector(LGLSXP, nx));
   int *ret = LOGICAL(ret_);
-  if (asLogical(revx_)){
-    if (asLogical(revy_))
-      int_merge_notin_revab((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
+  if (revx) {
+    if (revy)
+      merge_membership_impl(x, nx, y, ny, ret, true, true, true);
     else
-      int_merge_notin_reva((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-  }else{
-    if (asLogical(revy_))
-      int_merge_notin_revb((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
+      merge_membership_impl(x, nx, y, ny, ret, true, false, true);
+  } else {
+    if (revy)
+      merge_membership_impl(x, nx, y, ny, ret, false, true, true);
     else
-      int_merge_notin((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
+      merge_membership_impl(x, nx, y, ny, ret, false, false, true);
   }
-  
   UNPROTECT(1);
-  return(ret_);
+  return ret_;
 }
 
-
-
-SEXP R_merge_unique(SEXP x_, SEXP revx_){
+SEXP R_merge_unique(SEXP x_, SEXP revx_) {
   const int *x = INTEGER_RO(x_);
   int nx = LENGTH(x_);
-  int n;
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(INTSXP,nx) );
+  SEXP ret_ = PROTECT(allocVector(INTSXP, nx));
   int *ret = INTEGER(ret_);
-  if (asLogical(revx_)){
-    n = int_merge_unique_reva((const ValueT *)x,nx,(ValueT *)ret);
-  }else{
-    n = int_merge_unique((const ValueT *)x,nx,(ValueT *)ret);
-  }
-  if (n < nx){
-    ret_ = Rf_lengthgets(ret_, n);  // no REPROTECT needed as long as we leave function immediately
+  int n = asLogical(revx_) ? merge_unique_impl(x, nx, ret, true)
+                           : merge_unique_impl(x, nx, ret, false);
+  if (n < nx) {
+    ret_ = Rf_lengthgets(ret_, n); // no REPROTECT needed as long as we leave function immediately
   }
   UNPROTECT(1);
-  return(ret_);
+  return ret_;
 }
 
-
-SEXP R_merge_duplicated(SEXP x_, SEXP revx_){
+SEXP R_merge_duplicated(SEXP x_, SEXP revx_) {
   const int *x = INTEGER_RO(x_);
   int nx = LENGTH(x_);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(LGLSXP,nx) );
+  SEXP ret_ = PROTECT(allocVector(LGLSXP, nx));
   int *ret = LOGICAL(ret_);
-  if (asLogical(revx_)){
-    int_merge_duplicated_reva((const ValueT *)x,nx,(ValueT *)ret);
-  }else{
-    int_merge_duplicated((const ValueT *)x,nx,(ValueT *)ret);
-  }
-  UNPROTECT(1);
-  return(ret_);
-}
-
-SEXP R_merge_anyDuplicated(SEXP x_, SEXP revx_){
-  const int *x = INTEGER_RO(x_);
-  int nx = LENGTH(x_);
   if (asLogical(revx_)) {
-    return ScalarLogical(int_merge_anyDuplicated_reva((const ValueT *)x, nx));
+    merge_duplicated_impl(x, nx, ret, true);
+  } else {
+    merge_duplicated_impl(x, nx, ret, false);
   }
-  return ScalarLogical(int_merge_anyDuplicated((const ValueT *)x, nx));
+  UNPROTECT(1);
+  return ret_;
 }
 
-SEXP R_merge_sumDuplicated(SEXP x_, SEXP revx_){
+SEXP R_merge_anyDuplicated(SEXP x_, SEXP revx_) {
   const int *x = INTEGER_RO(x_);
   int nx = LENGTH(x_);
-  if (asLogical(revx_)) {
-    return ScalarInteger(int_merge_sumDuplicated_reva((const ValueT *)x, nx));
-  }
-  return ScalarInteger(int_merge_sumDuplicated((const ValueT *)x, nx));
+  return ScalarLogical(asLogical(revx_) ? merge_anyDuplicated_impl(x, nx, true)
+                                        : merge_anyDuplicated_impl(x, nx, false));
 }
 
+SEXP R_merge_sumDuplicated(SEXP x_, SEXP revx_) {
+  const int *x = INTEGER_RO(x_);
+  int nx = LENGTH(x_);
+  return ScalarInteger(asLogical(revx_) ? merge_sumDuplicated_impl(x, nx, true)
+                                        : merge_sumDuplicated_impl(x, nx, false));
+}
 
-
-SEXP R_merge_union(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_){
+SEXP R_merge_union(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
   const int *x = INTEGER_RO(x_);
   const int *y = INTEGER_RO(y_);
   int nx = LENGTH(x_);
   int ny = LENGTH(y_);
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(INTSXP,nx+ny) );
+  bool revx = asLogical(revx_);
+  bool revy = asLogical(revy_);
+  const char *method = CHAR(STRING_ELT(method_, 0));
+  SEXP ret_ = PROTECT(allocVector(INTSXP, nx + ny));
   int *ret = INTEGER(ret_);
-  if(strcmp(CHAR(STRING_ELT(method_, 0)), "all") == 0) {
-    if (asLogical(revx_)){
-      if (asLogical(revy_))
-        int_merge_union_all_revab((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
+  if (strcmp(method, "all") == 0) {
+    if (revx) {
+      if (revy)
+        merge_union_all_impl(x, nx, y, ny, ret, true, true);
       else
-        int_merge_union_all_reva((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-    }else{
-      if (asLogical(revy_))
-        int_merge_union_all_revb((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
+        merge_union_all_impl(x, nx, y, ny, ret, true, false);
+    } else {
+      if (revy)
+        merge_union_all_impl(x, nx, y, ny, ret, false, true);
       else
-        int_merge_union_all((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
+        merge_union_all_impl(x, nx, y, ny, ret, false, false);
     }
-  }else{
+  } else {
     int n;
-    if(strcmp(CHAR(STRING_ELT(method_, 0)), "unique") == 0) {
-      if (asLogical(revx_)){
-        if (asLogical(revy_))
-          n = int_merge_union_unique_revab((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-        else
-          n = int_merge_union_unique_reva((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-      }else{
-        if (asLogical(revy_))
-          n = int_merge_union_unique_revb((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-        else
-          n = int_merge_union_unique((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
+    if (strcmp(method, "unique") == 0) {
+      if (revx) {
+        n = revy ? merge_union_unique_impl(x, nx, y, ny, ret, true, true)
+                 : merge_union_unique_impl(x, nx, y, ny, ret, true, false);
+      } else {
+        n = revy ? merge_union_unique_impl(x, nx, y, ny, ret, false, true)
+                 : merge_union_unique_impl(x, nx, y, ny, ret, false, false);
       }
-    }else if(strcmp(CHAR(STRING_ELT(method_, 0)), "exact") == 0) {
-      if (asLogical(revx_)){
-        if (asLogical(revy_))
-          n = int_merge_union_exact_revab((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-        else
-          n = int_merge_union_exact_reva((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-      }else{
-        if (asLogical(revy_))
-          n = int_merge_union_exact_revb((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-        else
-          n = int_merge_union_exact((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
+    } else if (strcmp(method, "exact") == 0) {
+      if (revx) {
+        n = revy ? merge_union_exact_impl(x, nx, y, ny, ret, true, true)
+                 : merge_union_exact_impl(x, nx, y, ny, ret, true, false);
+      } else {
+        n = revy ? merge_union_exact_impl(x, nx, y, ny, ret, false, true)
+                 : merge_union_exact_impl(x, nx, y, ny, ret, false, false);
       }
-    }else
+    } else {
       error("illegal method"); // # nocov
-    if (n < (nx+ny)){
-      ret_ = Rf_lengthgets(ret_, n);  // no REPROTECT needed as long as we leave function immediately
     }
-  }
-UNPROTECT(1);
-  return(ret_);
-}
-
-SEXP R_merge_setdiff(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_){
-  const int *x = INTEGER_RO(x_);
-  const int *y = INTEGER_RO(y_);
-  int nx = LENGTH(x_);
-  int ny = LENGTH(y_);
-  int n;
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(INTSXP,nx) );
-  int *ret = INTEGER(ret_);
-  if(strcmp(CHAR(STRING_ELT(method_, 0)), "unique") == 0) {
-    if (asLogical(revx_)){
-      if (asLogical(revy_))
-        n = int_merge_setdiff_unique_revab((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-      else
-        n = int_merge_setdiff_unique_reva((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-    }else{
-      if (asLogical(revy_))
-        n = int_merge_setdiff_unique_revb((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-      else
-        n = int_merge_setdiff_unique((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
+    if (n < nx + ny) {
+      ret_ = Rf_lengthgets(ret_, n); // no REPROTECT needed as long as we leave function immediately
     }
-  }else if(strcmp(CHAR(STRING_ELT(method_, 0)), "exact") == 0) {
-    if (asLogical(revx_)){
-      if (asLogical(revy_))
-        n = int_merge_setdiff_exact_revab((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-      else
-        n = int_merge_setdiff_exact_reva((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-    }else{
-      if (asLogical(revy_))
-        n = int_merge_setdiff_exact_revb((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-      else
-        n = int_merge_setdiff_exact((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-    }
-  }else
-    error("illegal method");
-  if (n < nx){
-    ret_ = Rf_lengthgets(ret_, n);  // no REPROTECT needed as long as we leave function immediately
   }
   UNPROTECT(1);
-  return(ret_);
+  return ret_;
 }
 
-SEXP R_merge_setequal(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_){
+SEXP R_merge_setdiff(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
   const int *x = INTEGER_RO(x_);
   const int *y = INTEGER_RO(y_);
   int nx = LENGTH(x_);
   int ny = LENGTH(y_);
-  int res;
-  if(strcmp(CHAR(STRING_ELT(method_, 0)), "unique") == 0) {
-    if (asLogical(revx_)){
-      if (asLogical(revy_))
-        res = int_merge_setequal_unique_revab((const ValueT *)x,nx,(const ValueT *)y,ny);
-      else
-        res = int_merge_setequal_unique_reva((const ValueT *)x,nx,(const ValueT *)y,ny);
-    }else{
-      if (asLogical(revy_))
-        res = int_merge_setequal_unique_revb((const ValueT *)x,nx,(const ValueT *)y,ny);
-      else
-        res = int_merge_setequal_unique((const ValueT *)x,nx,(const ValueT *)y,ny);
+  bool revx = asLogical(revx_);
+  bool revy = asLogical(revy_);
+  const char *method = CHAR(STRING_ELT(method_, 0));
+  SEXP ret_ = PROTECT(allocVector(INTSXP, nx));
+  int *ret = INTEGER(ret_);
+  int n;
+  if (strcmp(method, "unique") == 0) {
+    if (revx) {
+      n = revy ? merge_setdiff_unique_impl(x, nx, y, ny, ret, true, true)
+               : merge_setdiff_unique_impl(x, nx, y, ny, ret, true, false);
+    } else {
+      n = revy ? merge_setdiff_unique_impl(x, nx, y, ny, ret, false, true)
+               : merge_setdiff_unique_impl(x, nx, y, ny, ret, false, false);
     }
-  }else if(strcmp(CHAR(STRING_ELT(method_, 0)), "exact") == 0) {
-    if (asLogical(revx_)){
-      if (asLogical(revy_))
-        res = int_merge_setequal_exact_revab((const ValueT *)x,nx,(const ValueT *)y,ny);
-      else
-        res = int_merge_setequal_exact_reva((const ValueT *)x,nx,(const ValueT *)y,ny);
-    }else{
-      if (asLogical(revy_))
-        res = int_merge_setequal_exact_revb((const ValueT *)x,nx,(const ValueT *)y,ny);
-      else
-        res = int_merge_setequal_exact((const ValueT *)x,nx,(const ValueT *)y,ny);
+  } else if (strcmp(method, "exact") == 0) {
+    if (revx) {
+      n = revy ? merge_setdiff_exact_impl(x, nx, y, ny, ret, true, true)
+               : merge_setdiff_exact_impl(x, nx, y, ny, ret, true, false);
+    } else {
+      n = revy ? merge_setdiff_exact_impl(x, nx, y, ny, ret, false, true)
+               : merge_setdiff_exact_impl(x, nx, y, ny, ret, false, false);
     }
-  }else
+  } else {
     error("illegal method");
+  }
+  if (n < nx) {
+    ret_ = Rf_lengthgets(ret_, n); // no REPROTECT needed as long as we leave function immediately
+  }
+  UNPROTECT(1);
+  return ret_;
+}
+
+SEXP R_merge_setequal(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
+  const int *x = INTEGER_RO(x_);
+  const int *y = INTEGER_RO(y_);
+  int nx = LENGTH(x_);
+  int ny = LENGTH(y_);
+  bool revx = asLogical(revx_);
+  bool revy = asLogical(revy_);
+  const char *method = CHAR(STRING_ELT(method_, 0));
+  int res;
+  if (strcmp(method, "unique") == 0) {
+    if (revx) {
+      res = revy ? merge_setequal_unique_impl(x, nx, y, ny, true, true)
+                 : merge_setequal_unique_impl(x, nx, y, ny, true, false);
+    } else {
+      res = revy ? merge_setequal_unique_impl(x, nx, y, ny, false, true)
+                 : merge_setequal_unique_impl(x, nx, y, ny, false, false);
+    }
+  } else if (strcmp(method, "exact") == 0) {
+    if (revx) {
+      res = revy ? merge_setequal_exact_impl(x, nx, y, ny, true, true)
+                 : merge_setequal_exact_impl(x, nx, y, ny, true, false);
+    } else {
+      res = revy ? merge_setequal_exact_impl(x, nx, y, ny, false, true)
+                 : merge_setequal_exact_impl(x, nx, y, ny, false, false);
+    }
+  } else {
+    error("illegal method");
+  }
   return ScalarLogical(res);
 }
 
-
-SEXP R_merge_intersect(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_){
+SEXP R_merge_intersect(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
   const int *x = INTEGER_RO(x_);
   const int *y = INTEGER_RO(y_);
   int nx = LENGTH(x_);
   int ny = LENGTH(y_);
-  int n;
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(INTSXP,nx) );
+  bool revx = asLogical(revx_);
+  bool revy = asLogical(revy_);
+  const char *method = CHAR(STRING_ELT(method_, 0));
+  SEXP ret_ = PROTECT(allocVector(INTSXP, nx));
   int *ret = INTEGER(ret_);
-  if(strcmp(CHAR(STRING_ELT(method_, 0)), "unique") == 0) {
-    if (asLogical(revx_)){
-      if (asLogical(revy_))
-        n = int_merge_intersect_unique_revab((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-      else
-        n = int_merge_intersect_unique_reva((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-    }else{
-      if (asLogical(revy_))
-        n = int_merge_intersect_unique_revb((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-      else
-        n = int_merge_intersect_unique((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
+  int n;
+  if (strcmp(method, "unique") == 0) {
+    if (revx) {
+      n = revy ? merge_intersect_unique_impl(x, nx, y, ny, ret, true, true)
+               : merge_intersect_unique_impl(x, nx, y, ny, ret, true, false);
+    } else {
+      n = revy ? merge_intersect_unique_impl(x, nx, y, ny, ret, false, true)
+               : merge_intersect_unique_impl(x, nx, y, ny, ret, false, false);
     }
-  }else if(strcmp(CHAR(STRING_ELT(method_, 0)), "exact") == 0) {
-    if (asLogical(revx_)){
-      if (asLogical(revy_))
-        n = int_merge_intersect_exact_revab((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-      else
-        n = int_merge_intersect_exact_reva((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-    }else{
-      if (asLogical(revy_))
-        n = int_merge_intersect_exact_revb((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-      else
-        n = int_merge_intersect_exact((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
+  } else if (strcmp(method, "exact") == 0) {
+    if (revx) {
+      n = revy ? merge_intersect_exact_impl(x, nx, y, ny, ret, true, true)
+               : merge_intersect_exact_impl(x, nx, y, ny, ret, true, false);
+    } else {
+      n = revy ? merge_intersect_exact_impl(x, nx, y, ny, ret, false, true)
+               : merge_intersect_exact_impl(x, nx, y, ny, ret, false, false);
     }
-  }else
+  } else {
     error("illegal method");
-  if (n < nx){
-    ret_ = Rf_lengthgets(ret_, n);  // no REPROTECT needed as long as we leave function immediately
+  }
+  if (n < nx) {
+    ret_ = Rf_lengthgets(ret_, n); // no REPROTECT needed as long as we leave function immediately
   }
   UNPROTECT(1);
-  return(ret_);
+  return ret_;
 }
 
-SEXP R_merge_symdiff(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_){
+SEXP R_merge_symdiff(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
   const int *x = INTEGER_RO(x_);
   const int *y = INTEGER_RO(y_);
   int nx = LENGTH(x_);
   int ny = LENGTH(y_);
-  int n;
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(INTSXP,nx+ny) );
+  bool revx = asLogical(revx_);
+  bool revy = asLogical(revy_);
+  const char *method = CHAR(STRING_ELT(method_, 0));
+  SEXP ret_ = PROTECT(allocVector(INTSXP, nx + ny));
   int *ret = INTEGER(ret_);
-  if(strcmp(CHAR(STRING_ELT(method_, 0)), "unique") == 0) {
-    if (asLogical(revx_)){
-      if (asLogical(revy_))
-        n = int_merge_symdiff_unique_revab((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-      else
-        n = int_merge_symdiff_unique_reva((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-    }else{
-      if (asLogical(revy_))
-        n = int_merge_symdiff_unique_revb((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-      else
-        n = int_merge_symdiff_unique((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
+  int n;
+  if (strcmp(method, "unique") == 0) {
+    if (revx) {
+      n = revy ? merge_symdiff_unique_impl(x, nx, y, ny, ret, true, true)
+               : merge_symdiff_unique_impl(x, nx, y, ny, ret, true, false);
+    } else {
+      n = revy ? merge_symdiff_unique_impl(x, nx, y, ny, ret, false, true)
+               : merge_symdiff_unique_impl(x, nx, y, ny, ret, false, false);
     }
-  }else if(strcmp(CHAR(STRING_ELT(method_, 0)), "exact") == 0) {
-    if (asLogical(revx_)){
-      if (asLogical(revy_))
-        n = int_merge_symdiff_exact_revab((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-      else
-        n = int_merge_symdiff_exact_reva((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-    }else{
-      if (asLogical(revy_))
-        n = int_merge_symdiff_exact_revb((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
-      else
-        n = int_merge_symdiff_exact((const ValueT *)x,nx,(const ValueT *)y,ny,(ValueT *)ret);
+  } else if (strcmp(method, "exact") == 0) {
+    if (revx) {
+      n = revy ? merge_symdiff_exact_impl(x, nx, y, ny, ret, true, true)
+               : merge_symdiff_exact_impl(x, nx, y, ny, ret, true, false);
+    } else {
+      n = revy ? merge_symdiff_exact_impl(x, nx, y, ny, ret, false, true)
+               : merge_symdiff_exact_impl(x, nx, y, ny, ret, false, false);
     }
-  }else
+  } else {
     error("illegal method");
-  if (n < (nx+ny)){
-    ret_ = Rf_lengthgets(ret_, n);  // no REPROTECT needed as long as we leave function immediately
+  }
+  if (n < nx + ny) {
+    ret_ = Rf_lengthgets(ret_, n); // no REPROTECT needed as long as we leave function immediately
   }
   UNPROTECT(1);
-  return(ret_);
+  return ret_;
 }
-
 
 SEXP R_merge_first(SEXP x_, SEXP revx_) {
   if (LENGTH(x_) == 0)
@@ -431,201 +877,166 @@ SEXP R_merge_last(SEXP x_, SEXP revx_) {
   return ScalarInteger(INTEGER_RO(x_)[LENGTH(x_) - 1]);
 }
 
-
-
-SEXP R_merge_firstin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_){
+SEXP R_merge_firstin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
   const int *rx = INTEGER_RO(rangex_);
   const int *y = INTEGER_RO(y_);
   int ny = LENGTH(y_);
+  bool revx = asLogical(revx_);
+  bool revy = asLogical(revy_);
   int res;
-  if (asLogical(revx_)){
-    if (asLogical(revy_)){
-      res = int_merge_firstin_revab(rx,(const ValueT *)y,ny);
-    }else{
-      res = int_merge_firstin_reva(rx,(const ValueT *)y,ny);
-    }
-  }else{
-    if (asLogical(revy_)){
-      res = int_merge_firstin_revb(rx,(const ValueT *)y,ny);
-    }else{
-      res = int_merge_firstin(rx,(const ValueT *)y,ny);
-    }
+  if (revx) {
+    res = revy ? merge_firstin_impl(rx, y, ny, true, true)
+               : merge_firstin_impl(rx, y, ny, true, false);
+  } else {
+    res = revy ? merge_firstin_impl(rx, y, ny, false, true)
+               : merge_firstin_impl(rx, y, ny, false, false);
   }
   return ScalarInteger(res);
 }
 
-SEXP R_merge_lastin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_){
-  int rx[2];
-  rx[0]  = -INTEGER_RO(rangex_)[1];
-  rx[1]  = -INTEGER_RO(rangex_)[0];
+SEXP R_merge_lastin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
+  int rx[2] = {-INTEGER_RO(rangex_)[1], -INTEGER_RO(rangex_)[0]};
   const int *y = INTEGER_RO(y_);
   int ny = LENGTH(y_);
+  bool revx = asLogical(revx_);
+  bool revy = !asLogical(revy_);
   int res;
-  if (asLogical(revx_)){
-    if (!asLogical(revy_)){
-      res = -int_merge_firstin_revab(rx,(const ValueT *)y,ny);
-    }else{
-      res = -int_merge_firstin_reva(rx,(const ValueT *)y,ny);
-    }
-  }else{
-    if (!asLogical(revy_)){
-      res = -int_merge_firstin_revb(rx,(const ValueT *)y,ny);
-    }else{
-      res = -int_merge_firstin(rx,(const ValueT *)y,ny);
-    }
+  if (revx) {
+    res = revy ? merge_firstin_impl(rx, y, ny, true, true)
+               : merge_firstin_impl(rx, y, ny, true, false);
+  } else {
+    res = revy ? merge_firstin_impl(rx, y, ny, false, true)
+               : merge_firstin_impl(rx, y, ny, false, false);
   }
-  return ScalarInteger(res);
+  return ScalarInteger(res == NA_INTEGER ? NA_INTEGER : -res);
 }
 
-
-
-SEXP R_merge_firstnotin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_){
+SEXP R_merge_firstnotin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
   const int *rx = INTEGER_RO(rangex_);
   const int *y = INTEGER_RO(y_);
   int ny = LENGTH(y_);
+  bool revx = asLogical(revx_);
+  bool revy = asLogical(revy_);
   int res;
-  if (asLogical(revx_)){
-    if (asLogical(revy_)){
-      res = int_merge_firstnotin_revab(rx,(const ValueT *)y,ny);
-    }else{
-      res = int_merge_firstnotin_reva(rx,(const ValueT *)y,ny);
-    }
-  }else{
-    if (asLogical(revy_)){
-      res = int_merge_firstnotin_revb(rx,(const ValueT *)y,ny);
-    }else{
-      res = int_merge_firstnotin(rx,(const ValueT *)y,ny);
-    }
+  if (revx) {
+    res = revy ? merge_firstnotin_impl(rx, y, ny, true, true)
+               : merge_firstnotin_impl(rx, y, ny, true, false);
+  } else {
+    res = revy ? merge_firstnotin_impl(rx, y, ny, false, true)
+               : merge_firstnotin_impl(rx, y, ny, false, false);
   }
   return ScalarInteger(res);
 }
 
-SEXP R_merge_lastnotin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_){
-  int rx[2];
-  rx[0]  = -INTEGER_RO(rangex_)[1];
-  rx[1]  = -INTEGER_RO(rangex_)[0];
+SEXP R_merge_lastnotin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
+  int rx[2] = {-INTEGER_RO(rangex_)[1], -INTEGER_RO(rangex_)[0]};
   const int *y = INTEGER_RO(y_);
   int ny = LENGTH(y_);
+  bool revx = asLogical(revx_);
+  bool revy = !asLogical(revy_);
   int res;
-  if (asLogical(revx_)){
-    if (!asLogical(revy_)){
-      res = -int_merge_firstnotin_revab(rx,(const ValueT *)y,ny);
-    }else{
-      res = -int_merge_firstnotin_reva(rx,(const ValueT *)y,ny);
-    }
-  }else{
-    if (!asLogical(revy_)){
-      res = -int_merge_firstnotin_revb(rx,(const ValueT *)y,ny);
-    }else{
-      res = -int_merge_firstnotin(rx,(const ValueT *)y,ny);
-    }
+  if (revx) {
+    res = revy ? merge_firstnotin_impl(rx, y, ny, true, true)
+               : merge_firstnotin_impl(rx, y, ny, true, false);
+  } else {
+    res = revy ? merge_firstnotin_impl(rx, y, ny, false, true)
+               : merge_firstnotin_impl(rx, y, ny, false, false);
   }
-  return ScalarInteger(res);
+  return ScalarInteger(res == NA_INTEGER ? NA_INTEGER : -res);
 }
 
-
-SEXP R_merge_rangesect(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_){
+SEXP R_merge_rangesect(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
   const int *rx = INTEGER_RO(rangex_);
   const int *y = INTEGER_RO(y_);
   int ny = LENGTH(y_);
-  int n,nx=abs(rx[1]-rx[0])+1;
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(INTSXP,nx) );
+  int nx = abs(rx[1] - rx[0]) + 1;
+  bool revx = asLogical(revx_);
+  bool revy = asLogical(revy_);
+  SEXP ret_ = PROTECT(allocVector(INTSXP, nx));
   int *ret = INTEGER(ret_);
-  if (asLogical(revx_)){
-    if (asLogical(revy_)){
-      n = int_merge_rangesect_revab(rx,(const ValueT *)y,ny,(ValueT *)ret);
-    }else{
-      n = int_merge_rangesect_reva(rx,(const ValueT *)y,ny,(ValueT *)ret);
-    }
-  }else{
-    if (asLogical(revy_)){
-      n = int_merge_rangesect_revb(rx,(const ValueT *)y,ny,(ValueT *)ret);
-    }else{
-      n = int_merge_rangesect(rx,(const ValueT *)y,ny,(ValueT *)ret); 
-    }
+  int n;
+  if (revx) {
+    n = revy ? merge_rangesect_impl(rx, y, ny, ret, true, true)
+             : merge_rangesect_impl(rx, y, ny, ret, true, false);
+  } else {
+    n = revy ? merge_rangesect_impl(rx, y, ny, ret, false, true)
+             : merge_rangesect_impl(rx, y, ny, ret, false, false);
   }
-  if (n < nx){
-    ret_ = Rf_lengthgets(ret_, n);  // no REPROTECT needed as long as we leave function immediately
+  if (n < nx) {
+    ret_ = Rf_lengthgets(ret_, n); // no REPROTECT needed as long as we leave function immediately
   }
   UNPROTECT(1);
-  return(ret_);
+  return ret_;
 }
 
-SEXP R_merge_rangediff(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_){
+SEXP R_merge_rangediff(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
   const int *rx = INTEGER_RO(rangex_);
   const int *y = INTEGER_RO(y_);
   int ny = LENGTH(y_);
-  int n,nx=abs(rx[1]-rx[0])+1;
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(INTSXP,nx) );
+  int nx = abs(rx[1] - rx[0]) + 1;
+  bool revx = asLogical(revx_);
+  bool revy = asLogical(revy_);
+  SEXP ret_ = PROTECT(allocVector(INTSXP, nx));
   int *ret = INTEGER(ret_);
-  if (asLogical(revx_)){
-    if (asLogical(revy_)){
-      n = int_merge_rangediff_revab(rx,(const ValueT *)y,ny,(ValueT *)ret);
-    }else{
-      n = int_merge_rangediff_reva(rx,(const ValueT *)y,ny,(ValueT *)ret);
-    }
-  }else{
-    if (asLogical(revy_)){
-      n = int_merge_rangediff_revb(rx,(const ValueT *)y,ny,(ValueT *)ret);
-    }else{
-      n = int_merge_rangediff(rx,(const ValueT *)y,ny,(ValueT *)ret); 
-    }
+  int n;
+  if (revx) {
+    n = revy ? merge_rangediff_impl(rx, y, ny, ret, true, true)
+             : merge_rangediff_impl(rx, y, ny, ret, true, false);
+  } else {
+    n = revy ? merge_rangediff_impl(rx, y, ny, ret, false, true)
+             : merge_rangediff_impl(rx, y, ny, ret, false, false);
   }
-  if (n < nx){
-    ret_ = Rf_lengthgets(ret_, n);  // no REPROTECT needed as long as we leave function immediately
+  if (n < nx) {
+    ret_ = Rf_lengthgets(ret_, n); // no REPROTECT needed as long as we leave function immediately
   }
   UNPROTECT(1);
-  return(ret_);
+  return ret_;
 }
 
-SEXP R_merge_rangein(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_){
+SEXP R_merge_rangein(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
   const int *rx = INTEGER_RO(rangex_);
   const int *y = INTEGER_RO(y_);
   int ny = LENGTH(y_);
-  int nx=abs(rx[1]-rx[0])+1;
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(LGLSXP,nx) );
+  int nx = abs(rx[1] - rx[0]) + 1;
+  bool revx = asLogical(revx_);
+  bool revy = asLogical(revy_);
+  SEXP ret_ = PROTECT(allocVector(LGLSXP, nx));
   int *ret = LOGICAL(ret_);
-  if (asLogical(revx_)){
-    if (asLogical(revy_)){
-      int_merge_rangein_revab(rx,(const ValueT *)y,ny,(ValueT *)ret);
-    }else{
-      int_merge_rangein_reva(rx,(const ValueT *)y,ny,(ValueT *)ret);
-    }
-  }else{
-    if (asLogical(revy_)){
-      int_merge_rangein_revb(rx,(const ValueT *)y,ny,(ValueT *)ret);
-    }else{
-      int_merge_rangein(rx,(const ValueT *)y,ny,(ValueT *)ret);
-    }
+  if (revx) {
+    if (revy)
+      merge_range_membership_impl(rx, y, ny, ret, true, true, false);
+    else
+      merge_range_membership_impl(rx, y, ny, ret, true, false, false);
+  } else {
+    if (revy)
+      merge_range_membership_impl(rx, y, ny, ret, false, true, false);
+    else
+      merge_range_membership_impl(rx, y, ny, ret, false, false, false);
   }
   UNPROTECT(1);
-  return(ret_);
+  return ret_;
 }
 
-SEXP R_merge_rangenotin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_){
+SEXP R_merge_rangenotin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
   const int *rx = INTEGER_RO(rangex_);
   const int *y = INTEGER_RO(y_);
   int ny = LENGTH(y_);
-  int nx=abs(rx[1]-rx[0])+1;
-  SEXP ret_;
-  PROTECT( ret_ = allocVector(LGLSXP,nx) );
+  int nx = abs(rx[1] - rx[0]) + 1;
+  bool revx = asLogical(revx_);
+  bool revy = asLogical(revy_);
+  SEXP ret_ = PROTECT(allocVector(LGLSXP, nx));
   int *ret = LOGICAL(ret_);
-  if (asLogical(revx_)){
-    if (asLogical(revy_)){
-      int_merge_rangenotin_revab(rx,(const ValueT *)y,ny,(ValueT *)ret);
-    }else{
-      int_merge_rangenotin_reva(rx,(const ValueT *)y,ny,(ValueT *)ret);
-    }
-  }else{
-    if (asLogical(revy_)){
-      int_merge_rangenotin_revb(rx,(const ValueT *)y,ny,(ValueT *)ret);
-    }else{
-      int_merge_rangenotin(rx,(const ValueT *)y,ny,(ValueT *)ret);
-    }
+  if (revx) {
+    if (revy)
+      merge_range_membership_impl(rx, y, ny, ret, true, true, true);
+    else
+      merge_range_membership_impl(rx, y, ny, ret, true, false, true);
+  } else {
+    if (revy)
+      merge_range_membership_impl(rx, y, ny, ret, false, true, true);
+    else
+      merge_range_membership_impl(rx, y, ny, ret, false, false, true);
   }
   UNPROTECT(1);
-  return(ret_);
+  return ret_;
 }
