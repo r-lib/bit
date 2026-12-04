@@ -44,30 +44,23 @@ static inline bitint bit_low_mask(int k) {
   return ((bitint) 1u << k) - 1u;
 }
 
+// 32-bit SWAR (parallel) popcount; gcc/clang -mpopcnt pattern-match this to hardware popcnt
 static inline int bit_popcount(bitint x) {
-  x = x - ((x >> 1) & 0x55555555u);
-  x = (x & 0x33333333u) + ((x >> 2) & 0x33333333u);
-  return (int) ((((x + (x >> 4)) & 0x0F0F0F0Fu) * 0x01010101u) >> 24);
+  const bitint mask_1bit = 0x55555555u; // 0101...     -> 2-bit counts
+  const bitint mask_2bit = 0x33333333u; // 0011...     -> 4-bit counts
+  const bitint mask_4bit = 0x0F0F0F0Fu; // 00001111... -> 8-bit counts
+  const bitint byte_sum  = 0x01010101u; // sums all 4 byte counts into bits 24..31
+  x = x - ((x >> 1) & mask_1bit);
+  x = (x & mask_2bit) + ((x >> 2) & mask_2bit);
+  return (int) ((((x + (x >> 4)) & mask_4bit) * byte_sum) >> 24);
 }
 
-static void bit_init(int bits) {
+SEXP R_bit_init(SEXP bits_) {
+  int bits = asInteger(bits_);
   if (bits != BITS)
     Rf_error("R .BITS and C BITS are not in sync"); // # nocov
   if (bits - 1 != LASTBIT)
     Rf_error("R .BITS and C LASTBIT are not in sync"); // # nocov
-}
-
-static void bit_done(void) {
-}
-
-
-SEXP R_bit_init(SEXP bits_){
-  int bits = asInteger(bits_);
-  bit_init(bits);
-  return R_NilValue;
-}
-SEXP R_bit_done(void){
-  bit_done();
   return R_NilValue;
 }
 

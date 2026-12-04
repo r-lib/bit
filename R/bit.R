@@ -10,14 +10,12 @@
 #' @export
 .BITS <- 32L
 
-#' Initializing bit masks
+#' Initializing bit configuration
 #'
-#' Functions to allocate (and de-allocate) bit masks
+#' Validates that R's `.BITS` matches the compiled C word size.
 #'
-#' The C-code operates with bit masks.  The memory for these is allocated
-#' dynamically.  `bit_init` is called by [.First.lib()] and
-#' `bit_done` is called by [.Last.lib()].  You don't need to
-#' care about these under normal circumstances.
+#' `bit_init` is called automatically by [.onLoad()]. You don't need to
+#' call it under normal circumstances.
 #'
 #' @return NULL
 #' @author Jens Oehlschlägel
@@ -25,15 +23,10 @@
 #' @keywords classes logic
 #' @examples
 #'
-#'   bit_done()
 #'   bit_init()
 #'
 #' @export
 bit_init <- function() .Call(C_R_bit_init, .BITS)
-
-#' @rdname bit_init
-#' @export
-bit_done <- function() .Call(C_R_bit_done)
 
 #' Create empty bit vector
 #'

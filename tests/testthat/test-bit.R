@@ -672,8 +672,7 @@ test_that("[<-.bitwhich covers missing/negative/error/warning branches", {
   expect_identical(as.logical(w_true2), c(FALSE, FALSE, TRUE, TRUE, TRUE))
 })
 
-test_that("bit_done() and bit_init() reinitialize masks safely", {
-  expect_null(bit_done())
+test_that("bit_init() validates word size safely", {
   expect_null(bit_init())
   expect_identical(as.logical(!bit(4L)), rep(TRUE, 4L))
 })

@@ -24,7 +24,6 @@ if (getRversion() < "4.0.0") {
 }
 
 .onUnload <- function(libpath) {
-  bit_done()
   library.dynam.unload("bit", libpath)
 }
 # nocov end
