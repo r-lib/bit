@@ -4,88 +4,14 @@
 #include <Rinternals.h>
 #include <R_ext/Rdynload.h>
 
-/* .Call calls */
-extern SEXP R_first_zero(SEXP);
-extern SEXP R_int_is_asc_break(SEXP);
-extern SEXP R_int_is_asc_none(SEXP);
-extern SEXP R_int_is_asc_skip(SEXP);
-extern SEXP R_int_is_desc_break(SEXP);
-extern SEXP R_int_is_desc_none(SEXP);
-extern SEXP R_int_is_desc_skip(SEXP);
-extern SEXP R_int_rle(SEXP);
-extern SEXP R_bit_all(SEXP, SEXP);
-extern SEXP R_bit_and(SEXP, SEXP, SEXP);
-extern SEXP R_bit_any(SEXP, SEXP);
-extern SEXP R_bit_anyDuplicated(SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_bit_as_hi(SEXP, SEXP, SEXP);
-extern SEXP R_bit_duplicated(SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_bit_equal(SEXP, SEXP, SEXP);
-extern SEXP R_bit_extract(SEXP, SEXP);
-extern SEXP R_bit_get_integer(SEXP, SEXP, SEXP);
-extern SEXP R_bit_get_logical(SEXP, SEXP, SEXP);
-extern SEXP R_bit_in_table(SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_bit_intersect(SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_bit_max(SEXP, SEXP);
-extern SEXP R_bit_min(SEXP, SEXP);
-extern SEXP R_bit_not(SEXP);
-extern SEXP R_bit_or(SEXP, SEXP, SEXP);
-extern SEXP R_bit_rangediff(SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_bit_recycle(SEXP, SEXP);
-extern SEXP R_bit_replace(SEXP, SEXP, SEXP);
-extern SEXP R_bit_reverse(SEXP, SEXP);
-extern SEXP R_bit_set_attr(SEXP, SEXP, SEXP);
-extern SEXP R_bit_setdiff(SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_bit_setequal(SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_bit_set_integer(SEXP, SEXP, SEXP);
-extern SEXP R_bit_set_logical(SEXP, SEXP, SEXP);
-extern SEXP R_bit_shiftcopy(SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_bit_sort(SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_bit_sort_unique(SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_bit_sum(SEXP, SEXP);
-extern SEXP R_bit_sumDuplicated(SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_bit_symdiff(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_bit_table_in(SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_bit_union(SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_bit_unique(SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_bit_vecseq(SEXP, SEXP);
-extern SEXP R_bit_which(SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_bitwhich_representation(SEXP);
-extern SEXP R_bit_xor(SEXP, SEXP, SEXP);
-extern SEXP R_copy_vector(SEXP, SEXP);
-extern SEXP R_duplicate(SEXP);
-extern SEXP R_firstNA(SEXP);
-extern SEXP R_get_length(SEXP);
-extern SEXP R_int_countsort(SEXP, SEXP, SEXP);
-extern SEXP R_int_quicksort2(SEXP, SEXP, SEXP);
-extern SEXP R_int_quicksort3(SEXP, SEXP, SEXP);
-extern SEXP R_merge_anyDuplicated(SEXP, SEXP);
-extern SEXP R_merge_duplicated(SEXP, SEXP);
-extern SEXP R_merge_first(SEXP, SEXP);
-extern SEXP R_merge_firstin(SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_merge_firstnotin(SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_merge_in(SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_merge_intersect(SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_merge_last(SEXP, SEXP);
-extern SEXP R_merge_lastin(SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_merge_lastnotin(SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_merge_match(SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_merge_notin(SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_merge_rangediff(SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_merge_rangein(SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_merge_rangenotin(SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_merge_rangesect(SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_merge_rev(SEXP);
-extern SEXP R_merge_setdiff(SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_merge_setequal(SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_merge_sumDuplicated(SEXP, SEXP);
-extern SEXP R_merge_symdiff(SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_merge_union(SEXP, SEXP, SEXP, SEXP, SEXP);
-extern SEXP R_merge_unique(SEXP, SEXP);
-extern SEXP R_still_identical(SEXP, SEXP);
-extern SEXP R_range_na(SEXP);
-extern SEXP R_range_nanozero(SEXP);
-extern SEXP R_range_sortna(SEXP, SEXP, SEXP);
-extern SEXP R_reverse_vector(SEXP);
+#include "attrutil.h"
+#include "bit.h"
+#include "chunkutil.h"
+#include "clone.h"
+#include "integerutil.h"
+#include "merge.h"
+#include "rle.h"
+#include "sort.h"
 
 static const R_CallMethodDef CallEntries[] = {
     {"R_first_zero",              (DL_FUNC) &R_first_zero,              1},

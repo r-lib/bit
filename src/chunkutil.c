@@ -8,6 +8,8 @@
 #include <R.h>
 #include <Rinternals.h>
 
+#include "chunkutil.h"
+
 SEXP R_bit_vecseq(SEXP x_, SEXP y_)
 {
     const int *x, *y;

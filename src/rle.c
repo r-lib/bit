@@ -12,6 +12,8 @@
 #include <R.h>
 #include <Rinternals.h>
 
+#include "rle.h"
+
 /* returns position of first zero found */
 SEXP R_first_zero(SEXP x)
 {
