@@ -594,6 +594,14 @@ static inline SEXP merge_rangesect_sexp(
   return ret_;
 }
 
+// Count elements of sorted unique vector b in normalized inclusive range lo..hi.
+static inline int merge_rangesum_impl(
+    int lo, int hi, const int *b, int nb, bool rev_b) {
+  int k0 = vec_lower_bound(b, nb, 0, nb, lo, rev_b);
+  int k1 = vec_upper_bound(b, nb, k0, nb, hi, rev_b);
+  return k1 - k0;
+}
+
 static inline int merge_rangediff_impl(
     int lo, int hi, const int *b, int nb, int *c, bool rev_b) {
   int64_t ia = lo;
@@ -1077,6 +1085,19 @@ SEXP R_merge_rangesect(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
   int hi = revx ? -rx[0] : rx[1];
   return revy ? merge_rangesect_sexp(lo, hi, y, ny, true)
               : merge_rangesect_sexp(lo, hi, y, ny, false);
+}
+
+SEXP R_merge_rangesum(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
+  const int *rx = validate_range(rangex_);
+  const int *y = INTEGER_RO(y_);
+  int ny = LENGTH(y_);
+  bool revx = asLogical(revx_);
+  bool revy = asLogical(revy_);
+  int lo = revx ? -rx[1] : rx[0];
+  int hi = revx ? -rx[0] : rx[1];
+  int n = revy ? merge_rangesum_impl(lo, hi, y, ny, true)
+               : merge_rangesum_impl(lo, hi, y, ny, false);
+  return ScalarInteger(n);
 }
 
 SEXP R_merge_rangediff(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {

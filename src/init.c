@@ -83,6 +83,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"R_merge_rangein",           (DL_FUNC) &R_merge_rangein,           4},
     {"R_merge_rangenotin",        (DL_FUNC) &R_merge_rangenotin,        4},
     {"R_merge_rangesect",         (DL_FUNC) &R_merge_rangesect,         4},
+    {"R_merge_rangesum",          (DL_FUNC) &R_merge_rangesum,          4},
     {"R_merge_rev",               (DL_FUNC) &R_merge_rev,               1},
     {"R_merge_setdiff",           (DL_FUNC) &R_merge_setdiff,           5},
     {"R_merge_setequal",          (DL_FUNC) &R_merge_setequal,          5},
