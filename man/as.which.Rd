@@ -47,7 +47,7 @@ default method, ignored otherwise)}
 range restriction for chunked processing}
 }
 \value{
-a vector of class 'logical' or 'integer'
+an integer vector of class \code{c("booltype", "which")} with attribute \code{maxindex}
 }
 \description{
 Coercing to something like the result of which \code{\link[=which]{which()}}

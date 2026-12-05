@@ -23,8 +23,9 @@ from the initial usage.}
 \item \code{intrle} returns an object of class \code{\link[=rle]{rle()}} or NULL, if rle-compression is not
 efficient (compression factor <3 or \code{length(x) < 3}).
 \item \code{intisasc} returns one of \verb{FALSE, NA, TRUE}
-\item \code{intisdesc} returns one of \verb{FALSE, TRUE} (if the input contains NAs, the output is
-undefined)
+\item \code{intisdesc} returns one of \code{FALSE}, \code{NA}, \code{TRUE} depending on \code{na.method} (with the
+default \code{na.method = "none"}, \code{NA} is treated as the smallest integer and only
+\code{FALSE} or \code{TRUE} is returned)
 }
 }
 \description{

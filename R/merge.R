@@ -187,7 +187,7 @@ merge_setdiff <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "exac
   .Call(C_R_merge_setdiff, x, y, as.logical(revx), as.logical(revy), method)
 }
 
-#' @describeIn merge_rev returns those elements that are in sorted set `y` [xor()] in
+#' @describeIn merge_rev returns those elements that are in sorted set `x` [xor()] in
 #'   sorted set `y`
 #' Default `method='unique'` returns the sorted unique set complement, see [symdiff()];
 #'   `method='exact'` returns a sorted set set complement with

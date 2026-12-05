@@ -12,7 +12,8 @@
 \item{...}{passed to print}
 }
 \value{
-a character vector showing first and last elements of the bit vector
+\code{NULL} if \code{length(x) == 0}, a named \code{logical} vector if \verb{1 <= length(x) <= 16},
+or a named \code{character} vector showing the first and last elements if \code{length(x) > 16}
 }
 \description{
 Print method for bit

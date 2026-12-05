@@ -73,11 +73,11 @@ xor(x, y)
 \item{e2}{a \code{\link[=is.booltype]{is.booltype()}} vector}
 }
 \value{
-An object of class \code{\link[=booltype]{booltype()}} or \code{\link[=logical]{logical()}}
+An object of a \code{\link[=booltype]{booltype()}} class (\code{bit}, \code{bitwhich}, etc.) or \code{\link[=logical]{logical()}}
 }
 \description{
-Boolean NEGATION '!', AND '&', OR '|' and EXCLUSIVE OR xor', see
-\code{\link[base:Logic]{Logic}}.
+Boolean NEGATION \code{'!'}, AND \code{'&'}, OR \code{'|'}, EQUALITY \code{'=='}, INEQUALITY \code{'!='}, and
+EXCLUSIVE OR \code{'xor'}, see \code{\link[base:Logic]{Logic}} and \code{\link[base:Comparison]{Comparison}}.
 }
 \details{
 The binary operators and function \code{xor} can now combine any \code{\link[=is.booltype]{is.booltype()}} vectors.

@@ -10,9 +10,10 @@ ri(from, to = NULL, maxindex = NA)
 \method{print}{ri}(x, ...)
 }
 \arguments{
-\item{from}{first position}
+\item{from}{first position (or a length-2 integer vector \code{c(from, to)} when \code{to} is
+\code{NULL})}
 
-\item{to}{last posistion}
+\item{to}{last position (or \code{NULL} if \code{from} provides both endpoints)}
 
 \item{maxindex}{the maximal length of the object-to-be-subscripted (if
 known)}
@@ -22,11 +23,14 @@ known)}
 \item{...}{further arguments}
 }
 \value{
-A two element integer vector with class 'ri'
+For \code{ri}, a three-element integer vector \code{c(from, to, maxindex)} with class
+\code{c("booltype", "ri")}. For \code{print.ri}, \code{x} invisibly.
 }
 \description{
 A range index can be used to extract or replace a continuous ascending part
-of the data
+of the data. It can be constructed with \code{ri(from, to, maxindex)} or with a
+two-element vector \code{ri(c(from, to), maxindex = ...)}. \code{print.ri} prints a
+summary of the range index and returns \code{x} invisibly.
 }
 \examples{
 

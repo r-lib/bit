@@ -130,13 +130,14 @@ still.identical <- function(x, y) {
 #' Copy atomic R vector
 #'
 #' Creates a true copy of the underlying C-vector -- dropping all attributes -- and
-#'   optionally reverses the direction of the elements.
+#'   optionally reverses the order and negates the signs of the elements.
 #'
 #' This can be substantially faster than `duplicate(as.vector(unclass(x)))`
 #'
-#' @param x an R vector
-#' @param revx default `FALSE`, set to `TRUE` to reverse the elements in 'x'
-#' @return copied R vector
+#' @param x an atomic vector of type `logical`, `integer`, or `double`
+#' @param revx default `FALSE`, set to `TRUE` to reverse the elements in `x` and negate
+#'   their signs (see [merge_rev()])
+#' @return copied R vector (without attributes)
 #' @seealso [clone()], [still.identical()],  [reverse_vector()]
 #' @examples
 #' x <- factor(letters)
@@ -155,12 +156,12 @@ copy_vector <- function(x, revx=FALSE) {
 
 #' Reverse atomic vector
 #'
-#' Returns a reversed copy -- with attributes retained.
+#' Returns a reversed copy -- dropping all attributes.
 #'
 #' This is substantially faster than [rev()]
 #'
-#' @param x an R vector
-#' @return a reversed vector
+#' @param x an atomic vector of type `logical`, `integer`, or `double`
+#' @return a reversed vector (without attributes)
 #' @seealso [rev()], [copy_vector()]
 #' @examples
 #' x <- factor(letters)
@@ -178,19 +179,22 @@ reverse_vector <- function(x) {
 
 #' Position of first NA
 #'
-#' This is substantially faster than `which.max(is.na(x))`
+#' Returns the 1-based position of the first `NA` in `x`, or `0L` if there are no `NA`s.
 #'
-#' @param x an R vector
-#' @return a reversed vector
+#' This is substantially faster than `which.max(is.na(x))` and returns `0L` (rather than
+#'   `1L`) when `x` contains no `NA`s.
+#'
+#' @param x an atomic vector of type `logical`, `integer`, or `double`
+#' @return an integer scalar: the 1-based index of the first `NA`, or `0L` if none is found
 #' @seealso [which.max()], [is.na()], [anyNA()], [anyDuplicated()], [bit_anyDuplicated()]
 #' @examples
 #' x <- c(FALSE, NA, TRUE)
 #' firstNA(x)
-#' reverse_vector(x)
+#' firstNA(c(FALSE, TRUE))
 #' \dontrun{
 #' x <- 1:1e7
-#' system.time(rev(x))
-#' system.time(reverse_vector(x))
+#' system.time(which.max(is.na(x)))
+#' system.time(firstNA(x))
 #' }
 #' @export
 firstNA <- function(x) {

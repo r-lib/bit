@@ -22,18 +22,21 @@ setattributes(x, attributes)
 \item{attributes}{a named list of attribute values}
 }
 \value{
-invisible(), we do not return the changed object to remind you of
-the fact that this function is called for its side-effect of changing its
-input object.
+\code{setattr} and \code{setattributes} return \code{invisible()} to remind you
+that they are called for their side-effect of changing their input object in
+place. \code{getsetattr} returns a copy of the previous attribute value.
 }
 \description{
-Function \code{setattr} sets a singe attribute and function
-\code{setattributes} sets a list of attributes.
+Function \code{setattr} sets a single attribute, \code{getsetattr} sets a single
+attribute and returns a copy of its previous value, and \code{setattributes}
+sets a list of attributes.
 }
 \details{
-The attributes of 'x' are changed in place without copying x. function
-\code{setattributes} does only change the named attributes, it does not
-delete the non-names attributes like \code{\link[=attributes]{attributes()}} does.
+The attributes of \code{x} are changed in place without copying \code{x}. Function
+\code{setattributes} only changes the named attributes; it does not delete
+unnamed attributes like \code{\link[=attributes]{attributes()}} does. \code{getsetattr} copies the old
+attribute via \code{\link[=copy_vector]{copy_vector()}}, so the previous attribute value must be of
+type \code{logical}, \code{integer}, or \code{double}.
 }
 \examples{
 
@@ -64,17 +67,13 @@ delete the non-names attributes like \code{\link[=attributes]{attributes()}} doe
 
   # look at the speedup and memory-savings of mysingle compared to single
   system.time(mysingle(1e7))
-  memory.size(max=TRUE)
   system.time(single(1e7))
-  memory.size(max=TRUE)
 
-  # look at the memory limits
-  # on my win32 machine the first line fails
-  #   because of not enough RAM, the second works
+  # look at the memory usage with large vectors
   x <- single(1e8)
   x <- mysingle(1e8)
 
-  # .g. performance with factors
+  # e.g. performance with factors
   x <- rep(factor(letters), length.out=1e7)
   x[1:10]
   # look how fast one can do this
@@ -102,20 +101,14 @@ delete the non-names attributes like \code{\link[=attributes]{attributes()}} doe
   identical(simplefactor(10), mysimplefactor(10))
 
   system.time(x <- mysimplefactor(1e7))
-  memory.size(max=TRUE)
   system.time(setattr(x, "levels", c("a", "b")))
-  memory.size(max=TRUE)
   x[1:4]
-  memory.size(max=TRUE)
   rm(x)
   gc()
 
   system.time(x <- simplefactor(1e7))
-  memory.size(max=TRUE)
   system.time(levels(x) <- c("x", "y"))
-  memory.size(max=TRUE)
   x[1:4]
-  memory.size(max=TRUE)
   rm(x)
   gc()
 
@@ -124,12 +117,11 @@ delete the non-names attributes like \code{\link[=attributes]{attributes()}} doe
 
 }
 \references{
-Writing R extensions -- System and foreign language interfaces
--- Handling R objects in C -- Attributes (Version 2.11.1 (2010-06-03 ) R
-Development)
+Writing R Extensions -- System and foreign language interfaces
+-- Handling R objects in C -- Attributes
 }
 \seealso{
-\code{\link[=attr]{attr()}} \code{\link[=unattr]{unattr()}}
+\code{\link[=attr]{attr()}}, \code{\link[=unattr]{unattr()}}
 }
 \author{
 Jens Oehlschlägel

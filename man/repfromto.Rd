@@ -19,7 +19,7 @@ repfromto(x, from, to) <- value
 \item{value}{value to assign}
 }
 \value{
-a vector of length \code{from - to + 1}
+a vector of length \code{to - from + 1}
 }
 \description{
 \code{repfromto} virtually recylcles object \code{x} and cuts out

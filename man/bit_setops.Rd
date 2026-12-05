@@ -25,7 +25,8 @@ bit_setequal(x, y)
 \item{y}{an integer vector}
 }
 \value{
-an integer vector
+an integer vector for \code{bit_union}, \code{bit_intersect}, \code{bit_setdiff}, and
+\code{bit_symdiff}; a logical scalar for \code{bit_setequal}
 }
 \description{
 Fast versions of \code{\link[base:union]{base::union()}}, \code{\link[base:intersect]{base::intersect()}},
@@ -34,7 +35,7 @@ for integers.
 }
 \details{
 determines the range of the integers and checks if the density justifies use
-of a bit vector; if yes, uses a bit vector for finding duplicates; if no,
+of a bit vector; if yes, uses a bit vector for the set operation; if no,
 falls back to \code{\link[base:union]{base::union()}}, \code{\link[base:intersect]{base::intersect()}},
 \code{\link[base:setdiff]{base::setdiff()}}, \code{union(setdiff(x, y), setdiff(y, x))} and \code{\link[base:setequal]{base::setequal()}}
 }

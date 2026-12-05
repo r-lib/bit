@@ -7,16 +7,17 @@
 copy_vector(x, revx = FALSE)
 }
 \arguments{
-\item{x}{an R vector}
+\item{x}{an atomic vector of type \code{logical}, \code{integer}, or \code{double}}
 
-\item{revx}{default \code{FALSE}, set to \code{TRUE} to reverse the elements in 'x'}
+\item{revx}{default \code{FALSE}, set to \code{TRUE} to reverse the elements in \code{x} and negate
+their signs (see \code{\link[=merge_rev]{merge_rev()}})}
 }
 \value{
-copied R vector
+copied R vector (without attributes)
 }
 \description{
 Creates a true copy of the underlying C-vector -- dropping all attributes -- and
-optionally reverses the direction of the elements.
+optionally reverses the order and negates the signs of the elements.
 }
 \details{
 This can be substantially faster than \code{duplicate(as.vector(unclass(x)))}

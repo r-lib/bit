@@ -33,9 +33,9 @@ a sorted unique integer vector
 fast combination of \code{\link[=sort]{sort()}} and \code{\link[=unique]{unique()}} for integers
 }
 \details{
-determines the range of the integers and checks if the density justifies use
-of a bit vector; if yes, creates the result using a bit vector; if no, falls back to
-\code{sort(unique())}
+determines the range of the integers and, if the range fits in \code{.Machine$integer.max},
+creates the result using a bit vector; otherwise falls back to \code{\link[=quicksort3]{quicksort3()}} and
+\code{\link[=merge_unique]{merge_unique()}} (or \code{\link[=quicksort2]{quicksort2()}} when \code{has.dup = FALSE}).
 }
 \examples{
 bit_sort_unique(c(2L, 1L, NA, NA, 1L, 2L))

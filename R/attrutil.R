@@ -12,25 +12,27 @@
 
 #' Attribute setting by reference
 #'
-#' Function `setattr` sets a singe attribute and function
-#' `setattributes` sets a list of attributes.
+#' Function `setattr` sets a single attribute, `getsetattr` sets a single
+#' attribute and returns a copy of its previous value, and `setattributes`
+#' sets a list of attributes.
 #'
-#' The attributes of 'x' are changed in place without copying x. function
-#' `setattributes` does only change the named attributes, it does not
-#' delete the non-names attributes like [attributes()] does.
+#' The attributes of `x` are changed in place without copying `x`. Function
+#' `setattributes` only changes the named attributes; it does not delete
+#' unnamed attributes like [attributes()] does. `getsetattr` copies the old
+#' attribute via [copy_vector()], so the previous attribute value must be of
+#' type `logical`, `integer`, or `double`.
 #'
 #' @param x an R object
 #' @param which name of the attribute
 #' @param value value of the attribute, use NULL to remove this attribute
 #' @param attributes a named list of attribute values
-#' @return invisible(), we do not return the changed object to remind you of
-#' the fact that this function is called for its side-effect of changing its
-#' input object.
+#' @return `setattr` and `setattributes` return `invisible()` to remind you
+#' that they are called for their side-effect of changing their input object in
+#' place. `getsetattr` returns a copy of the previous attribute value.
 #' @author Jens Oehlschlägel
-#' @seealso [attr()] [unattr()]
-#' @references Writing R extensions -- System and foreign language interfaces
-#' -- Handling R objects in C -- Attributes (Version 2.11.1 (2010-06-03 ) R
-#' Development)
+#' @seealso [attr()], [unattr()]
+#' @references Writing R Extensions -- System and foreign language interfaces
+#' -- Handling R objects in C -- Attributes
 #' @keywords attributes
 #' @examples
 #'
@@ -61,17 +63,13 @@
 #'
 #'   # look at the speedup and memory-savings of mysingle compared to single
 #'   system.time(mysingle(1e7))
-#'   memory.size(max=TRUE)
 #'   system.time(single(1e7))
-#'   memory.size(max=TRUE)
 #'
-#'   # look at the memory limits
-#'   # on my win32 machine the first line fails
-#'   #   because of not enough RAM, the second works
+#'   # look at the memory usage with large vectors
 #'   x <- single(1e8)
 #'   x <- mysingle(1e8)
 #'
-#'   # .g. performance with factors
+#'   # e.g. performance with factors
 #'   x <- rep(factor(letters), length.out=1e7)
 #'   x[1:10]
 #'   # look how fast one can do this
@@ -99,20 +97,14 @@
 #'   identical(simplefactor(10), mysimplefactor(10))
 #'
 #'   system.time(x <- mysimplefactor(1e7))
-#'   memory.size(max=TRUE)
 #'   system.time(setattr(x, "levels", c("a", "b")))
-#'   memory.size(max=TRUE)
 #'   x[1:4]
-#'   memory.size(max=TRUE)
 #'   rm(x)
 #'   gc()
 #'
 #'   system.time(x <- simplefactor(1e7))
-#'   memory.size(max=TRUE)
 #'   system.time(levels(x) <- c("x", "y"))
-#'   memory.size(max=TRUE)
 #'   x[1:4]
-#'   memory.size(max=TRUE)
 #'   rm(x)
 #'   gc()
 #'

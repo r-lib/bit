@@ -7,13 +7,13 @@
 reverse_vector(x)
 }
 \arguments{
-\item{x}{an R vector}
+\item{x}{an atomic vector of type \code{logical}, \code{integer}, or \code{double}}
 }
 \value{
-a reversed vector
+a reversed vector (without attributes)
 }
 \description{
-Returns a reversed copy -- with attributes retained.
+Returns a reversed copy -- dropping all attributes.
 }
 \details{
 This is substantially faster than \code{\link[=rev]{rev()}}

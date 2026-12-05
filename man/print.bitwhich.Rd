@@ -9,8 +9,15 @@
 \arguments{
 \item{x}{a \code{\link[=bitwhich]{bitwhich()}} object}
 
-\item{...}{ignored}
+\item{...}{passed to \code{\link[=print]{print()}}}
+}
+\value{
+\code{NULL} if \code{length(x) == 0}, a named \code{logical} vector if \verb{1 <= length(x) <= 16},
+or a named \code{character} vector showing the first and last elements if \code{length(x) > 16}
 }
 \description{
 Print method for bitwhich
+}
+\examples{
+print(bitwhich(120, c(1, 3, 120)))
 }

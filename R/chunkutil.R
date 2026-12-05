@@ -97,7 +97,7 @@ bbatch <- function(N, B) {
 #' @param from first position to return
 #' @param to last position to return
 #' @param value value to assign
-#' @return a vector of length `from - to + 1`
+#' @return a vector of length `to - from + 1`
 #' @author Jens Oehlschlägel
 #' @seealso [rep()], [ff::ffvecapply()]
 #' @keywords IO data
@@ -155,8 +155,8 @@ repfromto <- function(x, from, to) {
 #' @param by increment of the sequence
 #' @param length.out desired length of the sequence.
 #' @param along.with take the length from the length of this argument.
-#' @param overlap number of values to overlap (will lower the starting value of
-#' the sequence, the first range becomes smaller
+#' @param overlap number of values to overlap (lowers the starting value of chunks
+#'   after the first, leaving the first chunk unchanged)
 #' @param method default 'bbatch' will try to balance the chunk size, see
 #' [bbatch()], 'seq' will create chunks like [`seq()`][base::seq]
 #' @param maxindex passed to [ri()]
@@ -304,7 +304,8 @@ chunks <- function(
 #'
 #' @param x the object along we want chunks
 #' @param RECORDBYTES integer scalar representing the bytes needed to process a single
-#'   element of the boolean vector (default 4 bytes for logical)
+#'   element of `x` (default `NULL` infers from `typeof(x)`, or
+#'   `ff::.rambytes[ff::vmode(x)]` when `ff` is loaded)
 #' @param BATCHBYTES  integer scalar limiting the number of bytes to be processed in one
 #'   chunk, default from `getOption("ffbatchbytes")` if not null, otherwise 16777216
 #' @param ... further arguments passed to [chunks()]
@@ -382,10 +383,10 @@ chunk.default <- function(x = NULL, ..., RECORDBYTES = NULL, BATCHBYTES = NULL) 
 #' @param x vector of sequence start points
 #' @param y vector of sequence end points (if `is.null(y)` then `x`
 #' are taken as endpoints, all starting at 1)
-#' @param concat vector of sequence end points (if `is.null(y)` then
-#' `x` are taken as endpoints, all starting at 1)
-#' @param eval vector of sequence end points (if `is.null(y)` then
-#' `x` are taken as endpoints, all starting at 1)
+#' @param concat logical scalar: if `TRUE` (default), concatenate the sequences into one
+#'   vector (or call); if `FALSE`, return a list of individual sequences (or calls)
+#' @param eval logical scalar: if `TRUE` (default), evaluate and return the sequence(s);
+#'   if `FALSE`, return the unevaluated call(s)
 #' @return
 #'  - if `concat == FALSE` and `eval == FALSE` a list with n calls that generate sequences
 #'  - if `concat == FALSE` and `eval == TRUE ` a list with n sequences

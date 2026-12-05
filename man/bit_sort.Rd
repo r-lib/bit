@@ -24,9 +24,10 @@ a sorted vector
 fast sorting of integers
 }
 \details{
-determines the range of the integers and checks if the density justifies use
-of a bit vector; if yes, sorts the first occurences of each integer in the
-range using a bit vector, sorts the rest and merges; if no, falls back to quicksort.
+determines the range of the integers and checks the density: depending on range
+size and density, dispatches to counting sort (\code{\link[=countsort]{countsort()}}), bit sort
+(\code{\link[=bitsort]{bitsort()}}, sorting first occurrences of each integer in a bit vector and
+merging duplicates), or three-way quicksort (\code{\link[=quicksort3]{quicksort3()}}).
 }
 \examples{
 bit_sort(c(2L, 1L, NA, NA, 1L, 2L))

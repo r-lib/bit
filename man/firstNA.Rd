@@ -7,22 +7,26 @@
 firstNA(x)
 }
 \arguments{
-\item{x}{an R vector}
+\item{x}{an atomic vector of type \code{logical}, \code{integer}, or \code{double}}
 }
 \value{
-a reversed vector
+an integer scalar: the 1-based index of the first \code{NA}, or \code{0L} if none is found
 }
 \description{
-This is substantially faster than \code{which.max(is.na(x))}
+Returns the 1-based position of the first \code{NA} in \code{x}, or \code{0L} if there are no \code{NA}s.
+}
+\details{
+This is substantially faster than \code{which.max(is.na(x))} and returns \code{0L} (rather than
+\code{1L}) when \code{x} contains no \code{NA}s.
 }
 \examples{
 x <- c(FALSE, NA, TRUE)
 firstNA(x)
-reverse_vector(x)
+firstNA(c(FALSE, TRUE))
 \dontrun{
 x <- 1:1e7
-system.time(rev(x))
-system.time(reverse_vector(x))
+system.time(which.max(is.na(x)))
+system.time(firstNA(x))
 }
 }
 \seealso{

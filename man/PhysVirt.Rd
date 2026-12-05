@@ -42,7 +42,9 @@ virtual(x) <- value
 \item{...}{further arguments}
 }
 \value{
-\code{physical} and \code{virtual} returns a list with named elements
+\code{physical} and \code{virtual} return a list with named elements; \verb{physical<-} and
+\verb{virtual<-} return the modified object \code{x}; \code{print.physical} and \code{print.virtual}
+return \code{invisible()}.
 }
 \description{
 Compatibility functions (to package ff) for getting and setting physical and

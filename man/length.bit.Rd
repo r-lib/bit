@@ -127,7 +127,7 @@ about the status bits above the new length.
   x <- as.bitwhich(ri(1, 31, 32))
   stopifnot(length(x) == 32)
   stopifnot(sum(x) == 31)
-  message("NOTE the change from 'some excluded' to 'all excluded' here")
+  message("NOTE the change from 'some excluded' to 'all included' here")
   length(x) <- 16
   stopifnot(length(x) == 16)
   stopifnot(sum(x) == 16)

@@ -57,7 +57,7 @@ range_nanozero <- function(x) {
 #'
 #'   1. min integer
 #'   2. max integer
-#'   3. number of NAs
+#'   3. number of NAs in the returned vector (`0L` when `na.last = NA`)
 #'   4. 0 for sorted vector and 1 for [is.unsorted()]
 #'
 #' @seealso [range_na()] and [range_nanozero()]
@@ -125,9 +125,9 @@ quicksort2 <- function(x, na.last=NA) {
 #' @return a sorted vector
 #'
 #' @examples
-#' countsort(c(2L, 0L, 1L, NA, 2L))
-#' countsort(c(2L, 0L, 1L, NA, 2L), na.last=TRUE)
-#' countsort(c(2L, 0L, 1L, NA, 2L), na.last=FALSE)
+#' quicksort3(c(2L, 0L, 1L, NA, 2L))
+#' quicksort3(c(2L, 0L, 1L, NA, 2L), na.last=TRUE)
+#' quicksort3(c(2L, 0L, 1L, NA, 2L), na.last=FALSE)
 #' @export
 quicksort3 <- function(x, na.last=NA) {
   if (!(is.integer(x) || is.factor(x)))
@@ -309,9 +309,10 @@ bitsort <- function(x, na.last=NA, depth=1) {
 #'
 #' fast sorting of integers
 #'
-#' determines the range of the integers and checks if the density justifies use
-#' of a bit vector; if yes, sorts the first occurences of each integer in the
-#' range using a bit vector, sorts the rest and merges; if no, falls back to quicksort.
+#' determines the range of the integers and checks the density: depending on range
+#' size and density, dispatches to counting sort ([countsort()]), bit sort
+#' ([bitsort()], sorting first occurrences of each integer in a bit vector and
+#' merging duplicates), or three-way quicksort ([quicksort3()]).
 #'
 #' @param x an integer vector
 #' @param decreasing  (currently only `FALSE` is supported)
@@ -375,9 +376,9 @@ bit_sort <- function(x, decreasing = FALSE, na.last=NA, has.dup = TRUE) {
 #'
 #' fast combination of [sort()] and [unique()] for integers
 #'
-#' determines the range of the integers and checks if the density justifies use
-#' of a bit vector; if yes, creates the result using a bit vector; if no, falls back to
-#'   `sort(unique())`
+#' determines the range of the integers and, if the range fits in `.Machine$integer.max`,
+#' creates the result using a bit vector; otherwise falls back to [quicksort3()] and
+#' [merge_unique()] (or [quicksort2()] when `has.dup = FALSE`).
 #'
 #' @param x an integer vector
 #' @param decreasing `FALSE` (ascending) or `TRUE` (descending)
@@ -674,7 +675,7 @@ bit_sumDuplicated <- function(x, na.rm = NA, range_na=NULL) {
 #' for integers.
 #'
 #' determines the range of the integers and checks if the density justifies use
-#' of a bit vector; if yes, uses a bit vector for finding duplicates; if no,
+#' of a bit vector; if yes, uses a bit vector for the set operation; if no,
 #' falls back to [base::union()], [base::intersect()],
 #' [base::setdiff()], `union(setdiff(x, y), setdiff(y, x))` and [base::setequal()]
 #'
@@ -682,7 +683,8 @@ bit_sumDuplicated <- function(x, na.rm = NA, range_na=NULL) {
 #' @param x an integer vector
 #' @param y an integer vector
 #'
-#' @return an integer vector
+#' @return an integer vector for `bit_union`, `bit_intersect`, `bit_setdiff`, and
+#'   `bit_symdiff`; a logical scalar for `bit_setequal`
 #' @seealso [bit_in()], [bit_rangediff()]
 #'
 #' @examples
@@ -840,7 +842,7 @@ bit_setequal <- function(x, y) {
 #'
 #' Fast version of `setdiff(rx[1]:rx[2], y)`.
 #'
-#' determines the range of the integers `y` and checks if the density justifies use
+#' determines the span of `rx` and checks if the density `length(y) / span` justifies use
 #' of a bit vector; if yes, uses a bit vector for the set operation; if no,
 #' falls back to a quicksort and [merge_rangediff()]
 #'

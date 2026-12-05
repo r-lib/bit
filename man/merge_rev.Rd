@@ -160,7 +160,7 @@ sets.
 Default \code{method='unique'} returns a unique sorted set, see \code{\link[base:setdiff]{base::setdiff()}};
 \code{ethod='exact'} returns a sorted set with sum(x ties) minus sum(y ties);
 
-\item \code{merge_symdiff()}: returns those elements that are in sorted set \code{y} \code{\link[=xor]{xor()}} in
+\item \code{merge_symdiff()}: returns those elements that are in sorted set \code{x} \code{\link[=xor]{xor()}} in
 sorted set \code{y}
 Default \code{method='unique'} returns the sorted unique set complement, see \code{\link[=symdiff]{symdiff()}};
 \code{method='exact'} returns a sorted set set complement with
