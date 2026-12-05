@@ -129,7 +129,7 @@ for (g in names(G)) {
   if (g %in% c("coin", "often", "rare"))
     w <- as.which(as.logical(x))
   for (b in B) {
-    if (booltypes[[b]] < 'ri' || (b == 'ri' && g == 'chunk')) {
+    if (booltypes[[b]] < "ri" || (b == "ri" && g == "chunk")) {
       X[[b, g]] <- as.booltype(x, b)
       if (g %in% c("coin", "often", "rare") && b %in% c("logical", "bit", "bitwhich")) {
         l <- as.booltype(logical(Sample[["big"]]), b)

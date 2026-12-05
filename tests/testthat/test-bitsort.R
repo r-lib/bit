@@ -301,7 +301,7 @@ patrick::with_parameters_test_that(
   "sorting algorithms work on large and edge-case inputs",
   withr::with_seed(42L, {
     fun <- match.fun(fn)
-    x_large <- c(NA_integer_, sample(25L, 80L, replace = TRUE), NA_integer_)
+    x_large <- c(NA_integer_, sample.int(25L, 80L, replace = TRUE), NA_integer_)
     expected <- sort.int(x_large, na.last = na.last, method = "quick")
     expect_identical(fun(x_large, na.last = na.last), expected)
 
@@ -321,7 +321,7 @@ patrick::with_parameters_test_that(
 patrick::with_parameters_test_that(
   "bitsort() works across recursion depths and na.last",
   withr::with_seed(42L, {
-    x_wide <- c(NA_integer_, rep(sample(45L), 3L), NA_integer_)
+    x_wide <- c(NA_integer_, rep(sample.int(45L), 3L), NA_integer_)
     exp_wide <- sort.int(x_wide, na.last = na.last, method = "quick")
     expect_identical(bitsort(x_wide, na.last = na.last, depth = depth), exp_wide)
   }),
@@ -342,11 +342,11 @@ test_that("bit_sort() sorts inputs across range sizes and densities and validate
   expect_identical(bit_sort(x_big_sparse), c(1L, 25000L, 50000L, 100000L))
 
   # Wide, moderately dense range
-  x_mid <- c(1L, 70000L, sample(70000L, 5000L, replace = TRUE))
+  x_mid <- c(1L, 70000L, sample.int(70000L, 5000L, replace = TRUE))
   expect_identical(bit_sort(x_mid), sort.int(x_mid, method = "quick"))
 
   # Wide, dense range
-  x_dense <- c(1L, 70000L, sample(70000L, 20000L, replace = TRUE))
+  x_dense <- c(1L, 70000L, sample.int(70000L, 20000L, replace = TRUE))
   expect_identical(bit_sort(x_dense), sort.int(x_dense, method = "quick"))
 })
 
@@ -369,7 +369,7 @@ patrick::with_parameters_test_that(
 
 test_that("bit_sort_unique() handles multi-word decreasing results", {
   withr::local_seed(1L)
-  x_wide <- sample(70L)
+  x_wide <- sample.int(70L)
   expect_identical(bit_sort_unique(x_wide, decreasing = TRUE), 70:1)
 })
 
