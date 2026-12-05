@@ -1249,27 +1249,52 @@ test_that("as.which.bit() does not overflow at INT_MAX (#127)", {
   )
 })
 
-test_that("CTZ/CLZ bit_which extraction matches across word boundaries and empty words", {
-  # Sparse multi-word with empty interior words (bit_which_positive)
+test_that("CTZ/CLZ bit_which extraction handles full sparse and dense multi-word vectors", {
   l_sparse <- rep(FALSE, 128L)
   l_sparse[c(1L, 32L, 97L, 128L)] <- TRUE
   b_sparse <- as.bit(l_sparse)
   expect_identical(as.integer(as.which(b_sparse)), which(l_sparse))
   expect_identical(as.logical(as.bitwhich(b_sparse)), l_sparse)
-  for (rng in list(c(1L, 32L), c(33L, 64L), c(5L, 20L), c(30L, 100L), c(1L, 128L))) {
+
+  l_dense <- !l_sparse
+  expect_identical(as.logical(as.bitwhich(as.bit(l_dense))), l_dense)
+})
+
+patrick::with_parameters_test_that(
+  "CTZ/CLZ bit_which_positive matches across word boundaries and empty words:",
+  {
+    l_sparse <- rep(FALSE, 128L)
+    l_sparse[c(1L, 32L, 97L, 128L)] <- TRUE
+    b_sparse <- as.bit(l_sparse)
     exp_w <- which(l_sparse)
     exp_w <- exp_w[exp_w >= rng[1L] & exp_w <= rng[2L]]
     expect_identical(as.integer(as.which(b_sparse, range = rng)), exp_w)
-  }
+  },
+  .cases = patrick::cases(
+    r1_32 = list(rng = c(1L, 32L)),
+    r33_64 = list(rng = c(33L, 64L)),
+    r5_20 = list(rng = c(5L, 20L)),
+    r30_100 = list(rng = c(30L, 100L)),
+    r1_128 = list(rng = c(1L, 128L))
+  )
+)
 
-  # Dense multi-word with all-TRUE interior words (bit_which_negative)
-  l_dense <- !l_sparse
-  b_dense <- as.bit(l_dense)
-  expect_identical(as.logical(as.bitwhich(b_dense)), l_dense)
-  for (rng in list(c(1L, 32L), c(33L, 64L), c(5L, 20L), c(30L, 100L), c(2L, 127L))) {
+patrick::with_parameters_test_that(
+  "CTZ/CLZ bit_which_negative matches across word boundaries and full words:",
+  {
+    l_dense <- rep(TRUE, 128L)
+    l_dense[c(1L, 32L, 97L, 128L)] <- FALSE
+    b_dense <- as.bit(l_dense)
     expect_identical(
       as.bitwhich(b_dense, range = rng),
       as.bitwhich(as.which(b_dense, range = rng))
     )
-  }
-})
+  },
+  .cases = patrick::cases(
+    r1_32 = list(rng = c(1L, 32L)),
+    r33_64 = list(rng = c(33L, 64L)),
+    r5_20 = list(rng = c(5L, 20L)),
+    r30_100 = list(rng = c(30L, 100L)),
+    r2_127 = list(rng = c(2L, 127L))
+  )
+)
