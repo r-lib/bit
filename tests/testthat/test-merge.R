@@ -407,20 +407,20 @@ patrick::with_parameters_test_that(
   fn = c("merge_union", "merge_setdiff", "merge_symdiff", "merge_intersect", "merge_setequal")
 )
 
-test_that("C merge_* entry points reject invalid method arguments (#128)", {
-  ns <- asNamespace("bit")
-  syms <- c(
+patrick::with_parameters_test_that(
+  "C merge_* entry points reject invalid method arguments (#128):",
+  {
+    sym <- get(sym_name, envir = asNamespace("bit"))
+    expect_error(.Call(sym, 1:2, 1:2, FALSE, FALSE, character()), "illegal method", fixed = TRUE)
+    expect_error(.Call(sym, 1:2, 1:2, FALSE, FALSE, 1L), "illegal method", fixed = TRUE)
+    expect_error(.Call(sym, 1:2, 1:2, FALSE, FALSE, NA_character_), "illegal method", fixed = TRUE)
+    expect_error(.Call(sym, 1:2, 1:2, FALSE, FALSE, "bad"), "illegal method", fixed = TRUE)
+  },
+  sym_name = c(
     "C_R_merge_union", "C_R_merge_setdiff", "C_R_merge_symdiff",
     "C_R_merge_intersect", "C_R_merge_setequal"
   )
-  for (sym_name in syms) {
-    sym <- get(sym_name, envir = ns)
-    expect_error(.Call(sym, 1:2, 1:2, FALSE, FALSE, character()), "illegal method")
-    expect_error(.Call(sym, 1:2, 1:2, FALSE, FALSE, 1L), "illegal method")
-    expect_error(.Call(sym, 1:2, 1:2, FALSE, FALSE, NA_character_), "illegal method")
-    expect_error(.Call(sym, 1:2, 1:2, FALSE, FALSE, "bad"), "illegal method")
-  }
-})
+)
 
 patrick::with_parameters_test_that(
   "merge_setequal() works for unique and exact methods across revx/revy:",
