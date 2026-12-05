@@ -28,6 +28,8 @@
 
 1. `any.bit(..., range = ...)` no longer returns `TRUE` when the final 32-bit word contains a `TRUE` bit outside `range`, #86.
 
+1. `R_bit_as_hi()` (used by `ff::as.hi()`) preserves `NA_integer_` for `first` and `last` on all-`FALSE` `bit` vectors with non-zero offsets instead of corrupting or overflowing `NA_INTEGER`, #111.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).

@@ -2821,8 +2821,8 @@ SEXP R_bit_as_hi(SEXP b_, SEXP range_, SEXP offset_)
     protectcount++;
   }
 
-  PROTECT(first_ = ScalarInteger(offset + first));
-  PROTECT(last_ = ScalarInteger(offset + last));
+  PROTECT(first_ = ScalarInteger(first == NA_INTEGER ? NA_INTEGER : offset + first));
+  PROTECT(last_ = ScalarInteger(last == NA_INTEGER ? NA_INTEGER : offset + last));
   PROTECT(len_ = ScalarInteger(st.s));
   PROTECT(ret_ = allocVector(VECSXP, 4));
 

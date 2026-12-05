@@ -63,7 +63,14 @@ check_as_hi <- function(x, range = NULL, vw = NULL) {
     idx <- idx[idx >= range[1L] & idx <= range[2L]]
   }
   stopifnot(identical(as.integer(hi_b), idx))
-  if (is.null(vw) || length(idx) == 0L) {
+  if (is.null(vw)) {
+    return(invisible(hi_b))
+  }
+  if (length(idx) == 0L) {
+    stopifnot(
+      identical(hi_b$x$first, NA_integer_),
+      identical(hi_b$x$last, NA_integer_)
+    )
     return(invisible(hi_b))
   }
   stopifnot(
@@ -130,3 +137,14 @@ stopifnot(!inherits(h_ab_mid$x$dat, "rle"))
 # Non-zero offset via vw (both RLE-encoded and RLE-aborted)
 check_as_hi(x_rle, vw = c(10L, 100L, 0L))
 check_as_hi(x_ab_end, vw = c(5L, 32L, 0L))
+
+# All-FALSE with non-zero vw offset keeps first/last as NA_integer_ (#111)
+check_as_hi(rep(FALSE, 10L), vw = c(5L, 10L, 20L))
+
+# Negative offset on all-FALSE must not underflow NA_INTEGER (#111)
+h_neg_off <- getNamespace("bit")$R_bit_as_hi(bit(10L), c(1L, 10L), -1L)
+stopifnot(
+  identical(h_neg_off$first, NA_integer_),
+  identical(h_neg_off$last, NA_integer_),
+  identical(h_neg_off$len, 0L)
+)
