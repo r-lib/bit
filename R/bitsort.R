@@ -332,7 +332,7 @@ bit_sort_unique <- function(x, decreasing = FALSE, na.last=NA, has.dup=TRUE, ran
   }
   nr <- as.double(range_na[2]) - as.double(range_na[1]) + 1
   d <- length(x) / nr
-  if (nr > .Machine$integer.max || d < 0) {
+  if (nr > .Machine$integer.max || d < 1 / 64) {
     if (has.dup) {
       ret <- quicksort3(x, na.last = xor(na.last, decreasing))
       ret <- merge_unique(ret)
