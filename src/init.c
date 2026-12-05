@@ -103,4 +103,5 @@ void R_init_bit(DllInfo *dll)
     R_registerRoutines(dll, NULL, CallEntries, NULL, NULL);
     R_useDynamicSymbols(dll, FALSE);
     R_forceSymbols(dll, TRUE);
+    bit_init_symbols();
 }

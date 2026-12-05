@@ -691,7 +691,7 @@ poslength.ri <- function(x, ...) x[[2L]] - x[[1L]] + 1L
 #'   stopifnot(sum(x) == 32)
 #'
 #' @export
-length.bit <- function(x) virtual(x)$Length
+length.bit <- function(x) virtual_attr(x, "Length")
 
 #' @rdname length.bit
 #' @export
@@ -2981,6 +2981,11 @@ virtual.default <- function(x) {
 `virtual<-.default` <- function(x, value) {
   attributes(attr(x, "virtual")) <- c(value, list(class="virtual"))
   x
+}
+
+# Fast direct lookup of a single virtual attribute without allocating via virtual()
+virtual_attr <- function(x, which) {
+  attr(attr(x, "virtual", exact = TRUE), which, exact = TRUE)
 }
 
 #' @rdname PhysVirt

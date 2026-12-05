@@ -3,6 +3,8 @@
 
 #include <Rinternals.h>
 
+void bit_init_symbols(void);
+
 SEXP R_bit_all(SEXP b_, SEXP range_);
 SEXP R_bit_and(SEXP b1_, SEXP b2_, SEXP ret_);
 SEXP R_bit_any(SEXP b_, SEXP range_);
