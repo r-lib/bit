@@ -38,7 +38,7 @@
 
 1. `bit_intersect()` and `merge_intersect()` are much faster and use far less memory when input lengths differ widely.
 
-1. `rlepack()` and `rleunpack()` now perform single-pass C diff-RLE packing and unpacking, eliminating temporary allocations and avoiding integer-overflow UB on extreme values.
+1. `rlepack()` and `rleunpack()` are substantially faster, use much less memory, and avoid integer overflow on extreme values.
 
 # bit 4.6.0
 
