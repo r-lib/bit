@@ -120,6 +120,8 @@
 
 1. `bit_sort_unique()` is dramatically faster and uses much less memory on sparse integer inputs.
 
+1. `bit_sort()` sparse fallbacks now delegate to `sort.int(..., method = "radix")`, improving performance and avoiding `.Random.seed` mutation.
+
 # bit 4.6.0
 
 ## BUG FIXES
