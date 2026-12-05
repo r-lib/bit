@@ -626,7 +626,9 @@ bit_anyDuplicated <- function(x, na.rm = NA, range_na=NULL) {
     if (is.na(na.rm)) {
       anyDuplicated(x, incomparables = FALSE)
     } else if (na.rm) {
-      max(0L, min(anyDuplicated(x, incomparables = NA), firstNA(x)))
+      a <- anyDuplicated(x, incomparables = NA)
+      b <- firstNA(x)
+      if (a > 0L && b > 0L) min(a, b) else max(a, b)
     } else {
       anyDuplicated(x, incomparables = NA)
     }

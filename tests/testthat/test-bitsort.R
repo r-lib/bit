@@ -447,6 +447,53 @@ test_that("bit_unique/duplicated/anyDuplicated/sumDuplicated cover duplicates, r
   expect_identical(bit_sumDuplicated(x_sparse, na.rm = FALSE), 1L)
 })
 
+patrick::with_parameters_test_that(
+  "bit_anyDuplicated() sparse fallback handles duplicates and NAs (#110):",
+  {
+    expect_identical(bit_anyDuplicated(x, na.rm = TRUE), expected_true)
+    expect_identical(bit_anyDuplicated(x, na.rm = FALSE), expected_false)
+    expect_identical(bit_anyDuplicated(x, na.rm = NA), expected_na)
+  },
+  .cases = patrick::cases(
+    only_dup = list(
+      x = c(1L, 1000L, 1L),
+      expected_true = 3L,
+      expected_false = 3L,
+      expected_na = 3L
+    ),
+    only_one_na = list(
+      x = c(1L, 1000L, NA_integer_),
+      expected_true = 3L,
+      expected_false = 0L,
+      expected_na = 0L
+    ),
+    only_two_nas = list(
+      x = c(1L, NA_integer_, 1000L, NA_integer_),
+      expected_true = 2L,
+      expected_false = 0L,
+      expected_na = 4L
+    ),
+    dup_before_na = list(
+      x = c(1L, 1000L, 1L, NA_integer_),
+      expected_true = 3L,
+      expected_false = 3L,
+      expected_na = 3L
+    ),
+    na_before_dup = list(
+      x = c(1L, NA_integer_, 1000L, 1L),
+      expected_true = 2L,
+      expected_false = 4L,
+      expected_na = 4L
+    ),
+    neither = list(
+      x = c(1L, 1000L, 500L),
+      expected_true = 0L,
+      expected_false = 0L,
+      expected_na = 0L
+    )
+  )
+)
+
 test_that("bit setops handle sparse inputs and interior setequal mismatches", {
   # Sparse values spanning a wide range
   expect_identical(bit_union(c(1L, 1000L), c(1L, 500L)), c(1L, 1000L, 500L))

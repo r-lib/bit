@@ -28,6 +28,8 @@
 
 1. `any.bit(..., range = ...)` no longer returns `TRUE` when the final 32-bit word contains a `TRUE` bit outside `range`, #86.
 
+1. `bit_anyDuplicated(..., na.rm = TRUE)` returns the earliest duplicate or `NA` index in its sparse fallback instead of `0L` when only one is present, #110.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
