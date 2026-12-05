@@ -1191,3 +1191,29 @@ patrick::with_parameters_test_that(
     multi_word_inside_tail = list(n = 80L, true_pos = 68L, range = c(5L, 70L))
   )
 )
+
+test_that("[.bit validates logical NA and non-scalar logical subscripts (#123)", {
+  b <- as.bit(c(TRUE, FALSE, TRUE, FALSE, TRUE))
+  w <- as.bitwhich(b)
+
+  # Consistent with [.bitwhich and Extract docs: only scalar TRUE/FALSE or length-0 allowed
+  expect_error(b[NA], "only scalar TRUE or FALSE allowed")
+  expect_error(w[NA], "only scalar TRUE or FALSE allowed")
+  expect_error(b[c(FALSE, FALSE)], "only scalar TRUE or FALSE allowed")
+  expect_error(w[c(FALSE, FALSE)], "only scalar TRUE or FALSE allowed")
+  expect_error(b[c(FALSE, NA)], "only scalar TRUE or FALSE allowed")
+  expect_error(b[c(TRUE, TRUE)], "only scalar TRUE or FALSE allowed")
+
+  # Valid scalar logical and empty subscripts still work cleanly
+  expect_identical(unattr(b[TRUE]), as.logical(b))
+  expect_identical(unattr(b[FALSE]), logical())
+  expect_identical(unattr(b[logical()]), logical())
+  expect_identical(unattr(b[bit(0L)]), logical())
+  expect_identical(unattr(b[bitwhich(0L)]), logical())
+  expect_identical(attr(b[FALSE], "vmode"), "boolean")
+  expect_identical(attr(b[logical()], "vmode"), "boolean")
+
+  # Integer NA subscripts remain distinct and return NA logicals
+  expect_identical(unattr(b[NA_integer_]), NA)
+  expect_identical(unattr(b[c(1L, NA_integer_, 3L)]), c(TRUE, NA, TRUE))
+})
