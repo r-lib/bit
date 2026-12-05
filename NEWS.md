@@ -54,7 +54,7 @@
 
 1. Extending the result of `rep()` on a `bit` vector with `length<-` now reliably fills new positions with `FALSE` instead of spurious `TRUE`s, #112.
 
-1. `merge_range*()`, `merge_*in()`, `merge_*notin()`, and `bit_rangediff()` validate range endpoints (rejecting `NA`, reversed ranges in `merge_*`, and range lengths exceeding `INT_MAX`) and avoid 32-bit cursor overflow at `INT_MAX`, #100.
+1. `merge_range*()`, `merge_*in()`, `merge_*notin()`, and `bit_rangediff()` no longer segfault near `.Machine$integer.max` or on full integer ranges, and reject `NA` or reversed ranges instead of returning uninitialized memory, #100.
 
 ## NOTES
 
