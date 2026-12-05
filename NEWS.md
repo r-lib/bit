@@ -38,6 +38,8 @@
 
 1. `bit_intersect()` and `merge_intersect()` are much faster and use far less memory when input lengths differ widely.
 
+1. `bit_set()` now packs bits branchlessly (and without reading overwritten interior words) using `((unsigned) l[i] & 0x7FFFFFFFu) != 0u` for faster logical/integer-to-`bit` conversion and range assignment.
+
 # bit 4.6.0
 
 ## BUG FIXES

@@ -44,6 +44,11 @@ static inline bitint bit_low_mask(int k) {
   return ((bitint) 1u << k) - 1u;
 }
 
+// Branchless map from R logical/integer (0 or NA_INTEGER -> 0u, else 1u)
+static inline bitint bit_from_int(int x) {
+  return (bitint) (((bitint) x & 0x7FFFFFFFu) != 0u);
+}
+
 // 32-bit SWAR (parallel) popcount; gcc/clang -mpopcnt pattern-match this to hardware popcnt
 static inline int bit_popcount(bitint x) {
   const bitint mask_1bit = 0x55555555u; // 0101...     -> 2-bit counts
@@ -192,46 +197,38 @@ static void bit_get(const bitint *b, int *l, int from, int to){
 }
 
 // set range of bit from logical
-static void bit_set(bitint *b, const int *l, int from, int to){
+static void bit_set(bitint *b, const int *l, int from, int to) {
   from--;
   to--;
-  bitint word = 0;  /* this init only to keep compiler quiet */
-    int i=0;
-    int k=from%BITS;
-    int j=from/BITS;
-    int k1=to%BITS;
-    int j1=to/BITS;
-    if (j<j1){
-      word = b[j];
-      for(; k<BITS; k++,i++){
-        if (l[i]==FALSE || l[i]==NA_INTEGER)
-          word &= bit_mask0(k);
-        else
-          word |= bit_mask1(k);
-      }
-      b[j] = word;
-      for (j++; j<j1; j++){
-        word = b[j];
-        for(k=0 ;k<BITS; k++,i++){
-          if (l[i]==FALSE || l[i]==NA_INTEGER)
-            word &= bit_mask0(k);
-          else
-            word |= bit_mask1(k);
-        }
-        b[j] = word;
-      }
-      k = 0;
+  int i = 0;
+  int k = from % BITS;
+  int j = from / BITS;
+  int k1 = to % BITS;
+  int j1 = to / BITS;
+  if (j < j1) {
+    bitint mask = 0xFFFFFFFFu << k;
+    bitint word = b[j] & ~mask;
+    for (; k < BITS; k++, i++) {
+      word |= bit_from_int(l[i]) << k;
     }
-    if (j==j1 && k<=k1){
-      word = b[j];
-      for(; k<=k1 ;k++,i++){
-        if (l[i]==FALSE || l[i]==NA_INTEGER)
-          word &= bit_mask0(k);
-        else
-          word |= bit_mask1(k);
+    b[j] = word;
+    for (j++; j < j1; j++) {
+      word = 0u;
+      for (k = 0; k < BITS; k++, i++) {
+        word |= bit_from_int(l[i]) << k;
       }
       b[j] = word;
     }
+    k = 0;
+  }
+  if (j == j1 && k <= k1) {
+    bitint mask = (0xFFFFFFFFu << k) & (0xFFFFFFFFu >> (LASTBIT - k1));
+    bitint word = b[j] & ~mask;
+    for (; k <= k1; k++, i++) {
+      word |= bit_from_int(l[i]) << k;
+    }
+    b[j] = word;
+  }
 }
 
 

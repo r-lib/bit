@@ -1191,3 +1191,32 @@ patrick::with_parameters_test_that(
     multi_word_inside_tail = list(n = 80L, true_pos = 68L, range = c(5L, 70L))
   )
 )
+
+test_that("branchless bit_set() handles TRUE, FALSE, NA, non-1 integers, and ranges", {
+  # Non-1 integers (positive, negative, extremes, 0, NA) across single & multi-word lengths
+  int_pat <- c(0L, 1L, -1L, 2L, -2L, NA_integer_, .Machine$integer.max, -.Machine$integer.max)
+  for (n in c(10L, 32L, 64L, 100L, 130L)) {
+    x_int <- rep_len(int_pat, n)
+    expected <- !is.na(x_int) & x_int != 0L
+    expect_identical(as.logical(as.bit(x_int)), expected)
+  }
+
+  # Range assignment preserving surrounding bits across single-word and multi-word ranges
+  lgl_pat <- c(TRUE, FALSE, NA, TRUE, FALSE, FALSE, NA)
+  ranges <- list(
+    c(1L, 10L), c(5L, 20L), c(1L, 32L), c(30L, 35L),
+    c(32L, 65L), c(1L, 96L), c(5L, 120L), c(1L, 128L)
+  )
+  for (init_val in c(FALSE, TRUE)) {
+    for (rng in ranges) {
+      len <- rng[2L] - rng[1L] + 1L
+      vals <- rep_len(lgl_pat, len)
+      b <- bit(128L)
+      if (init_val) b[] <- TRUE
+      l <- rep(init_val, 128L)
+      b[ri(rng[1L], rng[2L], 128L)] <- vals
+      l[rng[1L]:rng[2L]] <- !is.na(vals) & vals
+      expect_identical(as.logical(b), l)
+    }
+  }
+})
