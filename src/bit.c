@@ -905,7 +905,7 @@ static void bit_rangediff_int2bit_rl(int low, int high, const int *y, int ny, bi
 
 
 // write from low to high values with zero-bit with original sign
-static int bit_rangediff_bit2int_lr(int low, int high, const bitint *b, int *ret) {
+static void bit_rangediff_bit2int_lr(int low, int high, const bitint *b, int *ret) {
   int u = 0;
   int len = high - low + 1;
   int n = len / BITS;
@@ -925,11 +925,10 @@ static int bit_rangediff_bit2int_lr(int low, int high, const bitint *b, int *ret
       w &= w - 1u;
     }
   }
-  return u;
 }
 
 // write from high to low values with zero-bit with original sign
-static int bit_rangediff_bit2int_rl(int low, int high, const bitint *b, int *ret) {
+static void bit_rangediff_bit2int_rl(int low, int high, const bitint *b, int *ret) {
   int u = 0;
   int len = high - low + 1;
   int n = len / BITS;
@@ -949,11 +948,10 @@ static int bit_rangediff_bit2int_rl(int low, int high, const bitint *b, int *ret
       w &= w - 1u;
     }
   }
-  return u;
 }
 
 // write from low to high values with zero-bit with reversed sign
-static int bit_rangediff_bit2int_lr_rev(int low, int high, const bitint *b, int *ret) {
+static void bit_rangediff_bit2int_lr_rev(int low, int high, const bitint *b, int *ret) {
   int u = 0;
   int len = high - low + 1;
   int n = len / BITS;
@@ -973,11 +971,10 @@ static int bit_rangediff_bit2int_lr_rev(int low, int high, const bitint *b, int 
       w &= w - 1u;
     }
   }
-  return u;
 }
 
 // write from high to low values with zero-bit with reversed sign
-static int bit_rangediff_bit2int_rl_rev(int low, int high, const bitint *b, int *ret) {
+static void bit_rangediff_bit2int_rl_rev(int low, int high, const bitint *b, int *ret) {
   int u = 0;
   int len = high - low + 1;
   int n = len / BITS;
@@ -997,7 +994,6 @@ static int bit_rangediff_bit2int_rl_rev(int low, int high, const bitint *b, int 
       w &= w - 1u;
     }
   }
-  return u;
 }
 
 // } --- special case for bit_rangediff ---
@@ -1040,7 +1036,7 @@ static int bit_sort_int2bit_rl(const int *i, int ni, int high, bitint *b){
 
 
 // write all TRUE bit positions+offset to i
-static int bit_sort_bit2int_lr(const bitint *b, int nb, int low, int *i) {
+static void bit_sort_bit2int_lr(const bitint *b, int nb, int low, int *i) {
   int ii = 0;
   int n = nb / BITS;
   int j, jb;
@@ -1059,11 +1055,10 @@ static int bit_sort_bit2int_lr(const bitint *b, int nb, int low, int *i) {
       w &= w - 1u;
     }
   }
-  return ii;
 }
 
 
-static int bit_sort_bit2int_rl(const bitint *b, int nb, int high, int *i) {
+static void bit_sort_bit2int_rl(const bitint *b, int nb, int high, int *i) {
   int ii = 0;
   int n = nb / BITS;
   int j, jb;
@@ -1082,7 +1077,6 @@ static int bit_sort_bit2int_rl(const bitint *b, int nb, int high, int *i) {
       w &= w - 1u;
     }
   }
-  return ii;
 }
 
 
@@ -2365,8 +2359,8 @@ SEXP R_bit_sort(SEXP b_, SEXP i_, SEXP range_, SEXP na_last_, SEXP depth_){
   }
 }
 
-SEXP R_bit_sort_unique(SEXP b_, SEXP i_, SEXP range_, SEXP nalast_, SEXP decreasing_){
-  bitint *b = (bitint*) INTEGER(b_);
+SEXP R_bit_sort_unique(SEXP b_, SEXP i_, SEXP range_, SEXP nalast_, SEXP decreasing_) {
+  bitint *b = (bitint *) INTEGER(b_);
   int nb = bit_length(b_);
   int nalast = asLogical(nalast_);
   int decreasing = asLogical(decreasing_);
@@ -2374,101 +2368,74 @@ SEXP R_bit_sort_unique(SEXP b_, SEXP i_, SEXP range_, SEXP nalast_, SEXP decreas
   const int *r = INTEGER_RO(range_);
   int ni = LENGTH(i_);
   int sumNA;
-  SEXP ret_;
-  int *ret;
-  if (decreasing)
+  if (decreasing) {
     sumNA = bit_sort_int2bit_rl(i, ni, r[1], b);
-  else
+  } else {
     sumNA = bit_sort_int2bit_lr(i, ni, r[0], b);
-  if (sumNA == 0 || nalast == NA_LOGICAL){
-    PROTECT( ret_ = allocVector(INTSXP,ni) );
-    ret = INTEGER(ret_);
-    if (decreasing)
-      ni = bit_sort_bit2int_rl(b, nb, r[1], ret);
-    else
-      ni = bit_sort_bit2int_lr(b, nb, r[0], ret);
-    ret_ = Rf_lengthgets(ret_, ni);  // no REPROTECT needed as long as we leave function immediately
-  }else if (nalast==TRUE){
-    PROTECT( ret_ = allocVector(INTSXP,ni+1) );
-    ret = INTEGER(ret_);
-    if (decreasing)
-      ni = bit_sort_bit2int_rl(b, nb, r[1], ret);
-    else
-      ni = bit_sort_bit2int_lr(b, nb, r[0], ret);
-    ret[ni] = NA_INTEGER;
-    ret_ = Rf_lengthgets(ret_, ni+1);  // no REPROTECT needed as long as we leave function immediately
-  }else{
-    PROTECT( ret_ = allocVector(INTSXP,ni+1) );
-    ret = INTEGER(ret_);
-    ret[0] = NA_INTEGER;
-    if (decreasing)
-      ni = bit_sort_bit2int_rl(b, nb, r[1], ret+1);
-    else
-      ni = bit_sort_bit2int_lr(b, nb, r[0], ret+1);
-    ret_ = Rf_lengthgets(ret_, ni+1);  // no REPROTECT needed as long as we leave function immediately
+  }
+  int nuniq = bit_sum(b, 1, nb);
+  int has_na = (sumNA > 0 && nalast != NA_LOGICAL) ? 1 : 0;
+  SEXP ret_ = PROTECT(allocVector(INTSXP, nuniq + has_na));
+  int *ret = INTEGER(ret_);
+  int *dst = ret;
+  if (has_na) {
+    if (nalast == TRUE) {
+      ret[nuniq] = NA_INTEGER;
+    } else {
+      ret[0] = NA_INTEGER;
+      dst = ret + 1;
+    }
+  }
+  if (decreasing) {
+    bit_sort_bit2int_rl(b, nb, r[1], dst);
+  } else {
+    bit_sort_bit2int_lr(b, nb, r[0], dst);
   }
   UNPROTECT(1);
-  return(ret_);
+  return ret_;
 }
 
-SEXP R_bit_rangediff(SEXP b_, SEXP rx_, SEXP y_, SEXP revx_, SEXP revy_){
-  bitint *b = (bitint*) INTEGER(b_);
-  int revx = asLogical(revx_);
-  int revy = asLogical(revy_);
+SEXP R_bit_rangediff(SEXP b_, SEXP rx_, SEXP y_, SEXP revx_, SEXP revy_) {
+  bitint *b = (bitint *) INTEGER(b_);
+  int revx = asLogical(revx_) != 0;
+  int revy = asLogical(revy_) != 0;
   const int *rx = INTEGER_RO(rx_);
   const int *y = INTEGER_RO(y_);
-  int nx, ny = LENGTH(y_);
-  SEXP ret_;
-  int *ret;
-  int decreasing = 0;
-  if (rx[0]>rx[1]){
-    decreasing = 1;
-    nx = rx[0] -  rx[1] + 1;
-  }else{
-    nx = rx[1] -  rx[0] + 1;
+  int ny = LENGTH(y_);
+  int decreasing = rx[0] > rx[1];
+  int lo = decreasing ? rx[1] : rx[0];
+  int hi = decreasing ? rx[0] : rx[1];
+  int nx = hi - lo + 1;
+  int low = (revx != revy) ? -hi : lo;
+  int high = (revx != revy) ? -lo : hi;
+  int use_rl = (decreasing != revy);
+
+  if (use_rl) {
+    bit_rangediff_int2bit_rl(low, high, y, ny, b);
+  } else {
+    bit_rangediff_int2bit_lr(low, high, y, ny, b);
   }
-  PROTECT( ret_ = allocVector(INTSXP,nx) );
-  ret = INTEGER(ret_);
-  if (decreasing){
-    if (revx){
-      if (revy){
-        bit_rangediff_int2bit_lr(rx[1], rx[0], y, ny, b);
-        nx = bit_rangediff_bit2int_lr_rev(rx[1], rx[0], b, ret);
-      }else{
-        bit_rangediff_int2bit_rl(-rx[0], -rx[1], y, ny, b);
-        nx = bit_rangediff_bit2int_rl(-rx[0], -rx[1], b, ret);
+
+  int nout = nx - bit_sum(b, 1, nx);
+  SEXP ret_ = PROTECT(allocVector(INTSXP, nout));
+  if (nout > 0) {
+    int *ret = INTEGER(ret_);
+    if (use_rl) {
+      if (revy) {
+        bit_rangediff_bit2int_rl_rev(low, high, b, ret);
+      } else {
+        bit_rangediff_bit2int_rl(low, high, b, ret);
       }
-    }else{
-      if (revy){
-        bit_rangediff_int2bit_lr(-rx[0], -rx[1], y, ny, b);
-        nx = bit_rangediff_bit2int_lr_rev(-rx[0], -rx[1], b, ret);
-      }else{
-        bit_rangediff_int2bit_rl(rx[1], rx[0], y, ny, b);
-        nx = bit_rangediff_bit2int_rl(rx[1], rx[0], b, ret);
-      }
-    }
-  }else{
-    if (revx){
-      if (revy){
-        bit_rangediff_int2bit_rl(rx[0], rx[1], y, ny, b);
-        nx = bit_rangediff_bit2int_rl_rev(rx[0], rx[1], b, ret);
-      }else{
-        bit_rangediff_int2bit_lr(-rx[1], -rx[0], y, ny, b);
-        nx = bit_rangediff_bit2int_lr(-rx[1], -rx[0], b, ret);
-      }
-    }else{
-      if (revy){
-        bit_rangediff_int2bit_rl(-rx[1], -rx[0], y, ny, b);
-        nx = bit_rangediff_bit2int_rl_rev(-rx[1], -rx[0], b, ret);
-      }else{
-        bit_rangediff_int2bit_lr(rx[0], rx[1], y, ny, b);
-        nx = bit_rangediff_bit2int_lr(rx[0], rx[1], b, ret);
+    } else {
+      if (revy) {
+        bit_rangediff_bit2int_lr_rev(low, high, b, ret);
+      } else {
+        bit_rangediff_bit2int_lr(low, high, b, ret);
       }
     }
   }
-  ret_ = Rf_lengthgets(ret_, nx);  // no REPROTECT needed as long as we leave function immediately
   UNPROTECT(1);
-  return(ret_);
+  return ret_;
 }
 
 

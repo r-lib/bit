@@ -44,6 +44,8 @@
 
 1. Extracting indices from `bit` vectors (including `as.which()`, `as.bitwhich()`, `bit_sort()`, `bit_sort_unique()`, `bit_rangediff()`, and `ff::as.hi()`) is substantially faster, especially on sparse vectors.
 
+1. `R_bit_sort_unique()` and `R_bit_rangediff()` now pre-count output lengths with SWAR `bit_sum()` for exact allocation instead of over-allocating and shrinking with `Rf_lengthgets()`.
+
 # bit 4.6.0
 
 ## BUG FIXES
