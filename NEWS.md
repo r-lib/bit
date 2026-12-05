@@ -38,7 +38,7 @@
 
 1. `bit_intersect()` and `merge_intersect()` are much faster and use far less memory when input lengths differ widely.
 
-1. `*.booltype` summaries (`all`, `any`, `anyNA`, `sum`, `min`, `max`, `range`, `summary`) now dispatch `which` objects directly to `*.which` (and `summary.which()` now computes `FALSE`/`TRUE` counts and respects `range`), avoiding dense `as.bit()` materialization.
+1. Summary methods (`all()`, `any()`, `anyNA()`, `sum()`, `min()`, `max()`, `range()`, and `summary()`) on `which` objects are dramatically faster and avoid dense allocations.
 
 # bit 4.6.0
 
