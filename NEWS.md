@@ -64,6 +64,8 @@
 
 1. `min()`, `max()`, `range()`, and `summary()` on `bitwhich` vectors now respect `range`, #134.
 
+1. `rlepack()` and `unique.rlepack()` handle `NA` runs without losing values or erroring on `NA` subscripts, #122.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
