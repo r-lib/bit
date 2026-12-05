@@ -2098,9 +2098,17 @@ static int bit_max(const bitint *b, int from, int to){
 
 /* R interface functions -------------------- */
 
+static SEXP bit_sym_virtual = NULL;
+static SEXP bit_sym_Length = NULL;
+
+void bit_init_symbols(void) {
+  bit_sym_virtual = install("virtual");
+  bit_sym_Length = install("Length");
+}
+
 static inline int bit_length(SEXP b_) {
-  SEXP bvirt = PROTECT(getAttrib(b_, install("virtual")));
-  SEXP bleng = PROTECT(getAttrib(bvirt, install("Length")));
+  SEXP bvirt = PROTECT(getAttrib(b_, bit_sym_virtual));
+  SEXP bleng = PROTECT(getAttrib(bvirt, bit_sym_Length));
   int nb = asInteger(bleng);
   UNPROTECT(2);
   return nb;
