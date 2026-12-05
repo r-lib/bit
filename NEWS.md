@@ -28,7 +28,7 @@
 
 1. `any.bit(..., range = ...)` no longer returns `TRUE` when the final 32-bit word contains a `TRUE` bit outside `range`, #86.
 
-1. `countsort()` avoids signed integer overflow and raises a clean error when the input range exceeds `INT_MAX`, #125.
+1. `countsort()` avoids signed integer overflow and raises a clean error when the input range exceeds `.Machine$integer.max`, #125.
 
 ## NOTES
 
