@@ -1236,3 +1236,129 @@ patrick::with_parameters_test_that(
     multi_word_inside_tail = list(n = 80L, true_pos = 68L, range = c(5L, 70L))
   )
 )
+
+test_that("sparse c.bitwhich(), rep.bitwhich(), and [.bitwhich match dense bit/logical", {
+  reps <- list(
+    empty = bitwhich(0L),
+    all_false = bitwhich(5L, FALSE),
+    all_true = bitwhich(5L, TRUE),
+    pos = bitwhich(5L, c(1L, 2L)),
+    pos_tail = bitwhich(5L, c(4L, 5L)),
+    neg = bitwhich(5L, c(-4L, -1L)),
+    neg_head = bitwhich(5L, c(-2L, -1L)),
+    neg_tail = bitwhich(5L, c(-5L, -4L))
+  )
+
+  # c.bitwhich(): 0-arg, 1-arg, all pairwise combinations, multi-arg, overflow, large sparse
+  expect_identical(c.bitwhich(), bitwhich(0L))
+  expect_identical(c.bitwhich(reps$pos), reps$pos)
+  for (w1 in reps) {
+    l1 <- as.logical(w1)
+    for (w2 in reps) {
+      expect_identical(c(w1, w2), as.bitwhich(c(l1, as.logical(w2))))
+    }
+  }
+  expect_identical(
+    c(reps$empty, reps$pos, reps$all_true, reps$neg, reps$all_false),
+    as.bitwhich(c(
+      as.logical(reps$pos), as.logical(reps$all_true),
+      as.logical(reps$neg), as.logical(reps$all_false)
+    ))
+  )
+  expect_identical(
+    c(bitwhich(10L, TRUE), bitwhich(2L, FALSE)),
+    as.bitwhich(c(rep(TRUE, 10L), rep(FALSE, 2L)))
+  )
+  expect_identical(
+    c(bitwhich(2L, FALSE), bitwhich(10L, TRUE)),
+    as.bitwhich(c(rep(FALSE, 2L), rep(TRUE, 10L)))
+  )
+  expect_identical(
+    c(bitwhich(5e7L, 5L), bitwhich(5e7L, 5L)),
+    bitwhich(1e8L, c(5L, 50000005L), poslength = 2L)
+  )
+  expect_error(
+    c(bitwhich(.Machine$integer.max, 1L), bitwhich(1L, TRUE)),
+    "concatenated bitwhich length exceeds integer max"
+  )
+
+  # rep.bitwhich(): empty, times, length.out, each, representation flips, errors, large sparse
+  # nolint start: rep_len_linter. Specifically testing rep.bitwhich().
+  expect_identical(rep(bitwhich(0L), length.out = 5L), bitwhich(5L, FALSE))
+  expect_identical(rep(bitwhich(0L), times = 3L), bitwhich(0L))
+  expect_identical(rep(bitwhich(0L), length.out = 0L), bitwhich(0L))
+
+  for (w in reps) {
+    l <- as.logical(w)
+    for (tm in c(0L, 1L, 2L, 3L)) {
+      expect_identical(rep(w, times = tm), as.bitwhich(rep(l, times = tm)))
+    }
+    for (lo in c(0L, 1L, 2L, 3L, 5L, 7L, 13L)) {
+      expect_identical(
+        rep(w, length.out = lo),
+        as.bitwhich(if (length(l)) rep(l, length.out = lo) else logical(lo))
+      )
+    }
+    expect_identical(rep(w, each = 2L), as.bitwhich(rep(as.bit(w), each = 2L)))
+  }
+  expect_identical(rep(reps$pos, times = 2L, length.out = 3L), bitwhich(3L, -3L))
+  expect_identical(rep(bitwhich(1e7L, TRUE), 10L), bitwhich(1e8L, TRUE))
+  expect_identical(
+    rep(bitwhich(1e7L, 5L), 2L),
+    bitwhich(2e7L, c(5L, 10000005L), poslength = 2L)
+  )
+  expect_identical(
+    rep(bitwhich(1e7L, -5L), 2L),
+    bitwhich(2e7L, c(-10000005L, -5L), poslength = 19999998L)
+  )
+  expect_error(rep(reps$pos, times = c(1L, 2L)), "only scalar times supported")
+  expect_error(rep(reps$pos, times = -1L), "invalid 'times' argument")
+  expect_error(rep(reps$pos, times = NA_integer_), "invalid 'times' argument")
+  expect_error(rep(reps$pos, length.out = -1L), "invalid 'length.out' argument")
+  expect_error(rep(reps$pos, length.out = 1:2), "invalid 'length.out' argument")
+  expect_error(
+    rep(bitwhich(1e9L, 1L), times = 3L),
+    "replicated bitwhich length exceeds integer max"
+  )
+  # nolint end: rep_len_linter.
+
+  # [.bitwhich: all representations x pos/neg/NA/0/OOB/unsorted/dup/which/ri/logical/errors
+  subscripts <- list(
+    empty = integer(),
+    zeros = c(0L, 0L),
+    all_na = c(NA_integer_, NA_integer_),
+    zero_na = c(0L, NA_integer_),
+    pos_sorted = c(1L, 3L, 5L),
+    pos_unsorted_dup = c(5L, 2L, 2L, 1L, 0L),
+    pos_na_oob = c(6L, 3L, NA_integer_, 1L, 0L, 10L),
+    which_sub = as.which(c(2L, 4L), maxindex = 5L),
+    neg_sorted = c(-4L, -1L),
+    neg_unsorted_dup = c(-1L, -4L, -1L, 0L),
+    neg_oob_partial = c(-10L, -3L, -1L),
+    neg_oob_all = c(-10L, -8L),
+    neg_all = -(5:1),
+    neg_all_pos_excl = c(-2L, -1L),
+    neg_all_neg_excl = c(-4L, -1L),
+    lgl_t = TRUE,
+    lgl_f = FALSE
+  )
+  for (w in reps) {
+    b <- as.bit(w)
+    for (idx in subscripts) {
+      expect_identical(w[idx], b[idx])
+    }
+    expect_error(w[c(-1L, 1L)], "only 0's may be mixed with negative subscripts")
+    expect_error(w[c(-1L, NA_integer_)], "only 0's may be mixed with negative subscripts")
+  }
+  # Sparse large-vector [.bitwhich without dense materialization
+  big_pos <- bitwhich(1e8L, c(5L, 100L))
+  big_neg <- bitwhich(1e8L, c(-100L, -5L))
+  expect_identical(
+    unattr(big_pos[c(1L, 5L, 100L, NA_integer_, 2e8L)]),
+    c(FALSE, TRUE, TRUE, NA, NA)
+  )
+  expect_identical(
+    unattr(big_neg[c(100L, 5L, 1L, NA_integer_, 2e8L)]),
+    c(FALSE, FALSE, TRUE, NA, NA)
+  )
+})

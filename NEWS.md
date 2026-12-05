@@ -44,6 +44,8 @@
 
 1. `bit_intersect()` and `merge_intersect()` are much faster and use far less memory when input lengths differ widely.
 
+1. `c.bitwhich()`, `rep.bitwhich()`, and `[.bitwhich` now operate directly on sparse `bitwhich` representations without materializing dense `bit` vectors.
+
 # bit 4.6.0
 
 ## BUG FIXES
