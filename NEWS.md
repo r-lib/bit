@@ -64,7 +64,7 @@
 
 1. `min()`, `max()`, `range()`, and `summary()` on `bitwhich` vectors now respect `range`, #134.
 
-1. `rev.bit()` now uses 32-bit SWAR word-level bit reversal, fixing wrong results and negative-shift UB for lengths that are multiples of 32 >= 64 while running substantially faster, #97.
+1. `rev()` on `bit` vectors returns correct results when the length is a multiple of 32 (`>= 64`) and is substantially faster, #97.
 
 ## NOTES
 
