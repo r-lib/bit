@@ -34,7 +34,7 @@
 
 1. `[[<-` on `bitwhich` vectors now properly extends the vector with either `TRUE` or `FALSE` without erroring or corrupting subsequent `as.bit()` calls, #102.
 
-1. `as.bitwhich.bit()` correctly computes negative representations with `range=` without leaking uninitialized memory, and `R_bit_which()` validates `poslength=` against `bit_sum()` to prevent buffer overflows, #107.
+1. `as.bitwhich()` on `bit` vectors no longer returns uninitialized memory when `range` is supplied or crashes when `poslength` is inconsistent, #107.
 
 ## NOTES
 
