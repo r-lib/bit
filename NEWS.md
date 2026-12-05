@@ -78,6 +78,8 @@
 
 1. Binary logical operators (`&`, `|`, `==`, `!=`, `xor`) on matching `bit` or `bitwhich` operands are substantially faster.
 
+1. `bit_set()` now packs bits branchlessly (and without reading overwritten interior words) using `((unsigned) l[i] & 0x7FFFFFFFu) != 0u` for faster logical/integer-to-`bit` conversion and range assignment.
+
 # bit 4.6.0
 
 ## BUG FIXES
