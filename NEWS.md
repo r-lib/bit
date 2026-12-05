@@ -84,6 +84,8 @@
 
 1. `` `[.bit` `` matches its documented behavior and that of `` `[.bitwhich` `` and consistently rejects logical `NA` and non-scalar all-`FALSE` logical subscripts instead of crashing on `NA` or silently returning `logical(0)`, #123.
 
+1. `bit_anyDuplicated(..., na.rm = TRUE)` returns the earliest duplicate or `NA` index in its sparse fallback instead of `0L` when only one is present, #110.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
