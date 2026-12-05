@@ -212,31 +212,38 @@ test_that("bit_setops work", {
   expect_identical(bit_rangediff(c(6L, 1L), c(3L, 4L), revx=TRUE, revy=TRUE), -c(1:2, 5:6))
 })
 
-test_that("CTZ bit_sort_unique, bit_sort, and bit_rangediff handle word multiples/empty words", {
-  # Exact word-multiple ranges (64) and non-multiple ranges (70) with empty interior words
-  for (hi in c(64L, 70L)) {
+patrick::with_parameters_test_that(
+  "CTZ bit_sort_unique and bit_sort handle word multiples and empty interior words:",
+  {
     x <- c(1L, 32L, hi - 1L, hi, 1L)
     expect_identical(bit_sort_unique(x), c(1L, 32L, hi - 1L, hi))
     expect_identical(bit_sort_unique(x, decreasing = TRUE), c(hi, hi - 1L, 32L, 1L))
     expect_identical(bit_sort(x), sort(x))
+  },
+  hi = c(64L, 70L)
+)
 
-    # bit_rangediff covering all 4 bit2int variants (full excluded word + non-empty words)
+patrick::with_parameters_test_that(
+  "CTZ bit_rangediff handles word multiples, full excluded words, and rev flags:",
+  {
     y_excl <- c(1L, 33L:64L)
-    for (rx in list(c(1L, hi), c(hi, 1L))) {
-      seq_rx <- seq.int(rx[1L], rx[2L])
-      for (revx in c(FALSE, TRUE)) {
-        for (revy in c(FALSE, TRUE)) {
-          x_vals <- if (revx) rev(-seq_rx) else seq_rx
-          y_vals <- if (revy) -y_excl else y_excl
-          expect_identical(
-            bit_rangediff(rx, y_excl, revx = revx, revy = revy),
-            setdiff(x_vals, y_vals)
-          )
-        }
-      }
-    }
-  }
-})
+    rx <- if (rx_dir == "asc") c(1L, hi) else c(hi, 1L)
+    seq_rx <- seq.int(rx[1L], rx[2L])
+    x_vals <- if (revx) rev(-seq_rx) else seq_rx
+    y_vals <- if (revy) -y_excl else y_excl
+    expect_identical(
+      bit_rangediff(rx, y_excl, revx = revx, revy = revy),
+      setdiff(x_vals, y_vals)
+    )
+  },
+  .cases = expand.grid(
+    hi = c(64L, 70L),
+    rx_dir = c("asc", "desc"),
+    revx = c(FALSE, TRUE),
+    revy = c(FALSE, TRUE),
+    stringsAsFactors = FALSE
+  )
+)
 
 test_that("bitsort works", {
   expect_identical(bitsort(c(2L, 0L, 1L, NA, 2L)), c(0:2, 2L))
