@@ -38,7 +38,7 @@
 
 1. `bit_intersect()` and `merge_intersect()` are much faster and use far less memory when input lengths differ widely.
 
-1. `bit_sort_unique()` now falls back to quicksort when density is below `1 / 64` instead of using a dead `d < 0` guard, avoiding huge temporary `bit` allocations on sparse inputs.
+1. `bit_sort_unique()` is dramatically faster and uses much less memory on sparse integer inputs.
 
 # bit 4.6.0
 
