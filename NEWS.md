@@ -82,6 +82,8 @@
 
 1. `all()`, `any()`, and `sum()` with `range` on `bitwhich` and `which` objects are dramatically faster and avoid allocating range-sized temporary vectors.
 
+1. `*.booltype` summaries (`all`, `any`, `anyNA`, `sum`, `min`, `max`, `range`, `summary`) now dispatch `which` objects directly to `*.which` (and `summary.which()` now computes `FALSE`/`TRUE` counts and respects `range`), avoiding dense `as.bit()` materialization.
+
 # bit 4.6.0
 
 ## BUG FIXES
