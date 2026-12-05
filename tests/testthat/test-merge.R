@@ -361,9 +361,32 @@ patrick::with_parameters_test_that(
 )
 
 patrick::with_parameters_test_that(
-  "binary merge_* functions validate method:",
-  expect_error(match.fun(fn)(1:2, 1:2, method = "bad"), "illegal method"),
-  fn = c("merge_setdiff", "merge_symdiff", "merge_intersect", "merge_setequal")
+  "binary merge_* functions validate and partially match method (#128):",
+  {
+    fun <- match.fun(fn)
+    x <- c(1L, 1L, 2L)
+    y <- c(1L, 2L)
+    expect_error(fun(1:2, 1:2, method = "bad"), "should be one of")
+    expect_error(fun(1:2, 1:2, method = character()), "must be of length 1")
+    expect_identical(fun(x, y, method = "u"), fun(x, y, method = "unique"))
+    expect_identical(fun(x, y, method = "e"), fun(x, y, method = "exact"))
+  },
+  fn = c("merge_union", "merge_setdiff", "merge_symdiff", "merge_intersect", "merge_setequal")
+)
+
+patrick::with_parameters_test_that(
+  "C merge_* entry points reject invalid method arguments (#128):",
+  {
+    sym <- get(sym_name, envir = asNamespace("bit"))
+    expect_error(.Call(sym, 1:2, 1:2, FALSE, FALSE, character()), "illegal method", fixed = TRUE)
+    expect_error(.Call(sym, 1:2, 1:2, FALSE, FALSE, 1L), "illegal method", fixed = TRUE)
+    expect_error(.Call(sym, 1:2, 1:2, FALSE, FALSE, NA_character_), "illegal method", fixed = TRUE)
+    expect_error(.Call(sym, 1:2, 1:2, FALSE, FALSE, "bad"), "illegal method", fixed = TRUE)
+  },
+  sym_name = c(
+    "C_R_merge_union", "C_R_merge_setdiff", "C_R_merge_symdiff",
+    "C_R_merge_intersect", "C_R_merge_setequal"
+  )
 )
 
 patrick::with_parameters_test_that(

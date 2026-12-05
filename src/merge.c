@@ -678,6 +678,12 @@ SEXP R_merge_sumDuplicated(SEXP x_, SEXP revx_) {
   return ScalarInteger(merge_sumDuplicated_impl(INTEGER_RO(x_), LENGTH(x_)));
 }
 
+static const char *get_merge_method(SEXP method_) {
+  if (!isString(method_) || LENGTH(method_) < 1 || STRING_ELT(method_, 0) == NA_STRING)
+    error("illegal method");
+  return CHAR(STRING_ELT(method_, 0));
+}
+
 SEXP R_merge_union(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
   const int *x = INTEGER_RO(x_);
   const int *y = INTEGER_RO(y_);
@@ -685,7 +691,7 @@ SEXP R_merge_union(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
   int ny = LENGTH(y_);
   bool revx = asLogical(revx_);
   bool revy = asLogical(revy_);
-  const char *method = CHAR(STRING_ELT(method_, 0));
+  const char *method = get_merge_method(method_);
   SEXP ret_ = PROTECT(allocVector(INTSXP, nx + ny));
   int *ret = INTEGER(ret_);
   if (strcmp(method, "all") == 0) {
@@ -736,7 +742,7 @@ SEXP R_merge_setdiff(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
   int ny = LENGTH(y_);
   bool revx = asLogical(revx_);
   bool revy = asLogical(revy_);
-  const char *method = CHAR(STRING_ELT(method_, 0));
+  const char *method = get_merge_method(method_);
   SEXP ret_ = PROTECT(allocVector(INTSXP, nx));
   int *ret = INTEGER(ret_);
   int n;
@@ -773,7 +779,7 @@ SEXP R_merge_setequal(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
   int ny = LENGTH(y_);
   bool revx = asLogical(revx_);
   bool revy = asLogical(revy_);
-  const char *method = CHAR(STRING_ELT(method_, 0));
+  const char *method = get_merge_method(method_);
   int res;
   if (strcmp(method, "unique") == 0) {
     if (revx) {
@@ -804,7 +810,7 @@ SEXP R_merge_intersect(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
   int ny = LENGTH(y_);
   bool revx = asLogical(revx_);
   bool revy = asLogical(revy_);
-  const char *method = CHAR(STRING_ELT(method_, 0));
+  const char *method = get_merge_method(method_);
   // intersection can't wind up with more than this many elements
   int nmin = nx < ny ? nx : ny;
   SEXP ret_ = PROTECT(allocVector(INTSXP, nmin));
@@ -843,7 +849,7 @@ SEXP R_merge_symdiff(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
   int ny = LENGTH(y_);
   bool revx = asLogical(revx_);
   bool revy = asLogical(revy_);
-  const char *method = CHAR(STRING_ELT(method_, 0));
+  const char *method = get_merge_method(method_);
   SEXP ret_ = PROTECT(allocVector(INTSXP, nx + ny));
   int *ret = INTEGER(ret_);
   int n;

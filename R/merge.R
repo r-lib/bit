@@ -180,6 +180,7 @@ merge_union <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "exact"
 #' `ethod='exact'` returns a sorted set with sum(x ties) minus sum(y ties);
 #' @export
 merge_setdiff <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "exact")) {
+  method <- match.arg(method)
   if (!(is.integer(x) || is.ordered(x)))
     stop("x must be integer (or ordered factor)")
   if (!(is.integer(y) || is.ordered(y)))
@@ -194,6 +195,7 @@ merge_setdiff <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "exac
 #'   `abs(sum(x ties) - sum(y ties))`.
 #' @export
 merge_symdiff <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "exact")) {
+  method <- match.arg(method)
   if (!(is.integer(x) || is.ordered(x)))
     stop("x must be integer (or ordered factor)")
   if (!(is.integer(y) || is.ordered(y)))
@@ -206,6 +208,7 @@ merge_symdiff <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "exac
 #' `method='exact'` returns the intersect with the minium number of ties in either set;
 #' @export
 merge_intersect <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "exact")) {
+  method <- match.arg(method)
   if (!(is.integer(x) || is.ordered(x)))
     stop("x must be integer (or ordered factor)")
   if (!(is.integer(y) || is.ordered(y)))
@@ -218,6 +221,7 @@ merge_intersect <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "ex
 #' `method='exact'` compares the sets without removing ties;
 #' @export
 merge_setequal <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "exact")) {
+  method <- match.arg(method)
   if (!(is.integer(x) || is.ordered(x)))
     stop("x must be integer (or ordered factor)")
   if (!(is.integer(y) || is.ordered(y)))
