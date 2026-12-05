@@ -30,7 +30,7 @@
 
 1. `merge_range*()`, `merge_*in()`, `merge_*notin()`, and `bit_rangediff()` no longer segfault near `.Machine$integer.max` or on full integer ranges, and reject `NA` or reversed ranges instead of returning uninitialized memory, #100.
 
-1. `merge_*()` and `copy_vector(..., revx = TRUE)` guard against negating `NA_INTEGER` (`-INT_MIN` signed overflow UB), and `bit_rangediff()` drops `NA` values in its sparse fallback before calling `merge_rangediff()`, #124.
+1. `merge_rev()`, `copy_vector()`, `merge_*()`, and `bit_rangediff()` avoid signed integer overflow undefined behavior on `NA_integer_` inputs, #124.
 
 ## NOTES
 
