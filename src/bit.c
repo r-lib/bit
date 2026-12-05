@@ -2487,8 +2487,9 @@ SEXP R_bit_intersect(SEXP b_, SEXP x_, SEXP y_, SEXP range_na_){
   int nx = LENGTH(x_);
   int ny = LENGTH(y_);
   const int *range_na = INTEGER_RO(range_na_);
-  int nmax = nx < ny ? nx : ny;
-  PROTECT( ret_ = allocVector(INTSXP, nmax) );
+  // intersection can't wind up with more than this many elements
+  int nmin = nx < ny ? nx : ny;
+  PROTECT( ret_ = allocVector(INTSXP, nmin) );
   int *ret = INTEGER(ret_);
   int n;
   if (range_na[2] > 0) {
@@ -2496,7 +2497,7 @@ SEXP R_bit_intersect(SEXP b_, SEXP x_, SEXP y_, SEXP range_na_){
   } else {
     n = bit_intersect_NoNA(x, nx, y, ny, range_na[0], range_na[1], b, ret);
   }
-  if (n < nmax) {
+  if (n < nmin) {
     ret_ = Rf_lengthgets(ret_, n);  // no REPROTECT needed as long as we leave function immediately
   }
   UNPROTECT(1);
