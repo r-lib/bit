@@ -38,7 +38,7 @@
 
 1. `bit_intersect()` and `merge_intersect()` are much faster and use far less memory when input lengths differ widely.
 
-1. `bit_sort()` sparse fallbacks now delegate to `sort.int(..., method = "radix")`, improving performance and avoiding `.Random.seed` mutation.
+1. `bit_sort()` is faster on sparse inputs and no longer mutates `.Random.seed` on those inputs.
 
 # bit 4.6.0
 
