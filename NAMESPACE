@@ -283,8 +283,5 @@ export(vecseq)
 export(virtual)
 export(xor)
 export(xor.booltype)
-importFrom(utils,
-  packageDescription,
-  strOptions
-)
+importFrom(utils,strOptions)
 useDynLib(bit, .registration = TRUE, .fixes = "C_")
