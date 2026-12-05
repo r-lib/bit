@@ -64,6 +64,8 @@
 
 1. `min()`, `max()`, `range()`, and `summary()` on `bitwhich` vectors now respect `range`, #134.
 
+1. `booltype()` returns `booltypes[["hi"]]` (`"hi"`) for `ff::hi` objects instead of throwing `subscript out of bounds`, #120.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
