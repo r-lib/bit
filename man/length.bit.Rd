@@ -25,7 +25,7 @@ object}
 \item{value}{the new number of bits}
 }
 \value{
-the length A bit vector with the new length
+the length of \code{x}, or (for \verb{length<-}) \code{x} with the new length
 }
 \description{
 Query the number of bits in a \code{\link[=bit]{bit()}} vector or change the number
@@ -44,11 +44,11 @@ object:
 \item TRUE -- all included, new bits are set to \code{TRUE}
 \item positive integers -- some included, new bits are set to \code{FALSE}
 \item negative integers -- some excluded, new bits are set to \code{TRUE}
-\item FALSE -- all excluded:, new bits are set to \code{FALSE}
+\item FALSE -- all excluded, new bits are set to \code{FALSE}
 }
 
 Decreasing the length of bit or bitwhich removes any previous information
-about the status bits above the new length.
+about the status of bits above the new length.
 }
 \examples{
 

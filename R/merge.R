@@ -1,6 +1,6 @@
 # Fast methods for sorted integers
-# (c) 2016-2017 Jens Oehlschägel
-# Licence: GPL2
+# (c) 2016-2017 Jens Oehlschlägel
+# License: GPL-2 | GPL-3
 # Provided 'as is', use at your own risk
 
 
@@ -21,7 +21,7 @@
 #'   actually sorted.
 #' Note that the `merge_*` and `merge_range*` functions have no special treatment for
 #'   `NA`.
-#' If vectors with `NA` are sorted ith `NA` in the first positions (`na.last=FALSE`) and
+#' If vectors with `NA` are sorted with `NA` in the first positions (`na.last=FALSE`) and
 #'   arguments `revx=` or `revy=` have not been used, then `NAs` are treated like ordinary
 #'   integers. `NA` sorted elsewhere or using `revx=` or `revy=` can cause unexpected
 #'   results (note for example that `revx=` switches the sign on all integers but `NAs`).
@@ -31,9 +31,6 @@
 #'   different values, more precisely they are handled as if the identity of ties were
 #'   tuples of `ties, rank(ties)`. `method="exact"` delivers unique output if the input is
 #'   unique, and in this case works faster than `method="unique"`.
-#'
-#' @note xx OPTIMIZATION OPPORTUNITY These are low-level functions could be optimized with
-#'   initial binary search (not findInterval, which coerces to double).
 #'
 #' @param x a sorted set
 #' @param rx range of integers given as [ri()] or as a two-element [integer()]
@@ -100,8 +97,6 @@ merge_match <- function(x, y, revx=FALSE, revy=FALSE, nomatch = NA_integer_) {
   .Call(C_R_merge_match, x, y, as.logical(revx), as.logical(revy), nomatch=as.integer(nomatch))
 }
 
-# xx OPTIMIZATION OPPORTUNITY: this could be optimized with proper binary search
-#   (not findInterval, which coerces to double)
 #' @describeIn merge_rev returns logical existence of sorted set x in sorted set y, see
 #'   [`x %in% y`][match]
 #' @export
@@ -113,8 +108,6 @@ merge_in <- function(x, y, revx=FALSE, revy=FALSE) {
   .Call(C_R_merge_in, x, y, as.logical(revx), as.logical(revy))
 }
 
-# xx OPTIMIZATION OPPORTUNITY this could be optimized with proper binary search
-#   (not findInterval, which coerces to double)
 #' @describeIn merge_rev returns logical in-existence of sorted set x in sorted set y, see
 #'   [`!(x %in% y)`][match]
 #' @export
@@ -177,7 +170,7 @@ merge_union <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "exact"
 
 #' @describeIn merge_rev returns sorted set x minus sorted set y
 #' Default `method='unique'` returns a unique sorted set, see [setdiff()];
-#' `ethod='exact'` returns a sorted set with sum(x ties) minus sum(y ties);
+#' `method='exact'` returns a sorted set with sum(x ties) minus sum(y ties);
 #' @export
 merge_setdiff <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "exact")) {
   if (!(is.integer(x) || is.ordered(x)))
@@ -190,7 +183,7 @@ merge_setdiff <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "exac
 #' @describeIn merge_rev returns those elements that are in sorted set `y` [xor()] in
 #'   sorted set `y`
 #' Default `method='unique'` returns the sorted unique set complement, see [symdiff()];
-#'   `method='exact'` returns a sorted set set complement with
+#'   `method='exact'` returns a sorted set complement with
 #'   `abs(sum(x ties) - sum(y ties))`.
 #' @export
 merge_symdiff <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "exact")) {
@@ -203,7 +196,7 @@ merge_symdiff <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "exac
 
 #' @describeIn merge_rev returns the intersection of two sorted sets x and y
 #' Default `method='unique'` returns the sorted unique intersect, see [intersect()];
-#' `method='exact'` returns the intersect with the minium number of ties in either set;
+#' `method='exact'` returns the intersect with the minimum number of ties in either set;
 #' @export
 merge_intersect <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "exact")) {
   if (!(is.integer(x) || is.ordered(x)))
@@ -352,8 +345,8 @@ merge_lastnotin <- function(rx, y, revx=FALSE, revy=FALSE) {
 #' @param y a vector
 #' @return `union(setdiff(x, y), setdiff(y, x))`
 #' @seealso [merge_symdiff()] and [xor()]
-#' @note that `symdiff(x, y)` is not [identical()]
-#' as `symdiff(y, x)` without applying [sort()] to the result
+#' @note Note that `symdiff(x, y)` is not [identical()]
+#' to `symdiff(y, x)` without applying [sort()] to the result
 #' @examples
 #' symdiff(c(1L, 2L, 2L), c(2L, 3L))
 #' symdiff(c(2L, 3L), c(1L, 2L, 2L))

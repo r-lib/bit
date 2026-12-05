@@ -42,7 +42,7 @@ virtual(x) <- value
 \item{...}{further arguments}
 }
 \value{
-\code{physical} and \code{virtual} returns a list with named elements
+\code{physical} and \code{virtual} return a list with named elements
 }
 \description{
 Compatibility functions (to package ff) for getting and setting physical and
@@ -52,7 +52,7 @@ virtual attributes.
 ff objects have physical and virtual attributes, which have different
 copying semantics: physical attributes are shared between copies of ff
 objects while virtual attributes might differ between copies.
-\code{\link[ff:as.ff]{ff::as.ram()}} will retain some physical and virtual atrributes in
+\code{\link[ff:as.ram]{ff::as.ram()}} will retain some physical and virtual attributes in
 the ram clone, such that \code{\link[ff:as.ff]{ff::as.ff()}} can restore an ff object
 with the same attributes.
 }

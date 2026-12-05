@@ -76,7 +76,7 @@ xor(x, y)
 An object of class \code{\link[=booltype]{booltype()}} or \code{\link[=logical]{logical()}}
 }
 \description{
-Boolean NEGATION '!', AND '&', OR '|' and EXCLUSIVE OR xor', see
+Boolean NEGATION '!', AND '&', OR '|' and EXCLUSIVE OR 'xor', see
 \code{\link[base:Logic]{Logic}}.
 }
 \details{
@@ -85,7 +85,7 @@ They now recycle if vectors have different length. If the two arguments have dif
 \code{\link[=booltypes]{booltypes()}} the return value corresponds to the lower \code{\link[=booltype]{booltype()}} of the two.
 
 Boolean operations on \code{\link[=bit]{bit()}} vectors are extremely fast because they are
-implemented using C's bitwise operators. Boolean operations on or \code{\link[=bitwhich]{bitwhich()}}
+implemented using C's bitwise operators. Boolean operations on \code{\link[=bitwhich]{bitwhich()}}
 vectors are even faster, if they represent very skewed selections.
 
 The \code{xor} function has been made generic and \code{xor.logical} has

@@ -12,7 +12,7 @@ ri(from, to = NULL, maxindex = NA)
 \arguments{
 \item{from}{first position}
 
-\item{to}{last posistion}
+\item{to}{last position}
 
 \item{maxindex}{the maximal length of the object-to-be-subscripted (if
 known)}

@@ -117,7 +117,7 @@ These are low-level functions and hence do not check whether the set is
 actually sorted.
 Note that the \verb{merge_*} and \verb{merge_range*} functions have no special treatment for
 \code{NA}.
-If vectors with \code{NA} are sorted ith \code{NA} in the first positions (\code{na.last=FALSE}) and
+If vectors with \code{NA} are sorted with \code{NA} in the first positions (\code{na.last=FALSE}) and
 arguments \verb{revx=} or \verb{revy=} have not been used, then \code{NAs} are treated like ordinary
 integers. \code{NA} sorted elsewhere or using \verb{revx=} or \verb{revy=} can cause unexpected
 results (note for example that \verb{revx=} switches the sign on all integers but \code{NAs}).
@@ -158,17 +158,17 @@ sets.
 
 \item \code{merge_setdiff()}: returns sorted set x minus sorted set y
 Default \code{method='unique'} returns a unique sorted set, see \code{\link[=setdiff]{setdiff()}};
-\code{ethod='exact'} returns a sorted set with sum(x ties) minus sum(y ties);
+\code{method='exact'} returns a sorted set with sum(x ties) minus sum(y ties);
 
 \item \code{merge_symdiff()}: returns those elements that are in sorted set \code{y} \code{\link[=xor]{xor()}} in
 sorted set \code{y}
 Default \code{method='unique'} returns the sorted unique set complement, see \code{\link[=symdiff]{symdiff()}};
-\code{method='exact'} returns a sorted set set complement with
+\code{method='exact'} returns a sorted set complement with
 \verb{abs(sum(x ties) - sum(y ties))}.
 
 \item \code{merge_intersect()}: returns the intersection of two sorted sets x and y
 Default \code{method='unique'} returns the sorted unique intersect, see \code{\link[=intersect]{intersect()}};
-\code{method='exact'} returns the intersect with the minium number of ties in either set;
+\code{method='exact'} returns the intersect with the minimum number of ties in either set;
 
 \item \code{merge_setequal()}: returns \code{TRUE} for equal sorted sets and \code{FALSE} otherwise
 Default \code{method='unique'} compares the sets after removing ties, see \code{\link[=setequal]{setequal()}};
@@ -206,10 +206,6 @@ sorted set y (or \code{NA} if all rx are in y), hence \code{merge_first(merge_ra
 sorted set y (or \code{NA} if all rx are in y), hence \code{merge_last(merge_rangediff(rx, y))}
 
 }}
-\note{
-xx OPTIMIZATION OPPORTUNITY These are low-level functions could be optimized with
-initial binary search (not findInterval, which coerces to double).
-}
 \examples{
 merge_rev(1:9)
 

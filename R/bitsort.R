@@ -1,6 +1,6 @@
 # Fast methods for integers leveraging bit vectors
-# (c) 2016-2017 Jens Oehlschägel
-# Licence: GPL2
+# (c) 2016-2017 Jens Oehlschlägel
+# License: GPL-2 | GPL-3
 # Provided 'as is', use at your own risk
 
 #' Get range and number of NAs
@@ -183,7 +183,7 @@ countsort <- function(x, na.last=NA) {
 #' bit sort is invoked.
 #'
 #' @param x an integer vector
-#' @param depth an integer scalar giving the number of bit-passed before switching to
+#' @param depth an integer scalar giving the number of bit-passes before switching to
 #'   quicksort
 #' @inheritParams bit_sort
 #'
@@ -210,107 +210,12 @@ bitsort <- function(x, na.last=NA, depth=1) {
 }
 
 
-
-# if (FALSE) {
-#   # time measure relative speeds (radixsort is not yet integrated)
-#   require(microbenchmark)
-#   require(bit)
-#   require(ff)
-#   x <- sample(2, 1e8, T)
-#   system.time(bitsort(x))
-#   x <- sample(1e8, 1e8, T)
-#   system.time(bitsort(x))
-#
-#   D <- as.integer(2^(1:27))
-#   N <- as.integer(2^(1:27))
-#   M <- c("b", "c", "q") #, "r")
-#   tim <- array(NA, dim=c(D=length(D), N=length(N), M=length(M)), dimnames=list(D=D, N=N, M=M))
-#   for (ni in seq_along(N)) {
-#     n <- N[ni]
-#     for (di in seq_along(D)) {
-#       d <- D[di]
-#       x <- sample(d, n, T)
-#       x[1] <- d
-#       if (di > ni-5 && di < ni + 10) {
-#         tim[di, ni, "b"] <- microbenchmark(bitsort(x), times = 1)$time
-#         tim[di, ni, "c"] <- microbenchmark(countsort(x), times = 1)$time
-#         tim[di, ni, "q"] <- microbenchmark(quicksort3(x), times = 1)$time
-#         #tim[di, ni, "r"] <- microbenchmark(radixsort(copy_vector(x)), times = 1)$time
-#       }
-#     }
-#     tim[, 1:ni, , drop=FALSE] |>
-#       apply(1:2, \(x) {i <- which.min(x); if (length(i)) M[i] else "."}) |>
-#       print(quote=FALSE)
-#   }
-#
-#   round(tim[, , "b"] / tim[, , "c"], 1)
-#   round(tim[, , "b"] / tim[, , "q"], 1)
-#   round(tim[, , "c"] / tim[, , "q"], 1)
-#   round(tim[, , "c"] / tim[, , "r"], 1)
-#   round(tim[, , "q"] / tim[, , "r"], 1)
-#
-#   M <- dimnames(tim)[[3]]
-#   r <- as.integer(rownames(tim[, , 1]))[row(tim[, , 1])]
-#   n <- as.integer(colnames(tim[, , 1]))[col(tim[, , 1])]
-#   d <- n/r
-#   #x <- ifelse(d >= 1, "c", "q")
-#   x <- ifelse(d >= 0.5, "c", ifelse(n <= 1024, "q", ifelse(d < 0.0625, "q", "b")))
-#   x <-
-#     ifelse(n <= 1024, ifelse(d < 0.5, "q", "c"), ifelse(d < 1, ifelse(d < 0.0625, "q", "b"), "c"))
-#   dim(x) <- dim(tim[, , 1])
-#   dimnames(x) <- dimnames(tim[, , 1])
-#   y <- tim[cbind(as.vector(row(x)), as.vector(col(x)), match(as.vector(x), M))]
-#   attributes(y) <- attributes(x)
-#   apply(tim, 1:2, function(x) {i <- which.min(x); if (length(i)) M[i] else "."}) |>
-#     print(quote=FALSE)
-#   print(x, quote=F)
-#   round(y / apply(tim[, , -4], 1:2, min, na.rm=T), 1)
-#   round(y / tim[, , 1], 1)
-#
-#   f <- function(n, d=1, k=1) {
-#     x <- dbinom(1:log2(n), n, 1/(d*n))*n
-#     r <- rev(cumsum(rev(x)))
-#     rr <- c(r[-1], 0)
-#     c <- r*log2(r)
-#     b <- n*k + r + rr*log2(rr)
-#     w <- as.integer(!is.na(b) & b < c)
-#     #print(round(data.frame(x=x, r=r, rr=rr, c=c, b=b, w=w)))
-#     sum(w)
-#   }
-#   sapply(2^(1:30), f, d=8, k=1)
-#   sapply(2^(1:30), f, k=2)
-#   sapply(2^(1:30), f, k=4)
-#   sapply(2^(1:30), f, k=8)
-#   sapply(2^(1:30), f, k=16)
-#   sapply(2^(1:30), f, k=32)
-#
-#   require(microbenchmark)
-#   require(bit)
-#   n <- as.integer(2^27)
-#   x <- sample(n*4, n, T)
-#   times <- 1
-#   microbenchmark(countsort(x), times=times)
-#   microbenchmark(quicksort3(x), times=times)
-#   microbenchmark(bitsort(x, depth=1), times=times)
-#   microbenchmark(bitsort(x, depth=2), times=times)
-#   microbenchmark(bitsort(x, depth=3), times=times)
-#   microbenchmark(bitsort(x, depth=4), times=times)
-#   microbenchmark(bitsort(x, depth=5), times=times)
-#
-#   microbenchmark(quicksort2(x), times=times)
-#   microbenchmark(bit_sort_unique(x), times=times)
-#
-#   # ergo: ab 2^16 zwischen 1/4 und 1/32
-#
-# }
-
-
 #' bit sort
 #'
 #' fast sorting of integers
 #'
 #' determines the range of the integers and checks if the density justifies use
-#' of a bit vector; if yes, sorts the first occurences of each integer in the
+#' of a bit vector; if yes, sorts the first occurrences of each integer in the
 #' range using a bit vector, sorts the rest and merges; if no, falls back to quicksort.
 #'
 #' @param x an integer vector
@@ -452,7 +357,7 @@ bit_sort_unique <- function(x, decreasing = FALSE, na.last=NA, has.dup=TRUE, ran
 #' determines the range of the integers and checks if the density justifies use
 #' of a bit vector; if yes, maps `x` or `table` -- whatever is smaller
 #' -- into a bit vector and searches the other of `table` or `x` in
-#' the it vector; if no, falls back to [`%in%`][match]
+#' the bit vector; if no, falls back to [`%in%`][match]
 #'
 #' @param x an integer vector of values to be looked-up
 #' @param table an integer vector used as lookup-table
@@ -775,7 +680,7 @@ bit_setdiff <- function(x, y) {
   ret
 }
 
-#' @describeIn bit_setops symmetricx difference
+#' @describeIn bit_setops symmetric difference
 #' @export
 bit_symdiff <- function(x, y) {
   if (!(is.integer(x) || is.factor(x)))
@@ -882,33 +787,3 @@ bit_rangediff <- function(rx, y, revx=FALSE, revy=FALSE) {
     .Call(C_R_bit_rangediff, tmp=bit(n), as.integer(rx), y, as.logical(revx), as.logical(revy))
   }
 }
-
-
-# /* some experiments - just ignore
-# bit_sample1 <- function (x, size, replace = FALSE, prob = NULL) {
-#   if (length(x) == 1L) {
-#     x <- seq_len(x)
-#   } else {
-#     x <- as.integer(x)
-#   }
-#   size <- as.integer(size)
-#   if (replace)
-#     stop("replace not implemented")
-#   else {
-#     stopifnot(size <= length(x))
-#     .Call(C_R_bit_sample, x, bit(length(x)), size)
-#   }
-# }
-# bit_sample <- function (x, size=length(x), replace = FALSE, prob = NULL) {
-#   if (length(x) == 1L) {
-#     x <- seq_len(x)
-#   } else {
-#     x <- as.integer(x)
-#   }
-#   size <- as.integer(size)
-#   replace <- as.logical(replace)
-#   if (!replace && size > length(x))
-#     stop("size > length(x) without replace")
-#   .Call(C_R_bit_sample, x, size, replace)
-# }
-# */

@@ -22,7 +22,7 @@ repfromto(x, from, to) <- value
 a vector of length \code{from - to + 1}
 }
 \description{
-\code{repfromto} virtually recylcles object \code{x} and cuts out
+\code{repfromto} virtually recycles object \code{x} and cuts out
 positions \verb{from .. to}
 }
 \details{
@@ -37,7 +37,7 @@ positions \verb{from .. to}
 
 }
 \seealso{
-\code{\link[=rep]{rep()}}, \code{\link[ff:ffapply]{ff::ffvecapply()}}
+\code{\link[=rep]{rep()}}, \code{\link[ff:ffvecapply]{ff::ffvecapply()}}
 }
 \author{
 Jens Oehlschlägel

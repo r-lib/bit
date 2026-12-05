@@ -1,6 +1,6 @@
 # timing utilities for ff and bit
 # (c) 2012 Jens Oehlschlägel
-# Licence: GPL2
+# License: GPL-2 | GPL-3
 # Provided 'as is', use at your own risk
 # Created: 2012-05-28
 
@@ -12,12 +12,12 @@
 #' @param expr Valid expression to be timed.
 #' @param gcFirst Logical - should a garbage collection be performed
 #' immediately before the timing?  Default is `TRUE`.
-#' @param minSec number of seconds to repeat at least
+#' @param minSec number of seconds to repeat at least (default `0.5`)
 #' @param envir the environment in which to evaluate `expr` (by default
 #' the calling frame)
-#' @return A object of class `"proc_time"`: see [proc.time()]
+#' @return An object of class `"proc_time"`: see [proc.time()]
 #' for details.
-#' @author Jens Oehlschlägel <Jens.Oehlschlaegel@@truecluster.com>
+#' @author Jens Oehlschlägel
 #' @seealso [system.time()]
 #' @keywords utilities
 #' @examples

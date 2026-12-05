@@ -44,7 +44,7 @@ rle-packing is not efficient
 }
 }
 \description{
-Basic utilities for rle packing and unpacking and apropriate methods for
+Basic utilities for rle packing and unpacking and appropriate methods for
 \code{\link[=rev]{rev()}} and \code{\link[=unique]{unique()}}.
 }
 \examples{

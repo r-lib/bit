@@ -25,7 +25,7 @@ fast sorting of integers
 }
 \details{
 determines the range of the integers and checks if the density justifies use
-of a bit vector; if yes, sorts the first occurences of each integer in the
+of a bit vector; if yes, sorts the first occurrences of each integer in the
 range using a bit vector, sorts the rest and merges; if no, falls back to quicksort.
 }
 \examples{

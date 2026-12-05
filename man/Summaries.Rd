@@ -140,10 +140,10 @@ range restriction for chunked processing}
 as expected
 }
 \description{
-Fast aggregation functions for \code{\link[=booltype]{booltype()}} vectors. namely \code{\link[=bit]{bit()}}, \code{\link[=all]{all()}}, \code{\link[=any]{any()}},
+Fast aggregation functions for \code{\link[=booltype]{booltype()}} vectors, namely \code{\link[=bit]{bit()}}, \code{\link[=all]{all()}}, \code{\link[=any]{any()}},
 \code{\link[=anyNA]{anyNA()}}, \code{\link[=min]{min()}}, \code{\link[=max]{max()}}, \code{\link[=range]{range()}}, \code{\link[=sum]{sum()}} and \code{\link[=summary]{summary()}}.
 Now all boolean summaries (except for \code{anyNA} because the generic does not allow it)
-have an optional \code{range} argument to restrict the range of evalution.
+have an optional \code{range} argument to restrict the range of evaluation.
 Note that the boolean summaries have meaning and return values differing from logical
 aggregation functions: they treat \code{NA} as \code{FALSE}, \code{min}, \code{max} and \code{range} give the
 minimum and maximum positions of \code{TRUE}, \code{summary} returns counts of \code{FALSE},  \code{TRUE}

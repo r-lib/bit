@@ -18,8 +18,8 @@ symdiff(x, y)
 Symmetric set complement
 }
 \note{
-that \code{symdiff(x, y)} is not \code{\link[=identical]{identical()}}
-as \code{symdiff(y, x)} without applying \code{\link[=sort]{sort()}} to the result
+Note that \code{symdiff(x, y)} is not \code{\link[=identical]{identical()}}
+to \code{symdiff(y, x)} without applying \code{\link[=sort]{sort()}} to the result
 }
 \examples{
 symdiff(c(1L, 2L, 2L), c(2L, 3L))
