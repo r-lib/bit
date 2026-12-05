@@ -80,7 +80,7 @@
 
 1. `merge_in()`, `merge_notin()`, `merge_match()`, `merge_first*()`, `merge_last*()`, and `merge_range*()` are dramatically faster on asymmetric inputs, and `merge_rangesect()` uses much less memory on large ranges.
 
-1. `all()`, `any()`, and `sum()` with `range =` on `bitwhich` and `which` objects now compute counts directly in `O(log n)` time and `O(1)` memory via `R_merge_rangesum` instead of allocating a range-sized logical vector.
+1. `all()`, `any()`, and `sum()` with `range` on `bitwhich` and `which` objects are dramatically faster and avoid allocating range-sized temporary vectors.
 
 # bit 4.6.0
 
