@@ -335,45 +335,41 @@ static void bit_set_recycle(bitint *b, const int *l, int from, int to, int nl){
 
 // dito but with scalar logical
 static void bit_set_one(bitint *b, int l, int from, int to) {
+  if (from > to) {
+    return;
+  }
   from--;
   to--;
-  bitint word = 0;  /* this init only to keep compiler quiet */
   int k = from % BITS;
   int j = from / BITS;
   int k1 = to % BITS;
   int j1 = to / BITS;
-  if (l == NA_INTEGER)
-    l = FALSE;
-  if (j < j1) {
-    word = b[j];
-    for (; k < BITS; k++) {
-      if (l == FALSE)
-        word &= bit_mask0(k);
-      else
-        word |= bit_mask1(k);
+  bool set_true = (l != FALSE && l != NA_INTEGER);
+
+  if (j == j1) {
+    bitint mask = (0xFFFFFFFFu << k) & (0xFFFFFFFFu >> (LASTBIT - k1));
+    if (set_true) {
+      b[j] |= mask;
+    } else {
+      b[j] &= ~mask;
     }
-    b[j] = word;
-    for (j++; j < j1; j++) {
-      word = b[j];
-      for (k = 0; k < BITS; k++) {
-        if (l == FALSE)
-          word &= bit_mask0(k);
-        else
-          word |= bit_mask1(k);
-      }
-      b[j] = word;
-    }
-    k = 0;
+    return;
   }
-  if (j == j1 && k <= k1) {
-    word = b[j];
-    for (; k <= k1; k++) {
-      if (l == FALSE)
-        word &= bit_mask0(k);
-      else
-        word |= bit_mask1(k);
+
+  bitint first_mask = 0xFFFFFFFFu << k;
+  bitint last_mask = 0xFFFFFFFFu >> (LASTBIT - k1);
+  if (set_true) {
+    b[j] |= first_mask;
+    if (j + 1 < j1) {
+      memset(b + j + 1, 0xFF, (size_t) (j1 - j - 1) * sizeof(bitint));
     }
-    b[j] = word;
+    b[j1] |= last_mask;
+  } else {
+    b[j] &= ~first_mask;
+    if (j + 1 < j1) {
+      memset(b + j + 1, 0x00, (size_t) (j1 - j - 1) * sizeof(bitint));
+    }
+    b[j1] &= ~last_mask;
   }
 }
 
@@ -813,6 +809,7 @@ static void bit_replace_but_sorted_recycle(bitint *b, int nb, const int *i, int 
 static void bit_replace_but_sorted_one(bitint *b, int nb, const int *i, int ni, int l) {
   int jb, k, w;
   int j, n = nb / BITS;
+  bool set_true = (l != FALSE && l != NA_INTEGER);
   ni--; // serves as index into i
   for (j = 0, jb = -1; j < n; j++, jb -= BITS) {
     for (k = 0; k < BITS; k++) {
@@ -824,10 +821,10 @@ static void bit_replace_but_sorted_one(bitint *b, int nb, const int *i, int ni, 
           goto finmain;
       }
       if (i[ni] < w) {
-        if (l == FALSE || l == NA_INTEGER)  // testing both allows l to be integer (not only logical)
-          b[j] &= bit_mask0(k);
-        else
+        if (set_true)
           b[j] |= bit_mask1(k);
+        else
+          b[j] &= bit_mask0(k);
       }
     }
   }
@@ -843,38 +840,38 @@ static void bit_replace_but_sorted_one(bitint *b, int nb, const int *i, int ni, 
         goto finrest;
     }
     if (i[ni] < w) {
-      if (l == FALSE || l == NA_INTEGER)  // testing both allows l to be integer (not only logical)
-        b[j] &= bit_mask0(k);
-      else
+      if (set_true)
         b[j] |= bit_mask1(k);
+      else
+        b[j] &= bit_mask0(k);
     }
   }
   return;
 
   finmain:
-    for (; k < BITS; k++) {
-      if (l == FALSE || l == NA_INTEGER)  // testing both allows l to be integer (not only logical)
-        b[j] &= bit_mask0(k);
-      else
-        b[j] |= bit_mask1(k);
-    }
-    for (++j; j < n; j++) {
-      for (k = 0; k < BITS; k++) {
-        if (l == FALSE || l == NA_INTEGER)  // testing both allows l to be integer (not only logical)
-          b[j] &= bit_mask0(k);
-        else
-          b[j] |= bit_mask1(k);
+    {
+      bitint mask = 0xFFFFFFFFu << k;
+      if (set_true) {
+        b[j] |= mask;
+      } else {
+        b[j] &= ~mask;
       }
     }
+    if (j + 1 < n) {
+      memset(b + j + 1, set_true ? 0xFF : 0x00, (size_t) (n - j - 1) * sizeof(bitint));
+    }
+    j = n;
     n = nb % BITS;
     k = 0;
 
   finrest:
-    for (; k < n; k++) {
-      if (l == FALSE || l == NA_INTEGER)  // testing both allows l to be integer (not only logical)
-        b[j] &= bit_mask0(k);
-      else
-        b[j] |= bit_mask1(k);
+    if (k < n) {
+      bitint mask = (0xFFFFFFFFu << k) & (0xFFFFFFFFu >> (LASTBIT - (n - 1)));
+      if (set_true) {
+        b[j] |= mask;
+      } else {
+        b[j] &= ~mask;
+      }
     }
 }
 

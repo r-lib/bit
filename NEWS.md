@@ -130,6 +130,8 @@
 
 1. Coercing logical or integer vectors to `bit` and assigning ranges into `bit` vectors is substantially faster.
 
+1. `bit_set_one()` and `bit_replace_but_sorted_one()` now fill interior words with `memset()` and apply O(1) word masks to boundary words for faster scalar range fills.
+
 # bit 4.6.0
 
 ## BUG FIXES
