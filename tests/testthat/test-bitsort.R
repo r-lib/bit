@@ -536,3 +536,70 @@ patrick::with_parameters_test_that(
   },
   .cases = expand.grid(x_na = c(FALSE, TRUE), y_na = c(FALSE, TRUE))
 )
+
+test_that("range_na is validated and bounds-checked across bit sort/unique/dup (#108)", {
+  bad_high <- c(1L, 50000000L)
+  bad_low <- c(-50000000L, 5L)
+  bad_overflow <- c(1L, .Machine$integer.max)
+  r_small <- c(1L, 10L, 0L)
+  r_neg <- c(-10L, 10L, 0L)
+
+  # Out-of-bounds values in C raise clean errors rather than overflowing the heap
+  for (fn in list(bit_unique, bit_duplicated, bit_anyDuplicated, bit_sumDuplicated)) {
+    for (na_rm in c(NA, FALSE, TRUE)) {
+      expect_error(fn(bad_high, na.rm = na_rm, range_na = r_small), "value out of range_na bounds")
+      expect_error(fn(bad_low, na.rm = na_rm, range_na = r_small), "value out of range_na bounds")
+      expect_error(
+        fn(bad_overflow, na.rm = na_rm, range_na = r_neg),
+        "value out of range_na bounds"
+      )
+    }
+  }
+  expect_error(
+    bit_sort_unique(bad_high, range_na = r_small),
+    "value out of range_na bounds"
+  )
+  expect_error(
+    bit_sort_unique(bad_low, range_na = r_small),
+    "value out of range_na bounds"
+  )
+  expect_error(
+    bit_sort_unique(bad_high, decreasing = TRUE, range_na = r_small),
+    "value out of range_na bounds"
+  )
+  expect_error(
+    bit_sort_unique(bad_low, decreasing = TRUE, range_na = r_small),
+    "value out of range_na bounds"
+  )
+  expect_error(
+    bit_sort_unique(bad_overflow, range_na = r_neg),
+    "value out of range_na bounds"
+  )
+  expect_error(
+    bit_duplicated(c(1L, 2L), range_na = c(NA_integer_, NA_integer_, 0L)),
+    "value out of range_na bounds"
+  )
+
+  # Malformed range_na arguments are rejected in R
+  for (fn in list(
+    bit_sort_unique, bit_unique, bit_duplicated, bit_anyDuplicated, bit_sumDuplicated
+  )) {
+    expect_error(fn(1:3, range_na = 1:2), "range_na must be an integer vector of length 3")
+    expect_error(
+      fn(1:3, range_na = c(1L, 3L, -1L)),
+      "range_na\\[3\\] must be a non-negative integer"
+    )
+    expect_error(
+      fn(1:3, range_na = c(1L, 3L, NA_integer_)),
+      "range_na\\[3\\] must be a non-negative integer"
+    )
+    expect_error(
+      fn(1:3, range_na = c(1L, NA_integer_, 0L)),
+      "range_na\\[1\\] and range_na\\[2\\] must both be NA or both be non-NA"
+    )
+    expect_error(
+      fn(1:3, range_na = c(10L, 1L, 0L)),
+      "range_na\\[1\\] must be <= range_na\\[2\\]"
+    )
+  }
+})
