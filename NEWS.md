@@ -78,7 +78,7 @@
 
 1. `any.ri()` returns `TRUE` when `range` is `NULL` (even when `maxindex` is `NA`) and checks interval overlap rather than containment when `range` is supplied, #113.
 
-1. `bit_rangediff()` extracts range endpoints from `ri()` inputs instead of expanding them into 0/1 indicator vectors, #109.
+1. `bit_rangediff()` now returns the expected set difference on `ri()` range inputs instead of returning wrong results or erroring, #109.
 
 ## NOTES
 
