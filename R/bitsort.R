@@ -861,10 +861,12 @@ bit_setequal <- function(x, y) {
 bit_rangediff <- function(rx, y, revx=FALSE, revy=FALSE) {
   if (!is.integer(y))
     stop("y must be integer")
-  if (!is.ri(rx)) {
-    stopifnot(length(rx) == 2)
-    rx <- as.integer(rx)
+  if (is.ri(rx)) {
+    rx <- unclass(rx)[1:2]
+  } else {
+    stopifnot(length(rx) == 2L)
   }
+  rx <- as.integer(rx)
   if (rx[1] > rx[2])
     ox <- as.double(rev(rx))
   else
@@ -879,7 +881,7 @@ bit_rangediff <- function(rx, y, revx=FALSE, revy=FALSE) {
       ret <- rev(ret)
     ret
   } else {
-    .Call(C_R_bit_rangediff, tmp=bit(n), as.integer(rx), y, as.logical(revx), as.logical(revy))
+    .Call(C_R_bit_rangediff, tmp=bit(n), rx, y, as.logical(revx), as.logical(revy))
   }
 }
 
