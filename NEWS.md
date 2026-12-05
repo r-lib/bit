@@ -78,7 +78,7 @@
 
 1. Binary logical operators (`&`, `|`, `==`, `!=`, `xor`) on matching `bit` or `bitwhich` operands are substantially faster.
 
-1. `c.bitwhich()`, `rep.bitwhich()`, and `[.bitwhich` now operate directly on sparse `bitwhich` representations without materializing dense `bit` vectors.
+1. `c()`, `rep()`, and `[` on sparse `bitwhich` vectors are dramatically faster and avoid allocating dense `bit` vectors.
 
 # bit 4.6.0
 
