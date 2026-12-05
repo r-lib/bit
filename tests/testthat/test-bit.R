@@ -1626,3 +1626,62 @@ test_that("[<-.bit handles out-of-range negative indices (#104)", {
   x0[-10L] <- c(TRUE, FALSE)
   expect_identical(x0, bit(0L))
 })
+
+test_that("functional [<-.bit and [[<-.bit respect copy-on-modify (#135)", {
+  # Functional `[<-` with integer subscript must not mutate x or alias y
+  x <- bit(5L)
+  y <- x
+  z <- `[<-`(x, 1L, TRUE)
+  expect_identical(as.logical(x), rep(FALSE, 5L))
+  expect_identical(as.logical(y), rep(FALSE, 5L))
+  expect_identical(as.logical(z), c(TRUE, FALSE, FALSE, FALSE, FALSE))
+  expect_false(still.identical(x, z))
+
+  # Single-binding functional `[<-` must also leave x unmodified (matching logical)
+  x1 <- bit(5L)
+  z1 <- `[<-`(x1, 2:3, TRUE)
+  expect_identical(as.logical(x1), rep(FALSE, 5L))
+  expect_identical(as.logical(z1), c(FALSE, TRUE, TRUE, FALSE, FALSE))
+
+  # Functional `[[<-` must not mutate x or alias y
+  x2 <- bit(5L)
+  y2 <- x2
+  z2 <- `[[<-`(x2, 1L, TRUE)
+  expect_identical(as.logical(x2), rep(FALSE, 5L))
+  expect_identical(as.logical(y2), rep(FALSE, 5L))
+  expect_identical(as.logical(z2), c(TRUE, FALSE, FALSE, FALSE, FALSE))
+  expect_false(still.identical(x2, z2))
+
+  # Functional `[<-` via R_bit_set_logical (filter TRUE and ri) must not mutate x/y
+  x3 <- bit(5L)
+  y3 <- x3
+  z3 <- `[<-`(x3, TRUE, TRUE)
+  expect_identical(as.logical(x3), rep(FALSE, 5L))
+  expect_identical(as.logical(y3), rep(FALSE, 5L))
+  expect_identical(as.logical(z3), rep(TRUE, 5L))
+
+  z3_ri <- `[<-`(x3, ri(2L, 4L), TRUE)
+  expect_identical(as.logical(x3), rep(FALSE, 5L))
+  expect_identical(as.logical(y3), rep(FALSE, 5L))
+  expect_identical(as.logical(z3_ri), c(FALSE, TRUE, TRUE, TRUE, FALSE))
+
+  # Functional `[<-` with negative subscript must not mutate x/y
+  z3_neg <- `[<-`(x3, -2L, TRUE)
+  expect_identical(as.logical(x3), rep(FALSE, 5L))
+  expect_identical(as.logical(z3_neg), c(TRUE, FALSE, TRUE, TRUE, TRUE))
+
+  # Direct C_R_bit_set_integer preserves shared input and avoids copy when unshared
+  x4 <- bit(5L)
+  y4 <- x4
+  z4 <- .Call(C_R_bit_set_integer, x4, c(1L, 0L, 1L, 0L, 1L), c(1L, 5L))
+  expect_identical(as.logical(x4), rep(FALSE, 5L))
+  expect_identical(as.logical(y4), rep(FALSE, 5L))
+  expect_identical(as.logical(z4), c(TRUE, FALSE, TRUE, FALSE, TRUE))
+  expect_false(still.identical(x4, z4))
+
+  # Unshared direct C calls modify in place without extra copy
+  u <- bit(5L)
+  u_res <- .Call(C_R_bit_replace, u, 1L, TRUE)
+  expect_true(still.identical(u, u_res))
+  expect_identical(as.logical(u_res), c(TRUE, FALSE, FALSE, FALSE, FALSE))
+})
