@@ -317,17 +317,25 @@ bitwhich_integer_fixed <- function(x, poslength, maxindex) {
   } else if (poslength == maxindex) {
     ret <- copy_vector(TRUE)
   } else {
-    if (length(x) > 2L && x[1L] >= x[2L])
+    r <- range_na(x)
+    if (r[3L] > 0L)
+      stop("NA positions not allowed (neither positive nor negative)")
+    nx <- length(x)
+    if (nx > 1L && x[1L] >= x[2L])
       stop("x is not sorted unique")
-    if (x[1L] < 0L) {
-      if (poslength != maxindex - length(x))
+    if (r[1L] < 0L) {
+      if (r[2L] >= 0L || r[1L] < -maxindex)
+        stop("index value outside -maxindex..-1")
+      if (poslength != maxindex - nx)
         stop("wrong poslength")
       if (poslength <= maxindex %/% 2L)
         ret <- merge_rangediff(c(1L, maxindex), x, revx=FALSE, revy=TRUE)
       else
         ret <- copy_vector(x)
     } else {
-      if (poslength != length(x))
+      if (r[1L] < 1L || r[2L] > maxindex)
+        stop("index value outside 1..maxindex")
+      if (poslength != nx)
         stop("wrong poslength")
       if (poslength > maxindex %/% 2L)
         ret <- merge_rangediff(c(1L, maxindex), x, revx=TRUE, revy=TRUE)
@@ -2716,6 +2724,7 @@ in.bitwhich <- function(x, table, is.unsorted=NULL) {
 
 finalize_bitwhich_replace <- function(x, ret) {
   a <- attributes(x)
+  a$maxindex <- attr(ret, "maxindex")
   a$poslength <- sum(ret)
   setattributes(ret, a)
   ret
@@ -2770,14 +2779,20 @@ replace_bitwhich_by_index <- function(x, i, value, nx, nv) {
       # since value is a scalar removing duplicates does not harm and speeds up
       i <- bit_sort_unique(i, range_na = r)
       ni <- length(i)
+      biggest_mentioned_index <- r[2]
     } else {
       if (r[2] > 0L)
         stop("only 0's may be mixed with negative subscripts")
       i <- bit_sort_unique(i, range_na = r)
+      i <- i[i >= -nx]
+      if (!length(i)) {
+        if (!nx)
+          return(x)
+        return(replace_bitwhich_by_filter(x, TRUE, value, nx, nv))
+      }
       ni <- nx - length(i)
+      biggest_mentioned_index <- nx
     }
-    # since value is a scalar removing duplicates does not harm and speeds up
-    biggest_mentioned_index <- max(abs(i[1:2]), na.rm=TRUE)
   }
   if (!ni) {
     return(x)

@@ -1191,3 +1191,65 @@ patrick::with_parameters_test_that(
     multi_word_inside_tail = list(n = 80L, true_pos = 68L, range = c(5L, 70L))
   )
 )
+
+test_that("[<-.bitwhich updates maxindex, ignores OOB neg indices, and validates (#101)", {
+  # Indices past position 2 must grow maxindex and round-trip safely via as.bit()
+  x <- bitwhich(10L, FALSE)
+  x[c(1L, 2L, 1000L)] <- TRUE
+  expect_length(x, 1000L)
+  expect_identical(maxindex(x), 1000L)
+  expect_identical(sum(x), 3L)
+  b <- as.bit(x)
+  expect_length(b, 1000L)
+  expect_identical(as.integer(as.which(b)), c(1L, 2L, 1000L))
+
+  # Multi-element replacement extending length must preserve grown maxindex
+  x2 <- bitwhich(5L, FALSE)
+  x2[1000:1001] <- c(TRUE, FALSE)
+  expect_length(x2, 1001L)
+  expect_identical(maxindex(x2), 1001L)
+  expect_identical(sum(x2), 1L)
+  b2 <- as.bit(x2)
+  expect_length(b2, 1001L)
+  expect_identical(as.integer(as.which(b2)), 1000L)
+
+  # Out-of-bounds negative subscripts must not extend length
+  x3 <- bitwhich(5L, FALSE)
+  x3[-10L] <- TRUE
+  expect_identical(x3, bitwhich(5L, TRUE))
+  expect_length(x3, 5L)
+
+  x4 <- bitwhich(5L, c(1L, 3L))
+  x4[c(-10L, -2L)] <- TRUE
+  expect_identical(as.logical(x4), c(TRUE, FALSE, TRUE, TRUE, TRUE))
+  expect_length(x4, 5L)
+
+  x5 <- bitwhich(5L, FALSE)
+  expect_error(x5[-10L] <- logical(0L), "replacement has length zero")
+
+  x0 <- bitwhich(0L)
+  x0[-10L] <- TRUE
+  expect_identical(x0, bitwhich(0L))
+
+  # bitwhich_integer_fixed() bounds and NA checks
+  expect_error(
+    bitwhich(10L, c(1L, 2L, 50L), poslength = 3L),
+    "index value outside 1..maxindex"
+  )
+  expect_error(
+    bitwhich(10L, c(-50L, -2L), poslength = 8L),
+    "index value outside -maxindex..-1"
+  )
+  expect_error(
+    bitwhich(10L, c(1L, NA_integer_), poslength = 2L),
+    "NA positions not allowed"
+  )
+  expect_error(
+    bitwhich(10L, c(0L, 2L), poslength = 2L),
+    "index value outside 1..maxindex"
+  )
+  expect_error(
+    bitwhich(10L, c(-2L, 1L), poslength = 8L),
+    "index value outside -maxindex..-1"
+  )
+})
