@@ -121,6 +121,8 @@
 #'
 #' @export
 getsetattr <- function(x, which, value) {
+  if (!is.character(which) || length(which) != 1L || is.na(which) || !nzchar(which))
+    stop("'which' must be a single non-NA, non-empty character string")
   ret <- copy_vector(attr(x, which))
   .Call(C_R_bit_set_attr, x, which, value)
   ret
@@ -136,7 +138,13 @@ setattr <- function(x, which, value) {
 #' @rdname getsetattr
 #' @export
 setattributes <- function(x, attributes) {
+  if (is.null(attributes))
+    return(invisible())
+  if (!is.list(attributes))
+    stop("'attributes' must be a named list")
   nam <- names(attributes)
+  if (length(attributes) && (is.null(nam) || anyNA(nam) || !all(nzchar(nam))))
+    stop("'attributes' must be a named list with non-empty, non-NA names")
   for (i in seq_along(attributes)) {
     .Call(C_R_bit_set_attr, x, nam[[i]], attributes[[i]])
   }
