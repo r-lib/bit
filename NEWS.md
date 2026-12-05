@@ -64,7 +64,7 @@
 
 1. `min()`, `max()`, `range()`, and `summary()` on `bitwhich` vectors now respect `range`, #134.
 
-1. `setattr()`, `getsetattr()`, and `setattributes()` validate attribute names in R and C instead of failing with low-level `STRING_ELT` errors on empty, `NA`, non-character, or unnamed inputs, #129.
+1. `setattr()`, `getsetattr()`, and `setattributes()` now raise clear errors on empty, `NA`, non-character, or unnamed attribute specifications, #129.
 
 ## NOTES
 
