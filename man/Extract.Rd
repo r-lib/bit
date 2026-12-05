@@ -46,12 +46,13 @@ Operators acting on \code{\link[=bit]{bit()}} or \code{\link[=bitwhich]{bitwhich
 The typical usecase for '[' and '[<-' is subscripting with positive integers,
 negative integers are allowed but slower,
 as logical subscripts only scalars are allowed.
-The subscript can be given as a \code{\link[=bitwhich]{bitwhich()}} object.
+For \code{\link[=bit]{bit()}} objects, the subscript can also be a \code{\link[=bit]{bit()}} or \code{\link[=bitwhich]{bitwhich()}} object (for
+\code{\link[=bitwhich]{bitwhich()}} objects, convert with \code{\link[=as.which]{as.which()}} or \code{unclass()} instead).
 Also \code{\link[=ri]{ri()}} can be used as subscript.
 
-Extracting from \code{\link[=bit]{bit()}} and \code{\link[=bitwhich]{bitwhich()}} is faster than from  \code{\link[=logical]{logical()}} if positive
-subscripts are used. Integer subscripts make sense.  Negative subscripts are
-converted to positive ones, beware the RAM consumption.
+Extracting from \code{\link[=bit]{bit()}} and \code{\link[=bitwhich]{bitwhich()}} is faster than from \code{\link[=logical]{logical()}} if positive
+integer subscripts are used. Negative subscripts are handled directly after sorting
+(for \code{\link[=bit]{bit()}}) or via set operations (for \code{\link[=bitwhich]{bitwhich()}}).
 }
 \examples{
 

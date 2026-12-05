@@ -65,11 +65,9 @@ as.booltype <- function(x, booltype, ...) UseMethod("as.booltype")
 #' [as.which()] or a boolean [`ff`][ff::vmode]
 #' @param length the length of the new bit vector
 #' @param ... further arguments
-#' @return `is.bit` returns FALSE or TRUE, `as.bit` returns a vector
-#' of class 'bit'
-#' @note Zero is coerced to FALSE, all other numbers including NA are coerced
-#' to TRUE.  This differs from the NA-to-FALSE coercion in package ff and may
-#' change in the future.
+#' @return `as.bit` returns a vector of class `'bit'`
+#' @note Zero and `NA` are coerced to `FALSE`, all other numbers are coerced
+#' to `TRUE`.
 #' @author Jens Oehlschlägel
 #' @seealso [`CoercionToStandard`][CoercionToStandard], [as.booltype()],
 #'   [as.bitwhich()], [as.which()], [as.ri()], [ff::as.hi()], [ff::as.ff()]
@@ -123,7 +121,7 @@ as.bitwhich <- function(x=NULL, ...) UseMethod("as.bitwhich")
 #' @param has.dup a logical scalar indicating whether the data may have duplicates
 #' @param ... further arguments (passed to [which()] for the
 #' default method, ignored otherwise)
-#' @return a vector of class 'logical' or 'integer'
+#' @return an integer vector of class `c("booltype", "which")` with attribute `maxindex`
 #' @author Jens Oehlschlägel
 #' @seealso [`CoercionToStandard`][CoercionToStandard], [as.booltype()], [as.bit()],
 #'   [as.bitwhich()], [as.ri()], [ff::as.hi()], [ff::as.ff()]
@@ -159,8 +157,8 @@ as.ri <- function(x, ...) UseMethod("as.ri")
 
 #' Boolean operators and functions
 #'
-#' Boolean NEGATION '!', AND '&', OR '|' and EXCLUSIVE OR 'xor', see
-#'   [`Logic`][base::Logic].
+#' Boolean NEGATION `'!'`, AND `'&'`, OR `'|'`, EQUALITY `'=='`, INEQUALITY `'!='`, and
+#'   EXCLUSIVE OR `'xor'`, see [`Logic`][base::Logic] and [`Comparison`][base::Comparison].
 #'
 #' The binary operators and function `xor` can now combine any [is.booltype()] vectors.
 #' They now recycle if vectors have different length. If the two arguments have different
@@ -180,7 +178,7 @@ as.ri <- function(x, ...) UseMethod("as.ri")
 #' @param y a [is.booltype()] vector
 #' @param e1 a [is.booltype()] vector
 #' @param e2 a [is.booltype()] vector
-#' @return An object of class [booltype()] or [logical()]
+#' @return An object of a [booltype()] class (`bit`, `bitwhich`, etc.) or [logical()]
 #' @author Jens Oehlschlägel
 #' @seealso [booltypes()], [`Logic`][base::Logic]
 #' @keywords classes logic
@@ -215,7 +213,9 @@ xor <- function(x, y) UseMethod("xor", x)
 #' @param x a ff or ram object
 #' @param value a list with named elements
 #' @param ... further arguments
-#' @return `physical` and `virtual` return a list with named elements
+#' @return `physical` and `virtual` return a list with named elements; `physical<-` and
+#'   `virtual<-` return the modified object `x`; `print.physical` and `print.virtual`
+#'   return `x` invisibly.
 #' @author Jens Oehlschlägel
 #' @seealso [ff::physical.ff()], [ff::physical.ffdf()]
 #' @keywords IO data attribute

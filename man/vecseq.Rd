@@ -12,11 +12,11 @@ vecseq(x, y = NULL, concat = TRUE, eval = TRUE)
 \item{y}{vector of sequence end points (if \code{is.null(y)} then \code{x}
 are taken as endpoints, all starting at 1)}
 
-\item{concat}{vector of sequence end points (if \code{is.null(y)} then
-\code{x} are taken as endpoints, all starting at 1)}
+\item{concat}{logical scalar: if \code{TRUE} (default), concatenate the sequences into one
+vector (or call); if \code{FALSE}, return a list of individual sequences (or calls)}
 
-\item{eval}{vector of sequence end points (if \code{is.null(y)} then
-\code{x} are taken as endpoints, all starting at 1)}
+\item{eval}{logical scalar: if \code{TRUE} (default), evaluate and return the sequence(s);
+if \code{FALSE}, return the unevaluated call(s)}
 }
 \value{
 \itemize{

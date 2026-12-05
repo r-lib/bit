@@ -15,7 +15,8 @@ chunk(x = NULL, ...)
 \item{...}{further arguments passed to \code{\link[=chunks]{chunks()}}}
 
 \item{RECORDBYTES}{integer scalar representing the bytes needed to process a single
-element of the boolean vector (default 4 bytes for logical)}
+element of \code{x} (default \code{NULL} infers from \code{typeof(x)}, or
+\code{ff::.rambytes[ff::vmode(x)]} when \code{ff} is loaded)}
 
 \item{BATCHBYTES}{integer scalar limiting the number of bytes to be processed in one
 chunk, default from \code{getOption("ffbatchbytes")} if not null, otherwise 16777216}

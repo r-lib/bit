@@ -12,8 +12,8 @@
 #'
 #' `clone` is generic.  `clone.default` handles ram objects.
 #' Further methods are provided in package 'ff'.
-#' `still.identical` returns TRUE if the two atomic arguments still
-#' point to the same memory.
+#' See [still.identical()] to test whether two atomic objects still point to the same
+#' memory.
 #'
 #' @param x an R object
 #' @param ... further arguments to the generic

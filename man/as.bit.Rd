@@ -40,8 +40,7 @@ as.bit(x = NULL, ...)
 \item{length}{the length of the new bit vector}
 }
 \value{
-\code{is.bit} returns FALSE or TRUE, \code{as.bit} returns a vector
-of class 'bit'
+\code{as.bit} returns a vector of class \code{'bit'}
 }
 \description{
 Coercing to bit vector
@@ -74,9 +73,8 @@ else becomes \code{TRUE})
 
 }}
 \note{
-Zero is coerced to FALSE, all other numbers including NA are coerced
-to TRUE.  This differs from the NA-to-FALSE coercion in package ff and may
-change in the future.
+Zero and \code{NA} are coerced to \code{FALSE}, all other numbers are coerced
+to \code{TRUE}.
 }
 \examples{
 as.bit(c(0L, 1L, 2L, -2L, NA))

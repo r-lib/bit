@@ -22,7 +22,7 @@ an integer vector
 Fast version of \code{setdiff(rx[1]:rx[2], y)}.
 }
 \details{
-determines the range of the integers \code{y} and checks if the density justifies use
+determines the span of \code{rx} and checks if the density \code{length(y) / span} justifies use
 of a bit vector; if yes, uses a bit vector for the set operation; if no,
 falls back to a quicksort and \code{\link[=merge_rangediff]{merge_rangediff()}}
 }

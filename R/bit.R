@@ -342,7 +342,8 @@ bitwhich_integer_fixed <- function(x, poslength, maxindex) {
 #' Diagnose representation of bitwhich
 #'
 #' @param x a [bitwhich()] object
-#' @return a scalar, one of `logical()`, `FALSE`, `TRUE`, `-1` or `1`
+#' @return one of `logical()` (length-0 logical, when `length(x) == 0`), `FALSE`, `TRUE`,
+#'   `-1L`, or `1L`
 #' @examples
 #' bitwhich_representation(bitwhich())
 #' bitwhich_representation(bitwhich(12, FALSE))
@@ -355,8 +356,10 @@ bitwhich_representation <- function(x) .Call(C_R_bitwhich_representation, x)
 #' Print method for bitwhich
 #'
 #' @param x a [bitwhich()] object
-#' @param ... ignored
+#' @param ... passed to [print()]
 #' @return `x`, invisibly
+#' @examples
+#' print(bitwhich(120, c(1, 3, 120)))
 #' @export
 print.bitwhich <- function(x, ...) {
   n <- length(x)
@@ -685,7 +688,7 @@ poslength.ri <- function(x, ...) x[[2L]] - x[[1L]] + 1L
 #'   x <- as.bitwhich(ri(1, 31, 32))
 #'   stopifnot(length(x) == 32)
 #'   stopifnot(sum(x) == 31)
-#'   message("NOTE the change from 'some excluded' to 'all excluded' here")
+#'   message("NOTE the change from 'some excluded' to 'all included' here")
 #'   length(x) <- 16
 #'   stopifnot(length(x) == 16)
 #'   stopifnot(sum(x) == 16)
@@ -789,7 +792,8 @@ length.bitwhich <- function(x) attr(x, "maxindex")
 #' Creating new boolean vectors by concatenating boolean vectors
 #'
 #' @param ... [booltype()] vectors
-#' @return a vector with the lowest input [booltype()] (but not lower than [logical()])
+#' @return a vector with the lowest input [booltype()], clamped between [logical()] and
+#'   [bitwhich()] (never `which` or `ri`)
 #' @author Jens Oehlschlägel
 #' @seealso [c()], [bit()], [bitwhich()], [`which`][as.which]
 #' @keywords classes logic
@@ -1774,10 +1778,12 @@ xor.booltype <- function(x, y) {
 
 #' Summaries of boolean vectors
 #'
-#' Fast aggregation functions for [booltype()] vectors, namely [bit()], [all()], [any()],
+#' Fast aggregation functions for [booltype()] vectors, namely [all()], [any()],
 #'   [anyNA()], [min()], [max()], [range()], [sum()] and [summary()].
-#' Now all boolean summaries (except for `anyNA` because the generic does not allow it)
-#'   have an optional `range` argument to restrict the range of evaluation.
+#' Most boolean summaries (except `anyNA`, because the generic does not allow it) have an
+#'   optional `range` argument to restrict the range of evaluation for `bit`, `bitwhich`,
+#'   and `which` objects; note that `summary.bitwhich` and `summary.which` ignore `range`,
+#'   and `sum.ri`, `min.ri`, `max.ri`, `range.ri`, and `summary.ri` do not accept `range`.
 #' Note that the boolean summaries have meaning and return values differing from logical
 #'   aggregation functions: they treat `NA` as `FALSE`, `min`, `max` and `range` give the
 #'   minimum and maximum positions of `TRUE`, `summary` returns counts of `FALSE`,  `TRUE`
@@ -1792,13 +1798,23 @@ xor.booltype <- function(x, y) {
 #'   very skewed.
 #'
 #' @name Summaries
-#' @param x an object of class bit or bitwhich
-#' @param object an object of class bit
+#' @param x an object of class `bit`, `bitwhich`, `which`, `ri`, or `booltype` (or any
+#'   vector when calling `*.booltype()` directly)
+#' @param object an object of class `bit`, `bitwhich`, `which`, `ri`, or `booltype`
 #' @param range a [ri()] or an integer vector of length == 2 giving a
 #' range restriction for chunked processing
 #' @param recursive formally required but not used
 #' @param ... formally required but not used
-#' @return as expected
+#' @return
+#'  - `all`, `any`, and `anyNA` return a logical scalar (`anyNA` is always `FALSE` for
+#'    `bit`, `bitwhich`, `which`, and `ri`);
+#'  - `sum` returns an integer count of `TRUE` elements;
+#'  - `min` and `max` return the integer position of the first or last `TRUE` element (or
+#'    `NA_integer_` if none);
+#'  - `range` returns a two-element integer vector `c(min, max)` (or
+#'    `c(NA_integer_, NA_integer_)` if none);
+#'  - `summary` returns a named four-element integer vector with elements `FALSE`, `TRUE`,
+#'    `Min.`, and `Max.`.
 #' @author Jens Oehlschlägel
 #' @seealso [length()]
 #' @keywords classes logic
@@ -2237,12 +2253,13 @@ summary.booltype <- function(object, range=NULL, ...) {
 #' The typical usecase for '[' and '[<-' is subscripting with positive integers,
 #' negative integers are allowed but slower,
 #' as logical subscripts only scalars are allowed.
-#' The subscript can be given as a [bitwhich()] object.
+#' For [bit()] objects, the subscript can also be a [bit()] or [bitwhich()] object (for
+#' [bitwhich()] objects, convert with [as.which()] or `unclass()` instead).
 #' Also [ri()] can be used as subscript.
 #'
-#' Extracting from [bit()] and [bitwhich()] is faster than from  [logical()] if positive
-#'   subscripts are used. Integer subscripts make sense.  Negative subscripts are
-#'   converted to positive ones, beware the RAM consumption.
+#' Extracting from [bit()] and [bitwhich()] is faster than from [logical()] if positive
+#'   integer subscripts are used. Negative subscripts are handled directly after sorting
+#'   (for [bit()]) or via set operations (for [bitwhich()]).
 #'
 #' @name Extract
 #' @param x a [bit()] or [bitwhich()] object
@@ -2783,15 +2800,19 @@ replace_bitwhich_scalar <- function(x, i, value, nx, y) {
 #' Range index
 #'
 #' A range index can be used to extract or replace a continuous ascending part
-#' of the data
+#' of the data. It can be constructed with `ri(from, to, maxindex)` or with a
+#' two-element vector `ri(c(from, to), maxindex = ...)`. `print.ri` prints a
+#' summary of the range index and returns `x` invisibly.
 #'
-#' @param from first position
-#' @param to last position
+#' @param from first position (or a length-2 integer vector `c(from, to)` when `to` is
+#'   `NULL`)
+#' @param to last position (or `NULL` if `from` provides both endpoints)
 #' @param x an object of class 'ri'
 #' @param maxindex the maximal length of the object-to-be-subscripted (if
 #' known)
 #' @param ... further arguments
-#' @return A two element integer vector with class 'ri'
+#' @return For `ri`, a three-element integer vector `c(from, to, maxindex)` with class
+#'   `c("booltype", "ri")`. For `print.ri`, `x` invisibly.
 #' @author Jens Oehlschlägel
 #' @seealso [ff::as.hi()]
 #' @keywords classes logic

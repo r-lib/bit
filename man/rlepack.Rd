@@ -35,17 +35,23 @@ class 'rlepack'}
 \item{incomparables}{just to keep R CMD CHECK quiet (not used)}
 }
 \value{
-A list with components:
 \itemize{
-\item first: the first element of the packed sequence
-\item dat: either an object of class \code{\link[=rle]{rle()}} or the complete input vector \code{x} if
+\item \code{rlepack}, \code{rev.rlepack}, and \code{unique.rlepack} return an object of class \code{"rlepack"},
+a list with components:
+\itemize{
+\item \code{first}: the first element of the packed sequence
+\item \code{dat}: either an object of class \code{\link[=rle]{rle()}} or the complete input vector \code{x} if
 rle-packing is not efficient
-\item last: the last element of the packed sequence
+\item \code{last}: the last element of the packed sequence
+}
+\item \code{rleunpack} returns the unpacked integer vector
+\item \code{anyDuplicated.rlepack} returns an integer scalar giving the 1-based position of the
+first duplicate (or \code{0L} if there are no duplicates)
 }
 }
 \description{
-Basic utilities for rle packing and unpacking and appropriate methods for
-\code{\link[=rev]{rev()}} and \code{\link[=unique]{unique()}}.
+Basic utilities for rle packing (\code{rlepack}) and unpacking (\code{rleunpack}), with
+methods for \code{\link[=rev]{rev()}}, \code{\link[=unique]{unique()}}, and \code{\link[=anyDuplicated]{anyDuplicated()}}.
 }
 \examples{
 
