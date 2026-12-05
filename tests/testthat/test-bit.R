@@ -478,27 +478,41 @@ test_that("rev() methods work", {
   expect_true(as.logical(rev(b64))[1L])
   expect_identical(rev(b64), as.bit(c(TRUE, rep(FALSE, 63L))))
 
-  lens <- c(0L, 1L, 31L, 32L, 33L, 63L, 64L, 65L, 96L, 128L)
-  for (n in lens) {
+})
+
+patrick::with_parameters_test_that(
+  "rev.bit() works across word boundaries and keeps trailing bits clean (#97):",
+  {
     l <- withr::with_seed(n + 1L, sample(c(FALSE, TRUE), n, replace = TRUE))
     b <- as.bit(l)
     rb <- rev(b)
     expect_identical(rb, as.bit(rev(l)))
     expect_identical(rev(rb), b)
     if (n > 0L) {
-      # Verify trailing unused bits stay clean after rev()
       length(rb) <- n + 5L
       expect_identical(as.logical(rb), c(rev(l), rep(FALSE, 5L)))
-
-      # Single-bit boundary positions (first, last, and word boundaries)
-      for (pos in unique(c(1L, n, intersect(c(32L, 33L, 64L), seq_len(n))))) {
-        l_one <- logical(n)
-        l_one[pos] <- TRUE
-        expect_identical(rev(as.bit(l_one)), as.bit(rev(l_one)))
-      }
     }
-  }
-})
+  },
+  n = c(0L, 1L, 31L, 32L, 33L, 63L, 64L, 65L, 96L, 128L)
+)
+
+patrick::with_parameters_test_that(
+  "rev.bit() handles single-bit boundary positions (#97):",
+  {
+    l_one <- logical(n)
+    l_one[pos] <- TRUE
+    expect_identical(rev(as.bit(l_one)), as.bit(rev(l_one)))
+  },
+  .cases = do.call(
+    rbind,
+    lapply(
+      c(1L, 31L, 32L, 33L, 63L, 64L, 65L, 96L, 128L),
+      function(n) {
+        data.frame(n = n, pos = unique(c(1L, n, intersect(c(32L, 33L, 64L), seq_len(n)))))
+      }
+    )
+  )
+)
 
 test_that("as.integer method for bit works", {
   expect_identical(as.integer(as.bit(0:1)), 0:1)
