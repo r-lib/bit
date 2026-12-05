@@ -70,6 +70,8 @@
 
 1. `bitwhich()` returns an all-`FALSE` `bitwhich` when integer positions contain only zeros (such as `bitwhich(10L, 0L)`), #119.
 
+1. `firstNA()` detects `NaN` in addition to `NA` in double vectors (matching `is.na()`), #117.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
