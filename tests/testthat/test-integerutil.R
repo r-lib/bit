@@ -47,6 +47,7 @@ test_that("copy_vector() copies, strips attributes, optionally reverses/negates,
   expect_null(attributes(c_int))
   expect_false(still.identical(x_int, c_int))
   expect_identical(copy_vector(c(1L, 2L, 3L), revx = TRUE), c(-3L, -2L, -1L))
+  expect_identical(copy_vector(c(NA_integer_, 1L), revx = TRUE), c(-1L, NA_integer_))
 
   x_dbl <- c(a = 1.5, b = -2.5, c = 3)
   c_dbl <- copy_vector(x_dbl)

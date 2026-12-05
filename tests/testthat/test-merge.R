@@ -509,3 +509,15 @@ test_that("merge_range* and merge_*in handle INT_MAX bounds and reject invalid r
   expect_error(merge_rangein(bad_len, 1L), "integer range", fixed = TRUE)
   expect_error(merge_rangein(bad_type, 1L), "integer range", fixed = TRUE)
 })
+
+test_that("merge_* functions guard against negating NA_INTEGER (#124)", {
+  expect_identical(merge_rev(c(NA_integer_, 1L)), c(-1L, NA_integer_))
+  expect_identical(merge_unique(c(NA_integer_, 1L), revx = TRUE), c(-1L, NA_integer_))
+  expect_identical(merge_first(NA_integer_, revx = TRUE), NA_integer_)
+  expect_identical(merge_last(NA_integer_, revx = TRUE), NA_integer_)
+  expect_identical(merge_first(c(1L, NA_integer_), revx = TRUE), NA_integer_)
+  expect_identical(merge_last(c(NA_integer_, 1L), revx = TRUE), NA_integer_)
+  expect_identical(merge_lastin(c(1L, 5L), c(NA_integer_, 1L)), 1L)
+  expect_identical(merge_lastin(c(1L, 5L), NA_integer_), NA_integer_)
+  expect_identical(merge_lastnotin(c(1L, 5L), c(NA_integer_, 1L)), 5L)
+})

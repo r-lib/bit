@@ -877,7 +877,7 @@ bit_rangediff <- function(rx, y, revx=FALSE, revy=FALSE) {
   d <- length(y) / n
   if (d < 1 / 64) {
     ox <- as.integer(ox)
-    y <- .Call(C_R_int_quicksort2, copy_vector(y), c(ox, 0L), na.last=NA)
+    y <- quicksort2(y, na.last=NA)
     ret <- merge_rangediff(ox, y, revx=revx, revy=revy)
     if (rx[1] > rx[2])
       ret <- rev(ret)

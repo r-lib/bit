@@ -38,8 +38,12 @@ static inline bool vec_still(int i, int n, bool rev) {
   return rev ? i >= 0 : i < n;
 }
 
+static inline int neg_int(int x) {
+  return x == NA_INTEGER ? NA_INTEGER : -x;
+}
+
 static inline int vec_val(const int *a, int i, bool rev) {
-  return rev ? -a[i] : a[i];
+  return rev ? neg_int(a[i]) : a[i];
 }
 
 static inline int vec_pos1(int i, int n, bool rev) {
@@ -580,7 +584,7 @@ SEXP R_merge_rev(SEXP x_) {
     intx = INTEGER_RO(x_);
     inty = INTEGER(y_);
     for (i = 0, j = n - 1; i < n; i++, j--)
-      inty[i] = -intx[j];
+      inty[i] = neg_int(intx[j]);
     break;
   case CPLXSXP:
   case STRSXP:
@@ -905,7 +909,7 @@ SEXP R_merge_first(SEXP x_, SEXP revx_) {
   if (LENGTH(x_) == 0)
     return ScalarInteger(NA_INTEGER);
   if (asLogical(revx_))
-    return ScalarInteger(-INTEGER_RO(x_)[LENGTH(x_) - 1]);
+    return ScalarInteger(neg_int(INTEGER_RO(x_)[LENGTH(x_) - 1]));
   return ScalarInteger(INTEGER_RO(x_)[0]);
 }
 
@@ -913,7 +917,7 @@ SEXP R_merge_last(SEXP x_, SEXP revx_) {
   if (LENGTH(x_) == 0)
     return ScalarInteger(NA_INTEGER);
   if (asLogical(revx_))
-    return ScalarInteger(-INTEGER_RO(x_)[0]);
+    return ScalarInteger(neg_int(INTEGER_RO(x_)[0]));
   return ScalarInteger(INTEGER_RO(x_)[LENGTH(x_) - 1]);
 }
 
