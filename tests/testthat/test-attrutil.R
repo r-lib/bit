@@ -17,22 +17,34 @@ test_that("setattr(), getsetattr(), setattributes(), and unattr() work on valid 
   expect_null(attributes(unattr(x)))
 })
 
-test_that("setattr(), getsetattr(), and setattributes() validate attribute names (#129)", {
+patrick::with_parameters_test_that(
+  "setattr() and getsetattr() validate attribute names (#129):",
+  {
+    x <- 1:3
+    msg <- "'which' must be a single non-NA, non-empty character string"
+    expect_error(setattr(x, bad_which, 1L), msg, fixed = TRUE)
+    expect_error(getsetattr(x, bad_which, 1L), msg, fixed = TRUE)
+  },
+  .cases = patrick::cases(
+    empty = list(bad_which = character()),
+    na = list(bad_which = NA_character_),
+    blank = list(bad_which = ""),
+    length2 = list(bad_which = c("a", "b")),
+    integer = list(bad_which = 1L),
+    null = list(bad_which = NULL)
+  )
+)
+
+test_that("setattributes() validates attribute list (#129)", {
   x <- 1:3
-  msg <- "'which' must be a single non-NA, non-empty character string"
-
-  for (bad_which in list(character(), NA_character_, "", c("a", "b"), 1L, NULL)) {
-    expect_error(setattr(x, bad_which, 1L), msg)
-    expect_error(getsetattr(x, bad_which, 1L), msg)
-  }
-
-  expect_error(setattributes(x, 1L), "'attributes' must be a named list")
-  expect_error(setattributes(x, list(1L)), "'attributes' must be a named list")
-  expect_error(setattributes(x, list(a = 1L, 2L)), "'attributes' must be a named list")
+  msg <- "'attributes' must be a named list"
+  expect_error(setattributes(x, 1L), msg, fixed = TRUE)
+  expect_error(setattributes(x, list(1L)), msg, fixed = TRUE)
+  expect_error(setattributes(x, list(a = 1L, 2L)), msg, fixed = TRUE)
   # Verify no partial mutation occurred on partially unnamed list
   expect_null(attr(x, "a"))
 
   bad_na_list <- list(1L)
   names(bad_na_list) <- NA_character_
-  expect_error(setattributes(x, bad_na_list), "'attributes' must be a named list")
+  expect_error(setattributes(x, bad_na_list), msg, fixed = TRUE)
 })
