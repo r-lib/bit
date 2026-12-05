@@ -90,6 +90,8 @@
 
 1. Functional replacement calls on `bit` vectors, e.g. `` `[<-`(x, 1L, TRUE) `` and `` `[[<-`(x, 1L, TRUE) ``, avoid incorrectly mutating `x` in place, #135.
 
+1. `[<-.bitwhich()` now updates and preserves `maxindex` when extending beyond length, ignores out-of-bounds negative indices instead of growing the vector, and `bitwhich()` bounds-checks indices when `poslength` is supplied, #101.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
