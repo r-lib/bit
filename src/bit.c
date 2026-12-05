@@ -67,6 +67,7 @@ static void bit_shiftcopy(
 , int otarget     /* offset target */
 , int n      /* number of bits to copy */
 ){
+  if (n <= 0) return;
   int upshift = otarget % BITS;    /* this is used for leftshifting bsource to meet btarget */
 int downshift = BITS - upshift;
 int downshiftrest = downshift - 1;    /* this is used for downshiftresting bsource to meet btarget */
