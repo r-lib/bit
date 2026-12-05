@@ -28,7 +28,7 @@
 
 1. `any.bit(..., range = ...)` no longer returns `TRUE` when the final 32-bit word contains a `TRUE` bit outside `range`, #86.
 
-1. `R_bit_replace()`, `R_bit_set_logical()`, and `R_bit_set_integer()` now check `MAYBE_SHARED()` before mutating a `bit` vector, preventing functional calls like `` `[<-`(x, 1L, TRUE) `` and `` `[[<-`(x, 1L, TRUE) `` from mutating `x` in place, #135.
+1. Functional replacement calls on `bit` vectors, e.g. `` `[<-`(x, 1L, TRUE) `` and `` `[[<-`(x, 1L, TRUE) ``, avoid incorrectly mutating `x` in place, #135.
 
 ## NOTES
 
