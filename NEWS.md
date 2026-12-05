@@ -72,7 +72,7 @@
 
 1. `firstNA()` detects `NaN` in addition to `NA` in double vectors (matching `is.na()`), #117.
 
-1. `countsort()` avoids signed integer overflow and raises a clean error when the input range exceeds `INT_MAX`, #125.
+1. `countsort()` avoids signed integer overflow and raises a clean error when the input range exceeds `.Machine$integer.max`, #125.
 
 ## NOTES
 
