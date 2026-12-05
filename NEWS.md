@@ -66,7 +66,7 @@
 
 1. `setattr()`, `getsetattr()`, and `setattributes()` now raise clear errors on empty, `NA`, non-character, or unnamed attribute specifications, #129.
 
-1. `vecseq()` handles `y = NULL`, empty inputs, `NA`s, `INT_MAX` endpoints, and overflowing output lengths without crashing or overflowing, #99.
+1. `vecseq()` handles `y = NULL`, empty inputs, `NA`s, `.Machine$integer.max` endpoints, and overflowing output lengths without segfaulting, #99.
 
 ## NOTES
 
