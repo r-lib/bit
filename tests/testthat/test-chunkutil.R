@@ -66,6 +66,44 @@ test_that("chunks() creates range index chunks with by, length.out, along.with, 
   )
 })
 
+test_that("chunks() handles to = .Machine$integer.max without overflow (#121)", {
+  imax <- .Machine$integer.max
+
+  expect_no_warning(ch_bb <- chunks(1L, imax, by = 1e8))
+  expect_identical(ch_bb[[1L]][[1L]], 1L)
+  expect_identical(ch_bb[[length(ch_bb)]][[2L]], imax)
+  starts_bb <- vapply(ch_bb, `[[`, integer(1L), 1L, USE.NAMES = FALSE)
+  ends_bb <- vapply(ch_bb, `[[`, integer(1L), 2L, USE.NAMES = FALSE)
+  expect_identical(starts_bb[-1L], ends_bb[-length(ends_bb)] + 1L)
+
+  expect_no_warning(ch_seq <- chunks(1L, imax, by = 1e8, method = "seq"))
+  expect_length(ch_seq, 22L)
+  expect_identical(ch_seq[[1L]], ri(1L, 100000000L))
+  expect_identical(ch_seq[[22L]], ri(2100000001L, imax))
+
+  expect_no_warning(
+    ch_ov <- chunks(1L, imax, by = 1e8, overlap = 10, method = "seq", maxindex = imax)
+  )
+  expect_length(ch_ov, 22L)
+  expect_identical(ch_ov[[1L]], ri(1L, 100000000L, imax))
+  expect_identical(ch_ov[[2L]], ri(99999991L, 200000000L, imax))
+  expect_identical(ch_ov[[22L]], ri(2099999991L, imax, imax))
+  expect_identical(names(ch_ov)[22L], paste(2099999991L, imax, sep = ":"))
+
+  expect_no_warning(ch_tail <- chunks(imax - 5L, imax, by = 2L, method = "seq", maxindex = imax))
+  expect_identical(
+    ch_tail,
+    setNames(
+      list(
+        ri(imax - 5L, imax - 4L, imax),
+        ri(imax - 3L, imax - 2L, imax),
+        ri(imax - 1L, imax, imax)
+      ),
+      paste(c(imax - 5L, imax - 3L, imax - 1L), c(imax - 4L, imax - 2L, imax), sep = ":")
+    )
+  )
+})
+
 test_that("chunks() validates arguments", {
   expect_error(chunks(from = 1:2, along.with = 1:5, by = 2), "'from' must be scalar")
   expect_error(chunks(to = 1:2, along.with = 1:5, by = 2), "'to' must be scalar")
