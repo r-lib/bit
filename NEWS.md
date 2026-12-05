@@ -78,6 +78,8 @@
 
 1. Binary logical operators (`&`, `|`, `==`, `!=`, `xor`) on matching `bit` or `bitwhich` operands are substantially faster.
 
+1. `bit_set_one()` and `bit_replace_but_sorted_one()` now fill interior words with `memset()` and apply O(1) word masks to boundary words for faster scalar range fills.
+
 # bit 4.6.0
 
 ## BUG FIXES
