@@ -2140,6 +2140,8 @@ SEXP R_bit_recycle(SEXP b_, SEXP r_){
   const bitint *r = (const bitint*) INTEGER_RO(r_);
   int nb = bit_length(b_);
   int nr = bit_length(r_);
+  if (nr == 0)
+    return b_;
   int dr,i,k,n;
   if (nb<nr){
     k = nb % BITS;
