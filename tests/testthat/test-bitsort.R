@@ -476,6 +476,13 @@ test_that("bit_rangediff() handles long ranges, reversals, and sparse inputs", {
   expect_error(bit_rangediff(c(NA_integer_, 5L), 1L), "rx must not contain NA")
   expect_error(bit_rangediff(c(1L, NA_integer_), 1L), "rx must not contain NA")
   expect_identical(bit_rangediff(c(imax - 200L, imax), imax), (imax - 200L):(imax - 1L))
+
+  # Sparse fallback drops NAs cleanly (no -NA_INTEGER UB when revy = TRUE) (#124)
+  expect_identical(bit_rangediff(c(1L, 1000L), NA_integer_, revy = TRUE), 1:1000)
+  expect_identical(
+    bit_rangediff(c(1L, 1000L), c(NA_integer_, -5L, -2L, NA_integer_), revy = TRUE),
+    setdiff(1:1000, c(2L, 5L))
+  )
 })
 
 patrick::with_parameters_test_that(
