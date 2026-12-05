@@ -30,6 +30,8 @@
 
 1. `rep()` on zero-length `bit` or `bitwhich` vectors with positive `length.out` now returns an all-`FALSE` vector instead of hanging indefinitely, #105.
 
+1. `rep.bit()` now clears unused trailing bits in the final 32-bit word so extending the result via `length<-` leaves new bits `FALSE`, #112.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).

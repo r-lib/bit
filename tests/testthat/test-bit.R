@@ -813,6 +813,26 @@ test_that("length<-.bit, length<-.bitwhich, c(), rev(), and rep() cover edge cas
   expect_identical(rep(bit(0L), times = 3L), bit(0L))
   expect_identical(rep(bitwhich(0L), length.out = 5L), bitwhich(5L, FALSE))
   expect_identical(rep(bitwhich(0L), times = 3L), bitwhich(0L))
+  # Recycled bit vectors must leave unused trailing bits FALSE (#112)
+  b_rep5 <- rep(as.bit(c(TRUE, TRUE, TRUE)), length.out = 5L)
+  expect_identical(b_rep5, as.bit(rep(TRUE, 5L)))
+  length(b_rep5) <- 8L
+  expect_identical(as.logical(b_rep5), c(rep(TRUE, 5L), rep(FALSE, 3L)))
+
+  b_rep35 <- rep(as.bit(c(TRUE, TRUE, TRUE)), length.out = 35L)
+  expect_identical(b_rep35, as.bit(rep(TRUE, 35L)))
+  length(b_rep35) <- 40L
+  expect_identical(as.logical(b_rep35), c(rep(TRUE, 35L), rep(FALSE, 5L)))
+
+  b_rep70 <- rep(!bit(64L), length.out = 70L)
+  expect_identical(b_rep70, !bit(70L))
+  length(b_rep70) <- 96L
+  expect_identical(as.logical(b_rep70), c(rep(TRUE, 70L), rep(FALSE, 26L)))
+
+  b_rep32 <- rep(as.bit(c(TRUE, FALSE, TRUE)), length.out = 32L)
+  expect_identical(b_rep32, as.bit(rep_len(c(TRUE, FALSE, TRUE), 32L)))
+  length(b_rep32) <- 40L
+  expect_identical(as.logical(b_rep32), c(rep_len(c(TRUE, FALSE, TRUE), 32L), rep(FALSE, 8L)))
   # nolint end: rep_len_linter.
 })
 
