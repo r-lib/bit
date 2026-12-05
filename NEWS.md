@@ -28,6 +28,8 @@
 
 1. `any.bit(..., range = ...)` no longer returns `TRUE` when the final 32-bit word contains a `TRUE` bit outside `range`, #86.
 
+1. `merge_range*()`, `merge_*in()`, `merge_*notin()`, and `bit_rangediff()` no longer segfault near `.Machine$integer.max` or on full integer ranges, and reject `NA` or reversed ranges instead of returning uninitialized memory, #100.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
