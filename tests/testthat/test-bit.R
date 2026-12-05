@@ -1191,3 +1191,44 @@ patrick::with_parameters_test_that(
     multi_word_inside_tail = list(n = 80L, true_pos = 68L, range = c(5L, 70L))
   )
 )
+
+test_that("[<-.bit and R_bit_replace handle out-of-range negative indices (#104)", {
+  # Exact repro: all negative indices out of range with recycled replacement
+  x <- bit(100000L)
+  x[-(200001:300000)] <- c(TRUE, FALSE)
+  expect_identical(sum(x), 50000L)
+  expect_identical(as.logical(x[1:6]), c(TRUE, FALSE, TRUE, FALSE, TRUE, FALSE))
+
+  # Mix of in-range and out-of-range negative indices
+  x2 <- bit(6L)
+  l2 <- logical(6L)
+  x2[c(-20L, -10L, -2L, -5L)] <- c(TRUE, FALSE)
+  l2[c(-20L, -10L, -2L, -5L)] <- c(TRUE, FALSE)
+  expect_identical(as.logical(x2), l2)
+
+  # Out-of-range negative index with non-multiple replacement warns like base logical
+  x3 <- bit(5L)
+  expect_warning(
+    x3[-10L] <- c(TRUE, FALSE),
+    "number of items to replace is not a multiple of replacement length"
+  )
+  expect_identical(as.logical(x3), c(TRUE, FALSE, TRUE, FALSE, TRUE))
+
+  # Empty bit with out-of-range negative index
+  x0 <- bit(0L)
+  x0[-10L] <- c(TRUE, FALSE)
+  expect_identical(x0, bit(0L))
+
+  # Direct C entry point defense against OOB and duplicate negative subscripts
+  xc <- bit(100L)
+  .Call(C_R_bit_replace, xc, -(300:201), c(TRUE, FALSE))
+  expect_identical(sum(xc), 50L)
+  expect_identical(as.logical(xc), rep(c(TRUE, FALSE), 50L))
+
+  xc2 <- bit(10L)
+  .Call(C_R_bit_replace, xc2, c(-20L, -5L, -5L, -2L), c(TRUE, FALSE))
+  expect_identical(
+    as.logical(xc2),
+    c(TRUE, FALSE, FALSE, TRUE, FALSE, FALSE, TRUE, FALSE, TRUE, FALSE)
+  )
+})

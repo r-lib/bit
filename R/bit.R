@@ -2492,6 +2492,12 @@ replace_bit_by_index <- function(x, i, value, nx, nv) {
           stop("only 0's may be mixed with negative subscripts")
         # R_bit_replace expects sorted i if i is negative
         i <- bit_sort_unique(i, range_na = r)
+        i <- i[i >= -nx]
+        if (!length(i)) {
+          if (!nx)
+            return(x)
+          return(replace_bit_by_filter(x, TRUE, value, nx, nv))
+        }
         ni <- nx - length(i)
       }
     }
