@@ -1340,3 +1340,19 @@ test_that("as.bitwhich.bit() handles range= and validates poslength= (#107)", {
   expect_error(as.bitwhich(b10, poslength = -1L), "wrong poslength")
   expect_error(as.bitwhich(b10, poslength = NA_integer_), "wrong poslength")
 })
+
+test_that("as.which.bit() does not overflow at INT_MAX (#127)", {
+  skip_if(.Machine$sizeof.pointer < 8L)
+  n <- .Machine$integer.max
+  b <- bit(n)
+  b[n] <- TRUE
+  expect_identical(
+    as.which(b, range = c(n - 2L, n)),
+    as.which(n, maxindex = n)
+  )
+  b[n - 33L] <- TRUE
+  expect_identical(
+    as.which(b, range = c(n - 35L, n)),
+    as.which(c(n - 33L, n), maxindex = n)
+  )
+})
