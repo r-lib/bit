@@ -62,7 +62,7 @@
 
 1. `length<-` on `bit` vectors near `.Machine$integer.max` avoids integer overflow and properly clears truncated trailing bits, #126.
 
-1. `min.bitwhich()`, `max.bitwhich()`, `range.bitwhich()`, and `summary.bitwhich()` now respect `range` across all `bitwhich` representations including all-`TRUE`, #134.
+1. `min()`, `max()`, `range()`, and `summary()` on `bitwhich` vectors now respect `range`, #134.
 
 ## NOTES
 
