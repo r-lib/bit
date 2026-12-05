@@ -2487,19 +2487,18 @@ SEXP R_bit_intersect(SEXP b_, SEXP x_, SEXP y_, SEXP range_na_){
   int nx = LENGTH(x_);
   int ny = LENGTH(y_);
   const int *range_na = INTEGER_RO(range_na_);
-  int n;
-  if (nx>ny)
-    n = nx;
-  else
-    n = ny;
-  PROTECT( ret_ = allocVector(INTSXP,n) );
+  int nmax = nx < ny ? nx : ny;
+  PROTECT( ret_ = allocVector(INTSXP, nmax) );
   int *ret = INTEGER(ret_);
-  if (range_na[2]>0){
+  int n;
+  if (range_na[2] > 0) {
     n = bit_intersect_NA(x, nx, y, ny, range_na[0], range_na[1], b, ret);
-  }else{
+  } else {
     n = bit_intersect_NoNA(x, nx, y, ny, range_na[0], range_na[1], b, ret);
   }
-  ret_ = Rf_lengthgets(ret_, n);  // no REPROTECT needed as long as we leave function immediately
+  if (n < nmax) {
+    ret_ = Rf_lengthgets(ret_, n);  // no REPROTECT needed as long as we leave function immediately
+  }
   UNPROTECT(1);
   return(ret_);
 }

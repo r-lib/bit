@@ -319,6 +319,14 @@ test_that("merge_* functions handle disjoint ranges and exact symdiff", {
   expect_identical(merge_intersect(integer(), 1:3), integer())
   expect_identical(merge_symdiff(1:2, 1:4, method = "exact"), 3:4)
   expect_identical(merge_symdiff(1:4, 1:2, method = "exact"), 3:4)
+
+  # Asymmetric intersect (nx >> ny and ny >> nx, exact full match and partial match)
+  expect_identical(merge_intersect(1:1000, 1:5), 1:5)
+  expect_identical(merge_intersect(1:5, 1:1000), 1:5)
+  expect_identical(merge_intersect(1:1000, c(1L, 1L, 5L, 5L), method = "exact"), c(1L, 5L))
+  expect_identical(merge_intersect(c(1L, 1L, 5L, 5L), 1:1000, method = "exact"), c(1L, 5L))
+  expect_identical(merge_intersect(1:1000, integer()), integer())
+  expect_identical(merge_intersect(integer(), 1:1000), integer())
 })
 
 patrick::with_parameters_test_that(
