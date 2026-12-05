@@ -40,6 +40,8 @@
 
 1. `length()` on `bit` vectors is substantially faster.
 
+1. Binary logical operators (`&`, `|`, `==`, `!=`, `xor`) on matching `bit` or `bitwhich` operands are substantially faster.
+
 # bit 4.6.0
 
 ## BUG FIXES
