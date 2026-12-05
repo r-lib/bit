@@ -1,11 +1,12 @@
-^.github$
-^.gitignore$
-\.Rproj$
+^\.github$
+^\.gitignore$
+^.*\.Rproj$
 ^\.Rproj\.user$
 ^doc$
 ^Meta$
 ^NEWS\.0$
-README.md
+^README\.md$
 ^codecov\.yml$
 ^\.devcontainer$
-^\.lintr
+^\.lintr(\.R)?$
+^\.jj$
