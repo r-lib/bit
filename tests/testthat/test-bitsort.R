@@ -184,6 +184,16 @@ test_that("bit_setops work", {
   expect_identical(bit_intersect(x_na, y), 2:5)
   expect_identical(bit_intersect(x, y_na), 2:5)
   expect_identical(bit_intersect(x_na, y_na), c(2:5, NA_integer_))
+  expect_identical(bit_intersect(1:100, 1:5), 1:5)
+  expect_identical(bit_intersect(1:5, 1:100), 1:5)
+  expect_identical(
+    bit_intersect(c(1:100, NA_integer_), c(2L, 4L, NA_integer_)),
+    c(2L, 4L, NA_integer_)
+  )
+  expect_identical(
+    bit_intersect(c(2L, 4L, NA_integer_), c(1:100, NA_integer_)),
+    c(2L, 4L, NA_integer_)
+  )
 
   expect_identical(bit_union(x, y), 1:6)
   expect_identical(bit_union(x_na, y), c(1:5, NA_integer_, 6L))

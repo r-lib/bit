@@ -805,7 +805,9 @@ SEXP R_merge_intersect(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
   bool revx = asLogical(revx_);
   bool revy = asLogical(revy_);
   const char *method = CHAR(STRING_ELT(method_, 0));
-  SEXP ret_ = PROTECT(allocVector(INTSXP, nx));
+  // intersection can't wind up with more than this many elements
+  int nmin = nx < ny ? nx : ny;
+  SEXP ret_ = PROTECT(allocVector(INTSXP, nmin));
   int *ret = INTEGER(ret_);
   int n;
   if (strcmp(method, "unique") == 0) {
@@ -827,7 +829,7 @@ SEXP R_merge_intersect(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
   } else {
     error("illegal method");
   }
-  if (n < nx) {
+  if (n < nmin) {
     ret_ = Rf_lengthgets(ret_, n); // no REPROTECT needed as long as we leave function immediately
   }
   UNPROTECT(1);
