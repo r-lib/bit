@@ -461,3 +461,43 @@ patrick::with_parameters_test_that(
     stringsAsFactors = FALSE
   )
 )
+
+test_that("merge_range* and merge_*in handle INT_MAX bounds and reject invalid ranges (#100)", {
+  imax <- .Machine$integer.max
+  rx_hi <- c(imax - 1L, imax)
+  rx_lo <- c(-imax, -imax + 1L)
+
+  expect_identical(merge_rangein(rx_hi, 1L), c(FALSE, FALSE))
+  expect_identical(merge_rangein(rx_hi, imax), c(FALSE, TRUE))
+  expect_identical(merge_rangenotin(rx_hi, imax), c(TRUE, FALSE))
+  expect_identical(merge_rangesect(rx_hi, imax), imax)
+  expect_identical(merge_rangesect(rx_hi, 1L), integer())
+  expect_identical(merge_rangediff(rx_hi, 1L), rx_hi)
+  expect_identical(merge_rangediff(rx_hi, imax), imax - 1L)
+  expect_identical(merge_firstin(rx_hi, imax), imax)
+  expect_identical(merge_lastin(rx_hi, imax), imax)
+  expect_identical(merge_firstnotin(rx_hi, rx_hi), NA_integer_)
+  expect_identical(merge_lastnotin(rx_hi, rx_hi), NA_integer_)
+
+  expect_identical(merge_rangein(rx_lo, imax, revx = TRUE), c(FALSE, TRUE))
+  expect_identical(merge_rangediff(rx_lo, imax, revx = TRUE), imax - 1L)
+  expect_identical(merge_rangesect(rx_lo, imax, revx = TRUE), imax)
+  expect_identical(merge_firstnotin(rx_lo, rx_hi, revx = TRUE), NA_integer_)
+
+  expect_error(merge_rangein(c(-imax, imax), 1L), "range length exceeds INT_MAX")
+  expect_error(merge_rangenotin(c(-imax, imax), 1L), "range length exceeds INT_MAX")
+  expect_error(merge_rangediff(c(-imax, imax), 1L), "range length exceeds INT_MAX")
+
+  expect_error(merge_rangein(structure(1L, class = "ri"), 1L), "integer range")
+  expect_error(merge_rangein(structure(c(1, 2), class = "ri"), 1L), "integer range")
+
+  for (fn in c(
+    "merge_rangein", "merge_rangenotin", "merge_rangesect", "merge_rangediff",
+    "merge_firstin", "merge_lastin", "merge_firstnotin", "merge_lastnotin"
+  )) {
+    fun <- match.fun(fn)
+    expect_error(fun(c(5L, 1L), 1:3), "rx\\[1\\] must be <= rx\\[2\\]")
+    expect_error(fun(c(NA_integer_, 3L), 1:3), "rx must not contain NA")
+    expect_error(fun(c(1L, NA_integer_), 1:3), "rx must not contain NA")
+  }
+})
