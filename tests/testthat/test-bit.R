@@ -1192,13 +1192,23 @@ patrick::with_parameters_test_that(
   )
 )
 
+patrick::with_parameters_test_that(
+  "as.bitwhich.bit() matches as.which() across range= (#107):",
+  {
+    b10 <- as.bit(rep(TRUE, 10L))
+    expect_identical(as.bitwhich(b10, range = rng), as.bitwhich(as.which(b10, range = rng)))
+  },
+  .cases = patrick::cases(
+    r1_8 = list(rng = c(1L, 8L)),
+    r1_6 = list(rng = c(1L, 6L)),
+    r3_10 = list(rng = c(3L, 10L)),
+    r2_8 = list(rng = c(2L, 8L)),
+    r1_5 = list(rng = c(1L, 5L))
+  )
+)
+
 test_that("as.bitwhich.bit() handles range= and validates poslength= (#107)", {
   b10 <- as.bit(rep(TRUE, 10L))
-  for (rng in list(c(1L, 8L), c(1L, 6L), c(3L, 10L), c(2L, 8L), c(1L, 5L))) {
-    expected <- as.bitwhich(as.which(b10, range = rng))
-    expect_identical(as.bitwhich(b10, range = rng), expected)
-  }
-
   b10_hole <- as.bit(c(TRUE, TRUE, FALSE, rep(TRUE, 7L)))
   expect_identical(
     as.bitwhich(b10_hole, range = c(2L, 8L)),
