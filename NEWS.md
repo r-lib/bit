@@ -88,7 +88,7 @@
 
 1. `[<-` on `bit` vectors no longer reads out of bounds or produces corrupted results when given out-of-range negative subscripts, #104.
 
-1. `R_bit_replace()`, `R_bit_set_logical()`, and `R_bit_set_integer()` now check `MAYBE_SHARED()` before mutating a `bit` vector, preventing functional calls like `` `[<-`(x, 1L, TRUE) `` and `` `[[<-`(x, 1L, TRUE) `` from mutating `x` in place, #135.
+1. Functional replacement calls on `bit` vectors, e.g. `` `[<-`(x, 1L, TRUE) `` and `` `[[<-`(x, 1L, TRUE) ``, avoid incorrectly mutating `x` in place, #135.
 
 ## NOTES
 
