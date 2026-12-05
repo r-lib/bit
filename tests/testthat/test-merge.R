@@ -630,16 +630,22 @@ patrick::with_parameters_test_that(
     expect_identical(merge_notin(integer(), ry, revx = revx, revy = revy), logical())
     expect_identical(merge_match(integer(), ry, revx = revx, revy = revy), integer())
 
-    for (y_tiny in list(1L, c(1L, 2L), c(1L, 2L, 3L))) {
-      x_over <- c(1L, 10L)
-      rx_o <- if (revx) merge_rev(x_over) else x_over
-      ry_t <- if (revy) merge_rev(y_tiny) else y_tiny
-      expect_identical(merge_in(rx_o, ry_t, revx = revx, revy = revy), x_over %in% y_tiny)
-      expect_identical(merge_notin(rx_o, ry_t, revx = revx, revy = revy), !(x_over %in% y_tiny))
-      expect_identical(merge_match(rx_o, ry_t, revx = revx, revy = revy), match(x_over, y_tiny))
-    }
   },
   .cases = expand.grid(revx = c(FALSE, TRUE), revy = c(FALSE, TRUE))
+)
+
+patrick::with_parameters_test_that(
+  "galloping merge_in/notin/match handle tiny y past bounds:",
+  {
+    y_tiny <- seq_len(y_len)
+    x_over <- c(1L, 10L)
+    rx_o <- if (revx) merge_rev(x_over) else x_over
+    ry_t <- if (revy) merge_rev(y_tiny) else y_tiny
+    expect_identical(merge_in(rx_o, ry_t, revx = revx, revy = revy), x_over %in% y_tiny)
+    expect_identical(merge_notin(rx_o, ry_t, revx = revx, revy = revy), !(x_over %in% y_tiny))
+    expect_identical(merge_match(rx_o, ry_t, revx = revx, revy = revy), match(x_over, y_tiny))
+  },
+  .cases = expand.grid(revx = c(FALSE, TRUE), revy = c(FALSE, TRUE), y_len = 1:3)
 )
 
 test_that("galloping merge_in/notin/match handle NAs sorted first", {
