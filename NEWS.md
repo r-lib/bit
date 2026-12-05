@@ -28,6 +28,8 @@
 
 1. `any.bit(..., range = ...)` no longer returns `TRUE` when the final 32-bit word contains a `TRUE` bit outside `range`, #86.
 
+1. `merge_rev()` and `copy_vector(..., revx = TRUE)` invert logical values as `!rev(x)` while preserving `NA` instead of overflowing or storing `-1`, #114.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).

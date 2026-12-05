@@ -545,7 +545,7 @@ SEXP R_merge_rev(SEXP x_) {
     intx = LOGICAL_RO(x_);
     inty = LOGICAL(y_);
     for (i = 0, j = n - 1; i < n; i++, j--)
-      inty[i] = TRUE - intx[j];
+      inty[i] = (intx[j] == NA_LOGICAL) ? NA_LOGICAL : !intx[j];
     break;
   case INTSXP:
     PROTECT(y_ = allocVector(INTSXP, n));

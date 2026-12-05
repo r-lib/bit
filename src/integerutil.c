@@ -71,7 +71,7 @@ SEXP R_copy_vector(SEXP x_, SEXP revx_){
     inty = LOGICAL(y_);
     if (revx)
       for (i=0,j=n-1;i<n;i++,j--)
-        inty[i] = -intx[j];
+        inty[i] = (intx[j] == NA_LOGICAL) ? NA_LOGICAL : !intx[j];
     else
         for (i=0;i<n;i++)
       inty[i] = intx[i];
