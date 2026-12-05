@@ -36,7 +36,7 @@
 
 1. `vignette("bit-performance")` exits cleanly when {microbenchmark} is not installed, and renders substantially faster, #40.
 
-1. `bit_intersect()` and `merge_intersect()` allocate `min(length(x), length(y))` instead of `max(length(x), length(y))` / `length(x)` and skip resizing when all elements of the shorter input match.
+1. `bit_intersect()` and `merge_intersect()` are much faster and use far less memory when input lengths differ widely.
 
 # bit 4.6.0
 
