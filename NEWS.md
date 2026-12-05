@@ -52,7 +52,7 @@
 
 1. `rep()` on zero-length `bit` or `bitwhich` vectors with positive `length.out` now returns an all-`FALSE` vector instead of hanging indefinitely, #105.
 
-1. `rep.bit()` now clears unused trailing bits in the final 32-bit word so extending the result via `length<-` leaves new bits `FALSE`, #112.
+1. Extending the result of `rep()` on a `bit` vector with `length<-` now reliably fills new positions with `FALSE` instead of spurious `TRUE`s, #112.
 
 ## NOTES
 
