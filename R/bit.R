@@ -1689,143 +1689,74 @@ xor.bit <- function(x, y) {
 #' @export
 xor.bitwhich <- function(x, y) x != y
 
-#' @describeIn xor [booltype()] method for [`&`][Logic]
-#' @export &.booltype
-#' @export
-`&.booltype` <- function(e1, e2) {
-  # align booltype between logical and bitwhich
-  b1 <- booltype(e1)
-  b2 <- booltype(e2)
-  b <- min(max(booltypes[["logical"]], min(b1, b2)), booltypes[["bitwhich"]])
-  e1 <- as.booltype(e1, b)
-  e2 <- as.booltype(e2, b)
+booltype_binop <- function(e1, e2, op_lgl, op_bit, op_bw) {
+  if (inherits(e1, "bit") && inherits(e2, "bit")) {
+    fn <- op_bit
+  } else if (inherits(e1, "bitwhich") && inherits(e2, "bitwhich")) {
+    fn <- op_bw
+  } else {
+    # align booltype between logical and bitwhich
+    b1 <- booltype(e1)
+    b2 <- booltype(e2)
+    b <- min(max(booltypes[["logical"]], min(b1, b2)), booltypes[["bitwhich"]])
+    e1 <- as.booltype(e1, b)
+    e2 <- as.booltype(e2, b)
+    fn <- switch(as.character(b),
+      logical = op_lgl,
+      bit = op_bit,
+      bitwhich = op_bw
+    )
+  }
   # align length
   n1 <- length(e1)
   n2 <- length(e2)
-  if (n1 && n2) {
+  if (n1 != n2 && n1 && n2) {
     if (n1 < n2) {
       if (n2 %% n1)
         warning("longer object length is not a multiple of shorter object length")
       e1 <- rep_len(e1, n2)
-      n1 <- n2
-    } else if (n2 < n1) {
+    } else {
       if (n1 %% n2)
         warning("longer object length is not a multiple of shorter object length")
       e2 <- rep_len(e2, n1)
     }
   }
-  # do the operation
-  switch(as.character(b),
-    logical = e1 & e2,
-    bit = "&.bit"(e1, e2),
-    bitwhich = "&.bitwhich"(e1, e2)
-  )
+  fn(e1, e2)
+}
+
+#' @describeIn xor [booltype()] method for [`&`][Logic]
+#' @export &.booltype
+#' @export
+`&.booltype` <- function(e1, e2) {
+  booltype_binop(e1, e2, `&`, `&.bit`, `&.bitwhich`)
 }
 
 #' @describeIn xor [booltype()] method for [`|`][Logic]
 #' @export |.booltype
 #' @export
 `|.booltype` <- function(e1, e2) {
-  # align booltype between logical and bitwhich
-  b1 <- booltype(e1)
-  b2 <- booltype(e2)
-  b <- min(max(booltypes[["logical"]], min(b1, b2)), booltypes[["bitwhich"]])
-  e1 <- as.booltype(e1, b)
-  e2 <- as.booltype(e2, b)
-  # align length
-  n1 <- length(e1)
-  n2 <- length(e2)
-  if (n1 && n2) {
-    if (n1 < n2) {
-      if (n2 %% n1)
-        warning("longer object length is not a multiple of shorter object length")
-      e1 <- rep_len(e1, n2)
-      n1 <- n2
-    } else if (n2 < n1) {
-      if (n1 %% n2)
-        warning("longer object length is not a multiple of shorter object length")
-      e2 <- rep_len(e2, n1)
-    }
-  }
-  # do the operation
-  switch(as.character(b),
-    logical = e1 | e2,
-    bit = "|.bit"(e1, e2),
-    bitwhich = "|.bitwhich"(e1, e2)
-  )
+  booltype_binop(e1, e2, `|`, `|.bit`, `|.bitwhich`)
 }
 
 #' @describeIn xor [booltype()] method for [` == `][Comparison]
 #' @export ==.booltype
 #' @export
 `==.booltype` <- function(e1, e2) {
-  # align booltype between logical and bitwhich
-  b1 <- booltype(e1)
-  b2 <- booltype(e2)
-  b <- min(max(booltypes[["logical"]], min(b1, b2)), booltypes[["bitwhich"]])
-  e1 <- as.booltype(e1, b)
-  e2 <- as.booltype(e2, b)
-  # align length
-  n1 <- length(e1)
-  n2 <- length(e2)
-  if (n1 && n2) {
-    if (n1 < n2) {
-      if (n2 %% n1)
-        warning("longer object length is not a multiple of shorter object length")
-      e1 <- rep_len(e1, n2)
-      n1 <- n2
-    } else if (n2 < n1) {
-      if (n1 %% n2)
-        warning("longer object length is not a multiple of shorter object length")
-      e2 <- rep_len(e2, n1)
-    }
-  }
-  # do the operation
-  switch(as.character(b),
-    logical = e1 == e2,
-    bit = "==.bit"(e1, e2),
-    bitwhich = "==.bitwhich"(e1, e2)
-  )
+  booltype_binop(e1, e2, `==`, `==.bit`, `==.bitwhich`)
 }
 
 #' @describeIn xor [booltype()] method for [` != `][Comparison]
 #' @export !=.booltype
 #' @export
 `!=.booltype` <- function(e1, e2) {
-  # align booltype between logical and bitwhich
-  b1 <- booltype(e1)
-  b2 <- booltype(e2)
-  b <- min(max(booltypes[["logical"]], min(b1, b2)), booltypes[["bitwhich"]])
-  e1 <- as.booltype(e1, b)
-  e2 <- as.booltype(e2, b)
-  # align length
-  n1 <- length(e1)
-  n2 <- length(e2)
-  if (n1 && n2) {
-    if (n1 < n2) {
-      if (n2 %% n1)
-        warning("longer object length is not a multiple of shorter object length")
-      e1 <- rep_len(e1, n2)
-      n1 <- n2
-    } else if (n2 < n1) {
-      if (n1 %% n2)
-        warning("longer object length is not a multiple of shorter object length")
-      e2 <- rep_len(e2, n1)
-    }
-  }
-  # do the operation
-  switch(as.character(b),
-    logical = e1 != e2,
-    bit = "!=.bit"(e1, e2),
-    bitwhich = "!=.bitwhich"(e1, e2)
-  )
+  booltype_binop(e1, e2, `!=`, `!=.bit`, `!=.bitwhich`)
 }
 
 #' @describeIn xor [booltype()] method for [xor()]
 #' @export xor.booltype
 #' @export
 xor.booltype <- function(x, y) {
-  x != y
+  booltype_binop(x, y, `!=`, `!=.bit`, `!=.bitwhich`)
 }
 
 
