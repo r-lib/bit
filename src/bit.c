@@ -60,6 +60,11 @@ static inline SEXP bit_maybe_duplicate(SEXP b_) {
   return MAYBE_SHARED(b_) ? shallow_duplicate(b_) : b_;
 }
 
+static inline int bit_check_index(int64_t ib, int nb) {
+  if (ib < 0 || ib >= nb)
+    Rf_error("value out of range_na bounds");
+  return (int) ib;
+}
 
 /*
 copy 'n' bits from 'bfrom' to 'bto' with offset 'oto'
@@ -945,13 +950,13 @@ static int bit_rangediff_bit2int_rl_rev(int low, int high, const bitint *b, int 
 // allows NAs in i but all i must be within bit range of offset
 
 // set all bits at i-low to TRUE and return number of NAs
-static int bit_sort_int2bit_lr(const int *i, int ni, int low, bitint *b){
+static int bit_sort_int2bit_lr(const int *i, int ni, int low, bitint *b, int nb){
   int ii, ib, j, k, sumNA=0;
   for (ii=0; ii<ni; ii++){
     if (i[ii] == NA_INTEGER){
       sumNA++;
     }else{
-      ib = i[ii] - low;
+      ib = bit_check_index((int64_t) i[ii] - (int64_t) low, nb);
       j = ib/BITS;
       k = ib%BITS;
       b[j] |= bit_mask1(k);
@@ -961,13 +966,13 @@ static int bit_sort_int2bit_lr(const int *i, int ni, int low, bitint *b){
 }
 
 // set all bits but at high-i to TRUE and return number of NAs
-static int bit_sort_int2bit_rl(const int *i, int ni, int high, bitint *b){
+static int bit_sort_int2bit_rl(const int *i, int ni, int high, bitint *b, int nb){
   int ii, ib, j, k, sumNA=0;
   for (ii=0; ii<ni; ii++){
     if (i[ii] == NA_INTEGER){
       sumNA++;
     }else{
-      ib = high - i[ii];
+      ib = bit_check_index((int64_t) high - (int64_t) i[ii], nb);
       j = ib/BITS;
       k = ib%BITS;
       b[j] |= bit_mask1(k);
@@ -1023,7 +1028,7 @@ static int *bit_sort(bitint *b, int nb, int offset, int ni, int *x, int*y, int d
   // if they are TRUE we have a duplicate and write the duplicate from front to back
   // (yes, overwriting values of x, but those can be recovered fro the bit vector)
   for (r=0,w=0;r<ni;r++){
-    ib = x[r] - offset;
+    ib = bit_check_index((int64_t) x[r] - (int64_t) offset, nb);
     j = ib/BITS;
     k = ib%BITS;
     if (b[j] & bit_mask1(k)){
@@ -1086,7 +1091,7 @@ static int *bit_sort(bitint *b, int nb, int offset, int ni, int *x, int*y, int d
 
 // returns all positions where i-offset is not duplicated
 // treat NA like all other values (except for the fact that it is not mapped into the bit vector)
-static int bit_unique_compareNA(const int *i, int ni, int offset, bitint *b, int *ret){
+static int bit_unique_compareNA(const int *i, int ni, int offset, bitint *b, int nb, int *ret){
   int ii, ib, j, k, u=0, hasNA=FALSE;
   for (ii=0; ii<ni; ii++){
     if (i[ii] == NA_INTEGER){
@@ -1095,7 +1100,7 @@ static int bit_unique_compareNA(const int *i, int ni, int offset, bitint *b, int
         ret[u++] = NA_INTEGER;
       }
     }else{
-      ib = i[ii] - offset;
+      ib = bit_check_index((int64_t) i[ii] - (int64_t) offset, nb);
       j = ib/BITS;
       k = ib%BITS;
       if (!(b[j] & bit_mask1(k))){
@@ -1109,13 +1114,13 @@ static int bit_unique_compareNA(const int *i, int ni, int offset, bitint *b, int
 
 // returns all positions where i-offset is not duplicated
 // NAs are never marked as duplicated and hence always returned in the unique set
-static int bit_unique_incomparableNA(const int *i, int ni, int offset, bitint *b, int *ret){
+static int bit_unique_incomparableNA(const int *i, int ni, int offset, bitint *b, int nb, int *ret){
   int ii, ib, j, k, u=0;
   for (ii=0; ii<ni; ii++){
     if (i[ii] == NA_INTEGER){
       ret[u++] = NA_INTEGER;
     }else{
-      ib = i[ii] - offset;
+      ib = bit_check_index((int64_t) i[ii] - (int64_t) offset, nb);
       j = ib/BITS;
       k = ib%BITS;
       if (!(b[j] & bit_mask1(k))){
@@ -1129,11 +1134,11 @@ static int bit_unique_incomparableNA(const int *i, int ni, int offset, bitint *b
 
 // returns all positions where i-offset is not duplicated
 // NAs are always marked as duplicated and hence never returned in the unique set
-static int bit_unique_removeNA(const int *i, int ni, int offset, bitint *b, int *ret){
+static int bit_unique_removeNA(const int *i, int ni, int offset, bitint *b, int nb, int *ret){
   int ii, ib, j, k, u=0;
   for (ii=0; ii<ni; ii++){
     if (i[ii] != NA_INTEGER){
-      ib = i[ii] - offset;
+      ib = bit_check_index((int64_t) i[ii] - (int64_t) offset, nb);
       j = ib/BITS;
       k = ib%BITS;
       if (!(b[j] & bit_mask1(k))){
@@ -1147,7 +1152,7 @@ static int bit_unique_removeNA(const int *i, int ni, int offset, bitint *b, int 
 
 // set all bits where i-offset is duplicated
 // treat NA like all other values (except for the fact that it is not mapped into the bit vector)
-static void bit_duplicated_compareNA(const int *i, int ni, int offset, bitint *b, bitint *ret){
+static void bit_duplicated_compareNA(const int *i, int ni, int offset, bitint *b, int nb, bitint *ret){
   int ii, ib, j, k, hasNA = FALSE;
   for (ii=0; ii<ni; ii++){
     if (i[ii] == NA_INTEGER){
@@ -1158,7 +1163,7 @@ static void bit_duplicated_compareNA(const int *i, int ni, int offset, bitint *b
       }else
         hasNA = TRUE;
     }else{
-      ib = i[ii] - offset;
+      ib = bit_check_index((int64_t) i[ii] - (int64_t) offset, nb);
       j = ib/BITS;
       k = ib%BITS;
       if (b[j] & bit_mask1(k)){
@@ -1174,11 +1179,11 @@ static void bit_duplicated_compareNA(const int *i, int ni, int offset, bitint *b
 
 // set all bits where i-offset is duplicated
 // NAs are never marked as duplicated and hence always returned in the unique set
-static void bit_duplicated_incomparableNA(const int *i, int ni, int offset, bitint *b, bitint *ret){
+static void bit_duplicated_incomparableNA(const int *i, int ni, int offset, bitint *b, int nb, bitint *ret){
   int ii, ib, j, k;
   for (ii=0; ii<ni; ii++){
     if (i[ii] != NA_INTEGER){
-      ib = i[ii] - offset;
+      ib = bit_check_index((int64_t) i[ii] - (int64_t) offset, nb);
       j = ib/BITS;
       k = ib%BITS;
       if (b[j] & bit_mask1(k)){
@@ -1194,7 +1199,7 @@ static void bit_duplicated_incomparableNA(const int *i, int ni, int offset, biti
 
 // set all bits where i-offset is duplicated
 // NAs are always marked as duplicated and hence never returned in the unique set
-static void bit_duplicated_removeNA(const int *i, int ni, int offset, bitint *b, bitint *ret){
+static void bit_duplicated_removeNA(const int *i, int ni, int offset, bitint *b, int nb, bitint *ret){
   int ii, ib, j, k;
   for (ii=0; ii<ni; ii++){
     if (i[ii] == NA_INTEGER){
@@ -1202,7 +1207,7 @@ static void bit_duplicated_removeNA(const int *i, int ni, int offset, bitint *b,
       k = ii%BITS;
       ret[j] |= bit_mask1(k);
     }else{
-      ib = i[ii] - offset;
+      ib = bit_check_index((int64_t) i[ii] - (int64_t) offset, nb);
       j = ib/BITS;
       k = ib%BITS;
       if (b[j] & bit_mask1(k)){
@@ -1216,7 +1221,7 @@ static void bit_duplicated_removeNA(const int *i, int ni, int offset, bitint *b,
 }
 
 
-static int bit_anyDuplicated_compareNA(const int *i, int ni, int offset, bitint *b){
+static int bit_anyDuplicated_compareNA(const int *i, int ni, int offset, bitint *b, int nb){
   int ii, ib, j, k, hasNA=FALSE, s=0;
   for (ii=0; ii<ni; ii++){
     if (i[ii] == NA_INTEGER){
@@ -1226,7 +1231,7 @@ static int bit_anyDuplicated_compareNA(const int *i, int ni, int offset, bitint 
       }else
         hasNA = TRUE;
     }else{
-      ib = i[ii] - offset;
+      ib = bit_check_index((int64_t) i[ii] - (int64_t) offset, nb);
       j = ib/BITS;
       k = ib%BITS;
       if (b[j] & bit_mask1(k)){
@@ -1240,11 +1245,11 @@ static int bit_anyDuplicated_compareNA(const int *i, int ni, int offset, bitint 
 }
 
 // check whether any i-offset is duplicated
-static int bit_anyDuplicated_incomparableNA(const int *i, int ni, int offset, bitint *b){
+static int bit_anyDuplicated_incomparableNA(const int *i, int ni, int offset, bitint *b, int nb){
   int ii, ib, j, k, s=0;
   for (ii=0; ii<ni; ii++){
     if (i[ii] != NA_INTEGER){
-      ib = i[ii] - offset;
+      ib = bit_check_index((int64_t) i[ii] - (int64_t) offset, nb);
       j = ib/BITS;
       k = ib%BITS;
       if (b[j] & bit_mask1(k)){
@@ -1257,14 +1262,14 @@ static int bit_anyDuplicated_incomparableNA(const int *i, int ni, int offset, bi
   return s;
 }
 
-static int bit_anyDuplicated_removeNA(const int *i, int ni, int offset, bitint *b){
+static int bit_anyDuplicated_removeNA(const int *i, int ni, int offset, bitint *b, int nb){
   int ii, ib, j, k, s=0;
   for (ii=0; ii<ni; ii++){
     if (i[ii] == NA_INTEGER){
       s=ii+1; // one-based position of first NA
       break;
     }else{
-      ib = i[ii] - offset;
+      ib = bit_check_index((int64_t) i[ii] - (int64_t) offset, nb);
       j = ib/BITS;
       k = ib%BITS;
       if (b[j] & bit_mask1(k)){
@@ -1278,13 +1283,13 @@ static int bit_anyDuplicated_removeNA(const int *i, int ni, int offset, bitint *
 }
 
 // return number of bits where i-offset is duplicated and the number of NAs
-static void bit_sumDuplicatedNA(const int *i, int ni, int offset, bitint *b, int *ret){
+static void bit_sumDuplicatedNA(const int *i, int ni, int offset, bitint *b, int nb, int *ret){
   int ii, ib, j, k, s=0, sumNA=0;
   for (ii=0; ii<ni; ii++){
     if (i[ii] == NA_INTEGER){
       sumNA++;
     }else{
-      ib = i[ii] - offset;
+      ib = bit_check_index((int64_t) i[ii] - (int64_t) offset, nb);
       j = ib/BITS;
       k = ib%BITS;
       if (b[j] & bit_mask1(k))
@@ -2322,9 +2327,9 @@ SEXP R_bit_sort_unique(SEXP b_, SEXP i_, SEXP range_, SEXP nalast_, SEXP decreas
   SEXP ret_;
   int *ret;
   if (decreasing)
-    sumNA = bit_sort_int2bit_rl(i, ni, r[1], b);
+    sumNA = bit_sort_int2bit_rl(i, ni, r[1], b, nb);
   else
-    sumNA = bit_sort_int2bit_lr(i, ni, r[0], b);
+    sumNA = bit_sort_int2bit_lr(i, ni, r[0], b, nb);
   if (sumNA == 0 || nalast == NA_LOGICAL){
     PROTECT( ret_ = allocVector(INTSXP,ni) );
     ret = INTEGER(ret_);
@@ -2420,6 +2425,7 @@ SEXP R_bit_rangediff(SEXP b_, SEXP rx_, SEXP y_, SEXP revx_, SEXP revy_){
 SEXP R_bit_unique(SEXP b_, SEXP i_, SEXP range_, SEXP na_rm_){
   SEXP ret_;
   bitint *b = (bitint*) INTEGER(b_);
+  int nb = bit_length(b_);
   int na_rm = asLogical(na_rm_);
   const int *i = INTEGER_RO(i_);
   const int *r = INTEGER_RO(range_);
@@ -2427,11 +2433,11 @@ SEXP R_bit_unique(SEXP b_, SEXP i_, SEXP range_, SEXP na_rm_){
   PROTECT( ret_ = allocVector(INTSXP,n) );
   int *ret = INTEGER(ret_);
   if (na_rm == NA_INTEGER){
-    n = bit_unique_compareNA(i, n, r[0], b, ret);
+    n = bit_unique_compareNA(i, n, r[0], b, nb, ret);
   }else if (na_rm == FALSE){
-    n = bit_unique_incomparableNA(i, n, r[0], b, ret);
+    n = bit_unique_incomparableNA(i, n, r[0], b, nb, ret);
   }else{  // na_rm == TRUE
-    n = bit_unique_removeNA(i, n, r[0], b, ret);
+    n = bit_unique_removeNA(i, n, r[0], b, nb, ret);
   }
   ret_ = Rf_lengthgets(ret_, n);  // no REPROTECT needed as long as we leave function immediately
   UNPROTECT(1);
@@ -2440,17 +2446,18 @@ SEXP R_bit_unique(SEXP b_, SEXP i_, SEXP range_, SEXP na_rm_){
 
 SEXP R_bit_duplicated(SEXP b_, SEXP i_, SEXP range_, SEXP ret_, SEXP na_rm_){
   bitint *b = (bitint*) INTEGER(b_);
+  int nb = bit_length(b_);
   bitint *ret = (bitint*) INTEGER(ret_);
   int na_rm = asLogical(na_rm_);
   const int *i = INTEGER_RO(i_);
   const int *r = INTEGER_RO(range_);
   int n = LENGTH(i_);
   if (na_rm == NA_INTEGER){
-    bit_duplicated_compareNA(i, n, r[0], b, ret);
+    bit_duplicated_compareNA(i, n, r[0], b, nb, ret);
   }else if (na_rm == FALSE){
-    bit_duplicated_incomparableNA(i, n, r[0], b, ret);
+    bit_duplicated_incomparableNA(i, n, r[0], b, nb, ret);
   }else{  // na_rm == TRUE
-    bit_duplicated_removeNA(i, n, r[0], b, ret);
+    bit_duplicated_removeNA(i, n, r[0], b, nb, ret);
   }
   return(ret_);
 }
@@ -2595,27 +2602,29 @@ SEXP R_bit_setequal(SEXP bx_, SEXP by_, SEXP x_, SEXP y_, SEXP range_na_){
 
 SEXP R_bit_anyDuplicated(SEXP b_, SEXP i_, SEXP range_, SEXP na_rm_){
   bitint *b = (bitint*) INTEGER(b_);
+  int nb = bit_length(b_);
   int na_rm = asLogical(na_rm_);
   const int *i = INTEGER_RO(i_);
   const int *r = INTEGER_RO(range_);
   int n = LENGTH(i_);
   if (na_rm == NA_INTEGER) {
-    return ScalarInteger(bit_anyDuplicated_compareNA(i, n, r[0], b));
+    return ScalarInteger(bit_anyDuplicated_compareNA(i, n, r[0], b, nb));
   }
   if (na_rm == FALSE) {
-    return ScalarInteger(bit_anyDuplicated_incomparableNA(i, n, r[0], b));
+    return ScalarInteger(bit_anyDuplicated_incomparableNA(i, n, r[0], b, nb));
   }
-  return ScalarInteger(bit_anyDuplicated_removeNA(i, n, r[0], b));
+  return ScalarInteger(bit_anyDuplicated_removeNA(i, n, r[0], b, nb));
 }
 
 SEXP R_bit_sumDuplicated(SEXP b_, SEXP i_, SEXP range_, SEXP na_rm_){
   bitint *b = (bitint*) INTEGER(b_);
+  int nb = bit_length(b_);
   int na_rm = asLogical(na_rm_);
   const int *i = INTEGER_RO(i_);
   const int *r = INTEGER_RO(range_);
   int n = LENGTH(i_);
   int counter[2];
-  bit_sumDuplicatedNA(i, n, r[0], b, counter);
+  bit_sumDuplicatedNA(i, n, r[0], b, nb, counter);
   if (na_rm == NA_INTEGER) {
     return ScalarInteger(counter[0] + ((counter[1] > 0) ? (counter[1] - 1) : 0));
   }
