@@ -42,6 +42,8 @@
 
 1. Logical flags (`revx`, `revy`, `decreasing`, `has.dup`) in `copy_vector()`, `merge_*()`, `bit_sort()`, `bit_sort_unique()`, and `bit_rangediff()` now reject `NA` and non-scalar values instead of silently treating `NA` as `TRUE`, #131.
 
+1. `*.bit` summary methods (`all`, `any`, `sum`, `min`, `max`, `range`, `summary`) and `as.which.bit()` reject reversed or `NA` `range` bounds with `"illegal range"`, #130.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).

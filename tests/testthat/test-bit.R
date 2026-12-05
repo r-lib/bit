@@ -1282,6 +1282,7 @@ patrick::with_parameters_test_that(
     multi_word_inside_tail = list(n = 80L, true_pos = 68L, range = c(5L, 70L))
   )
 )
+
 test_that("[[<-.bitwhich preserves maxindex and poslength on extension (#102)", {
   # Extending all-FALSE bitwhich with TRUE must preserve grown maxindex
   xf <- bitwhich(5L, FALSE)
@@ -1373,4 +1374,33 @@ test_that("as.which.bit() does not overflow at INT_MAX (#127)", {
     as.which(b, range = c(n - 35L, n)),
     as.which(c(n - 33L, n), maxindex = n)
   )
+})
+
+patrick::with_parameters_test_that(
+  "*.bit summaries and as.which.bit() reject reversed and NA ranges (#130):",
+  {
+    b <- as.bit(rep(TRUE, 10L))
+    fun <- match.fun(fn)
+    expect_error(fun(b, range = c(5L, 2L)), "illegal range")
+    expect_error(fun(b, range = c(NA_integer_, 5L)), "illegal range")
+    expect_error(fun(b, range = c(1L, NA_integer_)), "illegal range")
+    expect_error(fun(b, range = c(NA_integer_, NA_integer_)), "illegal range")
+    expect_error(fun(b, range = 5L), "illegal range")
+  },
+  fn = c("all", "any", "sum", "min", "max", "range", "summary", "as.which")
+)
+
+test_that("*.bit summaries and as.which.bit() still work on empty bit(0) with default range", {
+  b0 <- bit(0L)
+  expect_true(all(b0))
+  expect_false(any(b0))
+  expect_identical(sum(b0), 0L)
+  expect_identical(min(b0), NA_integer_)
+  expect_identical(max(b0), NA_integer_)
+  expect_identical(range(b0), c(NA_integer_, NA_integer_))
+  expect_identical(
+    summary(b0),
+    c(`FALSE` = 0L, `TRUE` = 0L, Min. = NA_integer_, Max. = NA_integer_)
+  )
+  expect_identical(as.integer(as.which(b0)), integer())
 })
