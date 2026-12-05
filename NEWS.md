@@ -54,6 +54,8 @@
 
 1. Extending the result of `rep()` on a `bit` vector with `length<-` now reliably fills new positions with `FALSE` instead of spurious `TRUE`s, #112.
 
+1. `merge_range*()`, `merge_*in()`, `merge_*notin()`, and `bit_rangediff()` validate range endpoints (rejecting `NA`, reversed ranges in `merge_*`, and range lengths exceeding `INT_MAX`) and avoid 32-bit cursor overflow at `INT_MAX`, #100.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).

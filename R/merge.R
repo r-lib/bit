@@ -238,14 +238,19 @@ merge_setequal <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "exa
   .Call(C_R_merge_setequal, x, y, revx, revy, method)
 }
 
+as_merge_range <- function(rx) {
+  if (!is.ri(rx)) {
+    stopifnot(length(rx) == 2L)
+    rx <- as.integer(rx)
+  }
+  rx
+}
+
 #' @describeIn merge_rev returns logical existence of range rx in sorted set y, see
 #'   `merge_in()`
 #' @export
 merge_rangein <- function(rx, y, revx=FALSE, revy=FALSE) {
-  if (!is.ri(rx)) {
-    stopifnot(length(rx) == 2)
-    rx <- as.integer(rx)
-  }
+  rx <- as_merge_range(rx)
   if (!(is.integer(y) || is.ordered(y)))
     stop("y must be integer (or ordered factor)")
   revx <- check_scalar_bool(revx, "revx")
@@ -257,10 +262,7 @@ merge_rangein <- function(rx, y, revx=FALSE, revy=FALSE) {
 #'   `merge_notin()`
 #' @export
 merge_rangenotin <- function(rx, y, revx=FALSE, revy=FALSE) {
-  if (!is.ri(rx)) {
-    stopifnot(length(rx) == 2)
-    rx <- as.integer(rx)
-  }
+  rx <- as_merge_range(rx)
   if (!(is.integer(y) || is.ordered(y)))
     stop("y must be integer (or ordered factor)")
   revx <- check_scalar_bool(revx, "revx")
@@ -272,10 +274,7 @@ merge_rangenotin <- function(rx, y, revx=FALSE, revy=FALSE) {
 #'   `merge_intersect()`
 #' @export
 merge_rangesect <- function(rx, y, revx=FALSE, revy=FALSE) {
-  if (!is.ri(rx)) {
-    stopifnot(length(rx) == 2)
-    rx <- as.integer(rx)
-  }
+  rx <- as_merge_range(rx)
   if (!(is.integer(y) || is.ordered(y)))
     stop("y must be integer (or ordered factor)")
   revx <- check_scalar_bool(revx, "revx")
@@ -286,10 +285,7 @@ merge_rangesect <- function(rx, y, revx=FALSE, revy=FALSE) {
 #' @describeIn merge_rev returns range rx minus sorted set y, see `merge_setdiff()`
 #' @export
 merge_rangediff <- function(rx, y, revx=FALSE, revy=FALSE) {
-  if (!is.ri(rx)) {
-    stopifnot(length(rx) == 2)
-    rx <- as.integer(rx)
-  }
+  rx <- as_merge_range(rx)
   if (!(is.integer(y) || is.ordered(y)))
     stop("y must be integer (or ordered factor)")
   revx <- check_scalar_bool(revx, "revx")
@@ -321,10 +317,7 @@ merge_last <- function(x, revx=FALSE) {
 #'   `merge_first(merge_rangesect(rx, y))`
 #' @export
 merge_firstin <- function(rx, y, revx=FALSE, revy=FALSE) {
-  if (!is.ri(rx)) {
-    stopifnot(length(rx) == 2)
-    rx <- as.integer(rx)
-  }
+  rx <- as_merge_range(rx)
   if (!(is.integer(y) || is.ordered(y)))
     stop("y must be integer (or ordered factor)")
   revx <- check_scalar_bool(revx, "revx")
@@ -336,10 +329,7 @@ merge_firstin <- function(rx, y, revx=FALSE, revy=FALSE) {
 #'   `merge_last(merge_rangesect(rx, y))`
 #' @export
 merge_lastin <- function(rx, y, revx=FALSE, revy=FALSE) {
-  if (!is.ri(rx)) {
-    stopifnot(length(rx) == 2)
-    rx <- as.integer(rx)
-  }
+  rx <- as_merge_range(rx)
   if (!(is.integer(y) || is.ordered(y)))
     stop("y must be integer (or ordered factor)")
   revx <- check_scalar_bool(revx, "revx")
@@ -350,10 +340,7 @@ merge_lastin <- function(rx, y, revx=FALSE, revy=FALSE) {
 #'   sorted set y (or `NA` if all rx are in y), hence `merge_first(merge_rangediff(rx, y))`
 #' @export
 merge_firstnotin <- function(rx, y, revx=FALSE, revy=FALSE) {
-  if (!is.ri(rx)) {
-    stopifnot(length(rx) == 2)
-    rx <- as.integer(rx)
-  }
+  rx <- as_merge_range(rx)
   if (!(is.integer(y) || is.ordered(y)))
     stop("y must be integer (or ordered factor)")
   revx <- check_scalar_bool(revx, "revx")
@@ -364,10 +351,7 @@ merge_firstnotin <- function(rx, y, revx=FALSE, revy=FALSE) {
 #'   sorted set y (or `NA` if all rx are in y), hence `merge_last(merge_rangediff(rx, y))`
 #' @export
 merge_lastnotin <- function(rx, y, revx=FALSE, revy=FALSE) {
-  if (!is.ri(rx)) {
-    stopifnot(length(rx) == 2)
-    rx <- as.integer(rx)
-  }
+  rx <- as_merge_range(rx)
   if (!(is.integer(y) || is.ordered(y)))
     stop("y must be integer (or ordered factor)")
   revx <- check_scalar_bool(revx, "revx")
