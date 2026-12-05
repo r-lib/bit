@@ -73,7 +73,12 @@ test_that("copy_vector() copies, strips attributes, optionally reverses/negates,
   expect_identical(c_lgl, c(TRUE, FALSE))
   expect_null(attributes(c_lgl))
   expect_false(still.identical(x_lgl, c_lgl))
-  expect_identical(as.logical(copy_vector(c(TRUE, FALSE), revx = TRUE)), c(FALSE, TRUE))
+  expect_identical(copy_vector(c(TRUE, FALSE), revx = TRUE), c(TRUE, FALSE))
+  expect_identical(copy_vector(c(FALSE, FALSE, TRUE), revx = TRUE), c(FALSE, TRUE, TRUE))
+  expect_identical(copy_vector(logical(), revx = TRUE), logical())
+  rev_lgl_na <- copy_vector(c(FALSE, TRUE, NA), revx = TRUE)
+  expect_identical(rev_lgl_na, c(NA, FALSE, TRUE))
+  expect_identical(as.integer(rev_lgl_na), c(NA_integer_, 0L, 1L))
 
   expect_error(copy_vector(list(1L)), "SEXP is not atomic vector")
   expect_error(copy_vector("a"), "non-implemented type in copy_vector")
