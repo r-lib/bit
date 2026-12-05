@@ -352,19 +352,19 @@ bit_sort_unique <- function(x, decreasing = FALSE, na.last=NA, has.dup=TRUE, ran
 
 #' bit %in%
 #'
-#' fast [`%in%`][match] for integers
+#' fast [`%in%`][base::match] for integers
 #'
 #' determines the range of the integers and checks if the density justifies use
 #' of a bit vector; if yes, maps `x` or `table` -- whatever is smaller
 #' -- into a bit vector and searches the other of `table` or `x` in
-#' the bit vector; if no, falls back to [`%in%`][match]
+#' the bit vector; if no, falls back to [`%in%`][base::match]
 #'
 #' @param x an integer vector of values to be looked-up
 #' @param table an integer vector used as lookup-table
 #' @param retFUN a function that coerces [bit()] and [logical()] vectors
 #'
 #' @return a boolean vector coerced to `retFUN`
-#' @seealso [`%in%`][match]
+#' @seealso [`%in%`][base::match]
 #' @examples
 #' bit_in(1:2, 2:3)
 #' bit_in(1:2, 2:3, retFUN=as.logical)
@@ -574,14 +574,14 @@ bit_sumDuplicated <- function(x, na.rm = NA, range_na=NULL) {
 
 #' bit set operations
 #'
-#' Fast versions of [union()], [intersect()],
-#' [setdiff()], symmetric difference and [setequal()]
+#' Fast versions of [base::union()], [base::intersect()],
+#' [base::setdiff()], symmetric difference and [base::setequal()]
 #' for integers.
 #'
 #' determines the range of the integers and checks if the density justifies use
 #' of a bit vector; if yes, uses a bit vector for finding duplicates; if no,
-#' falls back to [union()], [intersect()],
-#' [setdiff()], `union(setdiff(x, y), setdiff(y, x))` and [setequal()]
+#' falls back to [base::union()], [base::intersect()],
+#' [base::setdiff()], `union(setdiff(x, y), setdiff(y, x))` and [base::setequal()]
 #'
 #' @name bit_setops
 #' @param x an integer vector

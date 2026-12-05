@@ -19,14 +19,14 @@ multiple boolean types, particularly boolean binary operators.
 }
 \details{
 Function \code{booltype} returns the boolean type of its argument.
-There are currently six boolean types, \code{booltypes} is an \code{\link[=ordered]{ordered()}} vector with the
+There are currently six boolean types, \code{booltypes} is an \code{\link[base:ordered]{base::ordered()}} vector with the
 following ordinal \code{\link[=levels]{levels()}}:
 \itemize{
 \item nobool: non-boolean type
 \item \code{\link[=logical]{logical()}}: for representing any boolean data including \code{NA}
 \item \code{\link[=bit]{bit()}}: for representing dense boolean data
 \item \code{\link[=bitwhich]{bitwhich()}}: for representing sparse (skewed) boolean data
-\item \code{\link[=which]{which()}}: for representing sparse boolean data with few `TRUE
+\item \code{\link[=as.which]{which}}: for representing sparse boolean data with few \code{TRUE}
 \item \code{\link[=ri]{ri()}}: range-indexing, for representing sparse boolean data with a single range of
 \code{TRUE}
 }

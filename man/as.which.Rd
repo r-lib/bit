@@ -57,23 +57,23 @@ Coercing to something like the result of which \code{\link[=which]{which()}}
 }
 \section{Methods (by class)}{
 \itemize{
-\item \code{as.which(which)}: method to coerce to \code{\link[=as.which]{which()}} from
-\code{\link[=as.which]{which()}}
+\item \code{as.which(which)}: method to coerce to \code{which} from
+\code{which}
 
-\item \code{as.which(`NULL`)}: method to coerce to zero length \code{\link[=as.which]{which()}} from
+\item \code{as.which(`NULL`)}: method to coerce to zero length \code{which} from
 \code{\link{NULL}}
 
-\item \code{as.which(numeric)}: method to coerce to \code{\link[=as.which]{which()}} from \code{\link[=numeric]{numeric()}}
+\item \code{as.which(numeric)}: method to coerce to \code{which} from \code{\link[=numeric]{numeric()}}
 
-\item \code{as.which(integer)}: method to coerce to \code{\link[=as.which]{which()}} from \code{\link[=integer]{integer()}}
+\item \code{as.which(integer)}: method to coerce to \code{which} from \code{\link[=integer]{integer()}}
 
-\item \code{as.which(logical)}: method to coerce to \code{\link[=as.which]{which()}} from \code{\link[=logical]{logical()}}
+\item \code{as.which(logical)}: method to coerce to \code{which} from \code{\link[=logical]{logical()}}
 
-\item \code{as.which(ri)}: method to coerce to \code{\link[=as.which]{which()}} from \code{\link[=ri]{ri()}}
+\item \code{as.which(ri)}: method to coerce to \code{which} from \code{\link[=ri]{ri()}}
 
-\item \code{as.which(bit)}: method to coerce to \code{\link[=as.which]{which()}} from \code{\link[=bit]{bit()}}
+\item \code{as.which(bit)}: method to coerce to \code{which} from \code{\link[=bit]{bit()}}
 
-\item \code{as.which(bitwhich)}: method to coerce to \code{\link[=as.which]{which()}} from \code{\link[=bitwhich]{bitwhich()}}
+\item \code{as.which(bitwhich)}: method to coerce to \code{which} from \code{\link[=bitwhich]{bitwhich()}}
 
 }}
 \examples{
@@ -89,7 +89,7 @@ Coercing to something like the result of which \code{\link[=which]{which()}}
 }
 \seealso{
 \code{\link{CoercionToStandard}}, \code{\link[=as.booltype]{as.booltype()}}, \code{\link[=as.bit]{as.bit()}},
-\code{\link[=as.bitwhich]{as.bitwhich()}}, \code{\link[=as.which]{as.which()}}, \code{\link[=as.ri]{as.ri()}}, \code{\link[ff:as.hi]{ff::as.hi()}}, \code{\link[ff:as.ff]{ff::as.ff()}}
+\code{\link[=as.bitwhich]{as.bitwhich()}}, \code{\link[=as.ri]{as.ri()}}, \code{\link[ff:as.hi]{ff::as.hi()}}, \code{\link[ff:as.ff]{ff::as.ff()}}
 }
 \author{
 Jens Oehlschlägel
