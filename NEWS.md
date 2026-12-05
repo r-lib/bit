@@ -102,7 +102,7 @@
 
 1. `ff::as.hi()` on all-`FALSE` `bit` vectors with a virtual window (`vw`) offset preserves `NA_integer_` for `first` and `last` instead of corrupting them, #111.
 
-1. `rev.bit()` now uses 32-bit SWAR word-level bit reversal, fixing wrong results and negative-shift UB for lengths that are multiples of 32 >= 64 while running substantially faster, #97.
+1. `rev()` on `bit` vectors returns correct results when the length is a multiple of 32 (`>= 64`) and is substantially faster, #97.
 
 ## NOTES
 
