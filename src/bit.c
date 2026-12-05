@@ -8,6 +8,7 @@
 */
 
 #include <stdbool.h>
+#include <stdint.h>
 #include <string.h>
 
 #include <R.h>
@@ -348,7 +349,7 @@ static void bit_set_one(bitint *b, int l, int from, int to){
 static void bit_which_positive(const bitint *b, int *l, int from, int to
                           , int offset // shifts which by offset
 ){
-  int i=from + offset;
+  int64_t i = (int64_t) from + (int64_t) offset;
   from--;
   to--;
   bitint word;
@@ -361,14 +362,14 @@ static void bit_which_positive(const bitint *b, int *l, int from, int to
     word = b[j];
     for(; k<BITS; k++){
       if (word & bit_mask1(k))
-        l[h++] = i;
+        l[h++] = (int) i;
       i++;
     }
     for (j++; j<j1; j++){
       word = b[j];
       for(k=0 ;k<BITS; k++){
         if (word & bit_mask1(k))
-          l[h++] = i;
+          l[h++] = (int) i;
         i++;
       }
     }
@@ -378,7 +379,7 @@ static void bit_which_positive(const bitint *b, int *l, int from, int to
     word = b[j];
     for(; k<=k1 ;k++){
       if (word & bit_mask1(k))
-        l[h++] = i;
+        l[h++] = (int) i;
       i++;
     }
   }
