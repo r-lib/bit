@@ -28,7 +28,7 @@
 
 1. `any.bit(..., range = ...)` no longer returns `TRUE` when the final 32-bit word contains a `TRUE` bit outside `range`, #86.
 
-1. `bit_anyDuplicated(..., na.rm = TRUE)` returns the earliest duplicate or `NA` index in its sparse fallback instead of `0L` when only one is present, #110.
+1. `bit_anyDuplicated(..., na.rm = TRUE)` returns the correct index on sparse inputs instead of `0L` when only duplicates or only `NA`s are present, #110.
 
 ## NOTES
 
