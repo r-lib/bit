@@ -20,6 +20,12 @@ SEXP R_bitwhich_representation(SEXP x_) {
     }
     return allocVector(LGLSXP, 0);
   }
+  if (TYPEOF(x_) != INTSXP) {
+    error("non-implemented type in bitwhich_representation");
+  }
+  if (LENGTH(x_) == 0) {
+    return allocVector(LGLSXP, 0);
+  }
   return ScalarInteger(INTEGER_RO(x_)[0] < 0 ? -1 : 1);
 }
 

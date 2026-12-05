@@ -14,6 +14,18 @@ test_that("bitwhich_representation() identifies all bitwhich representations", {
   expect_true(bitwhich_representation(bitwhich(10L, TRUE)))
   expect_identical(bitwhich_representation(bitwhich(10L, 1:2)), 1L)
   expect_identical(bitwhich_representation(bitwhich(10L, -(2:1))), -1L)
+
+  # Empty integer and non-integer inputs (#106)
+  expect_identical(bitwhich_representation(integer()), logical())
+  expect_identical(bitwhich_representation(logical()), logical())
+  expect_error(
+    bitwhich_representation(1.0),
+    "non-implemented type in bitwhich_representation"
+  )
+  expect_error(
+    bitwhich_representation("a"),
+    "non-implemented type in bitwhich_representation"
+  )
 })
 
 patrick::with_parameters_test_that(
