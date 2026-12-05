@@ -74,6 +74,8 @@
 
 1. `countsort()` avoids signed integer overflow and raises a clean error when the input range exceeds `.Machine$integer.max`, #125.
 
+1. `chunks()` avoids integer overflow when `to = .Machine$integer.max` (including with `overlap` and `maxindex`), #121.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).

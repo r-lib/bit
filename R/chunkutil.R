@@ -247,9 +247,9 @@ chunks <- function(
 
   if (length.out > 1L) {
     from <- cumsum(c(from, rep(by, length.out - 1L)))
-    to <- c(from[-1], from[1] + N) - 1L  # fixed by Edwin de Jonge, 18.1.2011
+    to <- c(from[-1L] - 1L, to)
     if (overlap > 0)
-      from[-1] <- from[-1] - overlap
+      from[-1L] <- from[-1L] - as.integer(overlap)
   }
   n <- length(from)
   s <- seq_len(n)
