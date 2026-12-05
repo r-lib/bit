@@ -1096,16 +1096,9 @@ test_that("summaries handle range arguments, anyNA, which, nobool, and multi-wor
   )
 })
 
-test_that("which summaries match bit/logical across empty, single, multi, and range cases", {
-  cases <- list(
-    empty = logical(),
-    single_false = FALSE,
-    single_true = TRUE,
-    all_false = rep(FALSE, 10L),
-    all_true = rep(TRUE, 10L),
-    sparse = c(FALSE, TRUE, FALSE, FALSE, TRUE, TRUE, FALSE, TRUE, FALSE, FALSE)
-  )
-  for (l in cases) {
+patrick::with_parameters_test_that(
+  "which summaries match bit across empty, single, and multi-element inputs:",
+  {
     w <- as.which(l)
     b <- as.bit(l)
     expect_identical(all(w), all(b))
@@ -1116,23 +1109,23 @@ test_that("which summaries match bit/logical across empty, single, multi, and ra
     expect_identical(max(w), max(b))
     expect_identical(range(w), range(b))
     expect_identical(summary(w), summary(b))
-  }
-
-  # Range subsets covering empty, disjoint (below/between/above), partial, full, and ri()
-  l <- c(FALSE, TRUE, FALSE, FALSE, TRUE, TRUE, FALSE, TRUE, FALSE, FALSE)
-  w <- as.which(l)
-  b <- as.bit(l)
-  ranges <- list(
-    c(1L, 1L),
-    c(1L, 10L),
-    c(2L, 2L),
-    c(3L, 4L),
-    c(5L, 6L),
-    c(5L, 8L),
-    c(9L, 10L),
-    ri(2L, 8L, 10L)
+  },
+  .cases = patrick::cases(
+    empty = list(l = logical()),
+    single_false = list(l = FALSE),
+    single_true = list(l = TRUE),
+    all_false = list(l = rep(FALSE, 10L)),
+    all_true = list(l = rep(TRUE, 10L)),
+    sparse = list(l = c(FALSE, TRUE, FALSE, FALSE, TRUE, TRUE, FALSE, TRUE, FALSE, FALSE))
   )
-  for (rng in ranges) {
+)
+
+patrick::with_parameters_test_that(
+  "which range summaries match bit across disjoint, partial, full, and ri() ranges:",
+  {
+    l <- c(FALSE, TRUE, FALSE, FALSE, TRUE, TRUE, FALSE, TRUE, FALSE, FALSE)
+    w <- as.which(l)
+    b <- as.bit(l)
     expect_identical(all(w, range = rng), all(b, range = rng))
     expect_identical(any(w, range = rng), any(b, range = rng))
     expect_identical(sum(w, range = rng), sum(b, range = rng))
@@ -1140,7 +1133,22 @@ test_that("which summaries match bit/logical across empty, single, multi, and ra
     expect_identical(max(w, range = rng), max(b, range = rng))
     expect_identical(range(w, range = rng), range(b, range = rng))
     expect_identical(summary(w, range = rng), summary(b, range = rng))
-  }
+  },
+  .cases = patrick::cases(
+    r1_1 = list(rng = c(1L, 1L)),
+    r1_10 = list(rng = c(1L, 10L)),
+    r2_2 = list(rng = c(2L, 2L)),
+    r3_4 = list(rng = c(3L, 4L)),
+    r5_6 = list(rng = c(5L, 6L)),
+    r5_8 = list(rng = c(5L, 8L)),
+    r9_10 = list(rng = c(9L, 10L)),
+    ri_2_8 = list(rng = ri(2L, 8L, 10L))
+  )
+)
+
+test_that("which summaries handle empty, illegal, and huge sparse ranges", {
+  l <- c(FALSE, TRUE, FALSE, FALSE, TRUE, TRUE, FALSE, TRUE, FALSE, FALSE)
+  w <- as.which(l)
 
   # Empty range (lo > hi) and illegal ranges
   expect_true(all(w, range = c(4L, 3L)))
