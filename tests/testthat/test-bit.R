@@ -781,21 +781,6 @@ test_that("length<-.bit, length<-.bitwhich, c(), rev(), and rep() cover edge cas
   length(w) <- 0L
   expect_identical(w, bitwhich(0L))
 
-  # Setting length(w) to its current length is a no-op across all representations (#118)
-  for (orig in list(
-    bitwhich(0L),
-    bitwhich(10L, FALSE),
-    bitwhich(10L, TRUE),
-    bitwhich(10L, c(2L, 5L)),
-    bitwhich(10L, -(2:1))
-  )) {
-    w_same <- orig
-    length(w_same) <- length(orig)
-    expect_identical(w_same, orig)
-    length(w_same) <- as.double(length(orig))
-    expect_identical(w_same, orig)
-  }
-
   # Single-argument c.bitwhich() and long c.bit() concatenation
   w1 <- bitwhich(5L, 1:2)
   expect_identical(c(w1), w1)
@@ -823,6 +808,24 @@ test_that("length<-.bit, length<-.bitwhich, c(), rev(), and rep() cover edge cas
   expect_identical(as.logical(rep(as.bit(l70[1:40]), times = 2L)), rep(l70[1:40], times = 2L))
   # nolint end: rep_len_linter.
 })
+
+patrick::with_parameters_test_that(
+  "length<-.bitwhich() is a no-op when length is unchanged (#118):",
+  {
+    w_same <- orig
+    length(w_same) <- length(orig)
+    expect_identical(w_same, orig)
+    length(w_same) <- as.double(length(orig))
+    expect_identical(w_same, orig)
+  },
+  .cases = patrick::cases(
+    empty = list(orig = bitwhich(0L)),
+    all_false = list(orig = bitwhich(10L, FALSE)),
+    all_true = list(orig = bitwhich(10L, TRUE)),
+    pos = list(orig = bitwhich(10L, c(2L, 5L))),
+    neg = list(orig = bitwhich(10L, -(2:1)))
+  )
+)
 
 test_that("coercion methods cover bit, bitwhich, which, ri, and error paths", {
   expect_error(as.bit(as.which(1:2)), "unknown maxindex")
