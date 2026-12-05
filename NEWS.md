@@ -78,6 +78,8 @@
 
 1. Binary logical operators (`&`, `|`, `==`, `!=`, `xor`) on matching `bit` or `bitwhich` operands are substantially faster.
 
+1. Bit extraction in `bit_which_*()`, `bit_sort_bit2int_*()`, `bit_sort()`, `bit_rangediff_*()`, and `R_bit_as_hi()` now skips empty words and uses CTZ/CLZ bit scanning for faster extraction.
+
 # bit 4.6.0
 
 ## BUG FIXES
