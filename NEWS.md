@@ -98,6 +98,8 @@
 
 1. `bit_sort_unique()`, `bit_unique()`, `bit_duplicated()`, `bit_anyDuplicated()`, and `bit_sumDuplicated()` now error cleanly instead of segfaulting when `range_na` does not cover `x`, #108.
 
+1. `merge_rev()` and `copy_vector(..., revx = TRUE)` invert logical values as `!rev(x)` while preserving `NA` instead of overflowing or storing `-1`, #114.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
