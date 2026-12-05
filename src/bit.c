@@ -296,47 +296,43 @@ static void bit_set_recycle(bitint *b, const int *l, int from, int to, int nl){
 
 
 // dito but with scalar logical
-static void bit_set_one(bitint *b, int l, int from, int to){
+static void bit_set_one(bitint *b, int l, int from, int to) {
+  if (from > to) {
+    return;
+  }
   from--;
   to--;
-  bitint word = 0;  /* this init only to keep compiler quiet */
-    int k=from%BITS;
-    int j=from/BITS;
-    int k1=to%BITS;
-    int j1=to/BITS;
-    if (l==NA_INTEGER)
-      l = FALSE;
-    if (j<j1){
-      word = b[j];
-      for(; k<BITS; k++){
-        if (l==FALSE)
-          word &= bit_mask0(k);
-        else
-          word |= bit_mask1(k);
-      }
-      b[j] = word;
-      for (j++; j<j1; j++){
-        word = b[j];
-        for(k=0 ;k<BITS; k++){
-          if (l==FALSE)
-            word &= bit_mask0(k);
-          else
-            word |= bit_mask1(k);
-        }
-        b[j] = word;
-      }
-      k = 0;
+  int k = from % BITS;
+  int j = from / BITS;
+  int k1 = to % BITS;
+  int j1 = to / BITS;
+  bool set_true = (l != FALSE && l != NA_INTEGER);
+
+  if (j == j1) {
+    bitint mask = (0xFFFFFFFFu << k) & (0xFFFFFFFFu >> (LASTBIT - k1));
+    if (set_true) {
+      b[j] |= mask;
+    } else {
+      b[j] &= ~mask;
     }
-    if (j==j1 && k<=k1){
-      word = b[j];
-      for(; k<=k1 ;k++){
-        if (l==FALSE)
-          word &= bit_mask0(k);
-        else
-          word |= bit_mask1(k);
-      }
-      b[j] = word;
+    return;
+  }
+
+  bitint first_mask = 0xFFFFFFFFu << k;
+  bitint last_mask = 0xFFFFFFFFu >> (LASTBIT - k1);
+  if (set_true) {
+    b[j] |= first_mask;
+    if (j + 1 < j1) {
+      memset(b + j + 1, 0xFF, (size_t) (j1 - j - 1) * sizeof(bitint));
     }
+    b[j1] |= last_mask;
+  } else {
+    b[j] &= ~first_mask;
+    if (j + 1 < j1) {
+      memset(b + j + 1, 0x00, (size_t) (j1 - j - 1) * sizeof(bitint));
+    }
+    b[j1] &= ~last_mask;
+  }
 }
 
 
@@ -750,71 +746,72 @@ static void bit_replace_but_sorted_recycle(bitint *b, int nb, const int *i, int 
 // replace at all but negative sorted subscripts i
 // there is never ZERO or NA or positive out of range
 // only neg may contain out of range but needs no checking
-static void bit_replace_but_sorted_one(bitint *b, int nb, const int *i, int ni, int l){
+static void bit_replace_but_sorted_one(bitint *b, int nb, const int *i, int ni, int l) {
   int jb, k, w;
-  int j, n = nb/BITS;
-  ni--; // serves as index into i 
-  for (j=0,jb=-1; j<n; j++,jb-=BITS){
-    for (k=0; k<BITS; k++){
-      w = jb-k; 
-      while( i[ni] > w ){
-        if (ni>0)
+  int j, n = nb / BITS;
+  bool set_true = (l != FALSE && l != NA_INTEGER);
+  ni--; // serves as index into i
+  for (j = 0, jb = -1; j < n; j++, jb -= BITS) {
+    for (k = 0; k < BITS; k++) {
+      w = jb - k;
+      while (i[ni] > w) {
+        if (ni > 0)
           ni--;
-        else 
+        else
           goto finmain;
       }
-      if ( i[ni] < w){
-        if (l==FALSE || l==NA_INTEGER)  // testing both allows l to be integer (not only logical)
-          b[j] &= bit_mask0(k);
-        else
+      if (i[ni] < w) {
+        if (set_true)
           b[j] |= bit_mask1(k);
+        else
+          b[j] &= bit_mask0(k);
       }
     }
   }
-  n = nb%BITS;
-  k=0;
-  
-  for (; k<n; k++){
-    w = jb-k; 
-    while( i[ni] > w ){
-      if (ni>0)
+  n = nb % BITS;
+  k = 0;
+
+  for (; k < n; k++) {
+    w = jb - k;
+    while (i[ni] > w) {
+      if (ni > 0)
         ni--;
-      else 
+      else
         goto finrest;
     }
-    if ( i[ni] < w){
-      if (l==FALSE || l==NA_INTEGER)  // testing both allows l to be integer (not only logical)
-        b[j] &= bit_mask0(k);
-      else
+    if (i[ni] < w) {
+      if (set_true)
         b[j] |= bit_mask1(k);
+      else
+        b[j] &= bit_mask0(k);
     }
   }
   return;
-  
+
   finmain:
-    for (; k<BITS; k++){
-      if (l==FALSE || l==NA_INTEGER)  // testing both allows l to be integer (not only logical)
-        b[j] &= bit_mask0(k);
-      else
-        b[j] |= bit_mask1(k);
-    }
-    for (++j; j<n; j++){
-      for (k=0; k<BITS; k++){
-        if (l==FALSE || l==NA_INTEGER)  // testing both allows l to be integer (not only logical)
-          b[j] &= bit_mask0(k);
-        else
-          b[j] |= bit_mask1(k);
+    {
+      bitint mask = 0xFFFFFFFFu << k;
+      if (set_true) {
+        b[j] |= mask;
+      } else {
+        b[j] &= ~mask;
       }
     }
-    n = nb%BITS;
+    if (j + 1 < n) {
+      memset(b + j + 1, set_true ? 0xFF : 0x00, (size_t) (n - j - 1) * sizeof(bitint));
+    }
+    j = n;
+    n = nb % BITS;
     k = 0;
-  
+
   finrest:
-    for (; k<n; k++){
-      if (l==FALSE || l==NA_INTEGER)  // testing both allows l to be integer (not only logical)
-        b[j] &= bit_mask0(k);
-      else
-        b[j] |= bit_mask1(k);
+    if (k < n) {
+      bitint mask = (0xFFFFFFFFu << k) & (0xFFFFFFFFu >> (LASTBIT - (n - 1)));
+      if (set_true) {
+        b[j] |= mask;
+      } else {
+        b[j] &= ~mask;
+      }
     }
 }
 

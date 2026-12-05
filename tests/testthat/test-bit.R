@@ -1191,3 +1191,57 @@ patrick::with_parameters_test_that(
     multi_word_inside_tail = list(n = 80L, true_pos = 68L, range = c(5L, 70L))
   )
 )
+
+test_that("word-level memset in bit_set_one and bit_replace_but_sorted_one handles edge cases", {
+  # 0-length range (bit(0)[] <- val)
+  b0 <- bit(0L)
+  b0[] <- TRUE
+  expect_identical(as.logical(b0), logical())
+  b0[] <- FALSE
+  expect_identical(as.logical(b0), logical())
+
+  # bit_set_one across single-word, 2-word, 3+-word, exact word boundaries, and partial words
+  ranges <- list(
+    c(1L, 1L), c(32L, 32L), c(5L, 20L), c(1L, 32L), c(33L, 64L),
+    c(1L, 64L), c(30L, 35L), c(32L, 65L), c(1L, 96L), c(5L, 120L), c(1L, 128L)
+  )
+  for (rng in ranges) {
+    l <- rep(FALSE, 128L)
+    b <- bit(128L)
+    b[ri(rng[1L], rng[2L], 128L)] <- TRUE
+    l[rng[1L]:rng[2L]] <- TRUE
+    expect_identical(as.logical(b), l)
+
+    b[ri(rng[1L], rng[2L], 128L)] <- FALSE
+    l[rng[1L]:rng[2L]] <- FALSE
+    expect_identical(as.logical(b), l)
+
+    b[] <- TRUE
+    l[] <- TRUE
+    b[ri(rng[1L], rng[2L], 128L)] <- NA
+    l[rng[1L]:rng[2L]] <- FALSE
+    expect_identical(as.logical(b), l)
+  }
+
+  # bit_replace_but_sorted_one across exact word multiples (64, 96), partial words (40, 100)
+  for (n in c(32L, 40L, 64L, 96L, 100L)) {
+    for (idx in list(-1L, c(-2L, -1L), c(-1L, -35L), -n, -(n - 1L))) {
+      idx_valid <- idx[abs(idx) <= n]
+      l <- rep(FALSE, n)
+      b <- bit(n)
+      b[idx_valid] <- TRUE
+      l[idx_valid] <- TRUE
+      expect_identical(as.logical(b), l)
+
+      b[idx_valid] <- FALSE
+      l[idx_valid] <- FALSE
+      expect_identical(as.logical(b), l)
+
+      b[] <- TRUE
+      l[] <- TRUE
+      b[idx_valid] <- NA
+      l[idx_valid] <- FALSE
+      expect_identical(as.logical(b), l)
+    }
+  }
+})
