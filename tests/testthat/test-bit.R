@@ -803,23 +803,40 @@ test_that("length<-.bit, length<-.bitwhich, c(), rev(), and rep() cover edge cas
 
   # rep.bit errors and multi-word recycle
   expect_error(rep(bit(4L), times = c(1L, 2L)), "only scalar times supported")
-  # Negative, NA, and non-scalar length validation (#103)
-  for (bad_len in list(-1L, -5L, -31L, -32L, NA_integer_, integer(), 1:2)) {
-    expect_error(bit(bad_len), "invalid 'length' argument")
-    b_val <- bit(10L)
-    expect_error(length(b_val) <- bad_len, "invalid 'length' argument")
-  }
-  expect_error(rep(bit(10L), times = -1L), "invalid 'times' argument")
-  expect_error(rep(bit(0L), times = -1L), "invalid 'times' argument")
-  expect_error(rep(bit(10L), times = NA_integer_), "invalid 'times' argument")
-  expect_error(rep(bit(10L), times = integer()), "invalid 'times' argument")
   # nolint start: rep_len_linter. Specifically testing rep().
-  expect_error(rep(bit(10L), length.out = -5L), "invalid 'length.out' argument")
-  expect_error(rep(bit(10L), length.out = -1L), "invalid 'length.out' argument")
-  expect_error(rep(bit(10L), length.out = 1:2), "invalid 'length.out' argument")
-  expect_error(rep(bit(10L), length.out = integer()), "invalid 'length.out' argument")
   expect_identical(as.logical(rep(as.bit(l70), length.out = 40L)), rep(l70, length.out = 40L))
   expect_identical(as.logical(rep(as.bit(l70[1:40]), times = 2L)), rep(l70[1:40], times = 2L))
+  # nolint end: rep_len_linter.
+})
+
+patrick::with_parameters_test_that(
+  "bit() and length<-.bit reject invalid lengths (#103):",
+  {
+    expect_error(bit(bad_len), "invalid 'length' argument", fixed = TRUE)
+    b_val <- bit(10L)
+    expect_error(length(b_val) <- bad_len, "invalid 'length' argument", fixed = TRUE)
+  },
+  .cases = patrick::cases(
+    neg1 = list(bad_len = -1L),
+    neg5 = list(bad_len = -5L),
+    neg31 = list(bad_len = -31L),
+    neg32 = list(bad_len = -32L),
+    na = list(bad_len = NA_integer_),
+    empty = list(bad_len = integer()),
+    len2 = list(bad_len = 1:2)
+  )
+)
+
+test_that("rep.bit() rejects invalid times and length.out (#103)", {
+  expect_error(rep(bit(10L), times = -1L), "invalid 'times' argument", fixed = TRUE)
+  expect_error(rep(bit(0L), times = -1L), "invalid 'times' argument", fixed = TRUE)
+  expect_error(rep(bit(10L), times = NA_integer_), "invalid 'times' argument", fixed = TRUE)
+  expect_error(rep(bit(10L), times = integer()), "invalid 'times' argument", fixed = TRUE)
+  # nolint start: rep_len_linter. Specifically testing rep().
+  expect_error(rep(bit(10L), length.out = -5L), "invalid 'length.out' argument", fixed = TRUE)
+  expect_error(rep(bit(10L), length.out = -1L), "invalid 'length.out' argument", fixed = TRUE)
+  expect_error(rep(bit(10L), length.out = 1:2), "invalid 'length.out' argument", fixed = TRUE)
+  expect_error(rep(bit(10L), length.out = integer()), "invalid 'length.out' argument", fixed = TRUE)
   # nolint end: rep_len_linter.
 })
 
