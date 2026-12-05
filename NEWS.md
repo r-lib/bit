@@ -32,7 +32,7 @@
 
 1. `print()` methods for `bit`, `bitwhich`, `physical`, and `virtual` objects now consistently return `x` invisibly (matching `print.ri()` and base R's `print()` convention).
 
-1. `[[<-.bitwhich()` now preserves grown `maxindex` and computes `poslength` correctly when extending a `bitwhich` vector with `TRUE` or `FALSE`, #102.
+1. `[[<-` on `bitwhich` vectors now properly extends the vector with either `TRUE` or `FALSE` without erroring or corrupting subsequent `as.bit()` calls, #102.
 
 ## NOTES
 
