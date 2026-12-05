@@ -136,18 +136,17 @@ rlepack.integer <- function(x, pack = TRUE, ...) {
   stopifnot(is.integer(x))
   n <- length(x)
   if (n > 1L) {
-    if (pack && !anyNA(x)) {
-      d <- suppressWarnings(diff(x))
+    if (pack) {
       # returns NULL if rle is inefficient, old condition was 2*length(r$lengths)<n
-      r <- if (!anyNA(d)) intrle(d)
+      r <- .Call(C_R_int_diffrle, x)
     } else {
       r <- NULL
     }
-    out = list(first=x[1], dat=r %||% x, last=x[n])
-  } else if (n == 1) {
-    out = list(first=x[1], dat=x, last=x[1])
+    out <- list(first = x[1L], dat = r %||% x, last = x[n])
+  } else if (n == 1L) {
+    out <- list(first = x[1L], dat = x, last = x[1L])
   } else {
-    out = list(first=NA_integer_, dat=x, last=NA_integer_)
+    out <- list(first = NA_integer_, dat = x, last = NA_integer_)
   }
   class(out) <- "rlepack"
   out
@@ -160,10 +159,16 @@ rleunpack <- function(x) UseMethod("rleunpack")
 #' @rdname rlepack
 #' @export
 rleunpack.rlepack <- function(x) {
-  if (inherits(x$dat, "rle"))
-    as.integer(cumsum(c(x$first, rep(x$dat$values, x$dat$lengths))))
-  else
+  if (inherits(x$dat, "rle")) {
+    .Call(
+      C_R_int_rleunpack,
+      as.integer(x$first),
+      as.integer(x$dat$values),
+      as.integer(x$dat$lengths)
+    )
+  } else {
     x$dat
+  }
 }
 
 

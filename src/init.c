@@ -22,6 +22,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"R_int_is_desc_none",        (DL_FUNC) &R_int_is_desc_none,          1},
     {"R_int_is_desc_skip",        (DL_FUNC) &R_int_is_desc_skip,          1},
     {"R_int_rle",                 (DL_FUNC) &R_int_rle,                   1},
+    {"R_int_diffrle",             (DL_FUNC) &R_int_diffrle,               1},
+    {"R_int_rleunpack",           (DL_FUNC) &R_int_rleunpack,             3},
     {"R_bit_all",                 (DL_FUNC) &R_bit_all,                 2},
     {"R_bit_and",                 (DL_FUNC) &R_bit_and,                 3},
     {"R_bit_any",                 (DL_FUNC) &R_bit_any,                 2},
