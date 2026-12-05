@@ -44,7 +44,7 @@
 
 1. `*.bit` summary methods (`all`, `any`, `sum`, `min`, `max`, `range`, `summary`) and `as.which.bit()` reject reversed or `NA` `range` bounds with `"illegal range"`, #130.
 
-1. `c()` on zero-length `bit` or `bitwhich` vectors no longer segfaults in `bit_shiftcopy()`, #96.
+1. `c()` on zero-length `bit` or `bitwhich` vectors no longer segfaults, #96.
 
 ## NOTES
 
