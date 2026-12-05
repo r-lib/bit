@@ -78,6 +78,8 @@
 
 1. Binary logical operators (`&`, `|`, `==`, `!=`, `xor`) on matching `bit` or `bitwhich` operands are substantially faster.
 
+1. `merge_in()`, `merge_notin()`, and `merge_match()` now use galloping binary search for asymmetric inputs, and `merge_firstin()`, `merge_lastin()`, `merge_firstnotin()`, `merge_lastnotin()`, `merge_rangesect()`, `merge_rangediff()`, `merge_rangein()`, and `merge_rangenotin()` use binary search bounds (reducing `merge_rangesect()` allocation to the matched slice rather than the full range).
+
 # bit 4.6.0
 
 ## BUG FIXES
