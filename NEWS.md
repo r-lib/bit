@@ -28,6 +28,8 @@
 
 1. `any.bit(..., range = ...)` no longer returns `TRUE` when the final 32-bit word contains a `TRUE` bit outside `range`, #86.
 
+1. `firstNA()` detects `NaN` in addition to `NA` in double vectors (matching `is.na()`), #117.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).

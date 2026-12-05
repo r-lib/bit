@@ -149,7 +149,7 @@ SEXP R_firstNA(SEXP x_) {
   case REALSXP:
     realx = REAL_RO(x_);
     for (i = 0; i < n; i++) {
-      if (ISNA(realx[i])) {
+      if (ISNAN(realx[i])) {
         return ScalarInteger(i + 1);
       }
     }

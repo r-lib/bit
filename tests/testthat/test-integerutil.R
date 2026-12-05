@@ -88,6 +88,12 @@ test_that("firstNA() finds first NA across atomic types and validates inputs", {
 
   expect_identical(firstNA(c(1, 2, NA_real_, 4)), 3L)
   expect_identical(firstNA(c(1, 2, 3)), 0L)
+  expect_identical(firstNA(c(1, NaN, 2)), 2L)
+  expect_identical(firstNA(c(1, NaN, NA_real_)), 2L)
+  expect_identical(firstNA(c(1, NA_real_, NaN)), 2L)
+  expect_identical(firstNA(c(Inf, -Inf, NaN)), 3L)
+  expect_identical(firstNA(c(Inf, -Inf, 0, -0)), 0L)
+  expect_identical(firstNA(double()), 0L)
 
   expect_identical(firstNA(c(FALSE, NA, TRUE)), 2L)
   expect_identical(firstNA(c(FALSE, TRUE)), 0L)
