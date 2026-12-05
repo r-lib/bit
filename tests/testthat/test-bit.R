@@ -839,6 +839,13 @@ test_that("length<-.bit, length<-.bitwhich, c(), rev(), and rep() cover edge cas
   # nolint start: rep_len_linter. Specifically testing rep().
   expect_identical(as.logical(rep(as.bit(l70), length.out = 40L)), rep(l70, length.out = 40L))
   expect_identical(as.logical(rep(as.bit(l70[1:40]), times = 2L)), rep(l70[1:40], times = 2L))
+  # Recycling zero-length bit/bitwhich to positive length.out (#105)
+  expect_identical(rep(bit(0L), length.out = 5L), bit(5L))
+  expect_identical(rep(bit(0L), length.out = 64L), bit(64L))
+  expect_identical(rep(bit(0L), length.out = 0L), bit(0L))
+  expect_identical(rep(bit(0L), times = 3L), bit(0L))
+  expect_identical(rep(bitwhich(0L), length.out = 5L), bitwhich(5L, FALSE))
+  expect_identical(rep(bitwhich(0L), times = 3L), bitwhich(0L))
   # nolint end: rep_len_linter.
 })
 
