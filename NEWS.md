@@ -28,7 +28,7 @@
 
 1. `any.bit(..., range = ...)` no longer returns `TRUE` when the final 32-bit word contains a `TRUE` bit outside `range`, #86.
 
-1. `setattr()`, `getsetattr()`, and `setattributes()` validate attribute names in R and C instead of failing with low-level `STRING_ELT` errors on empty, `NA`, non-character, or unnamed inputs, #129.
+1. `setattr()`, `getsetattr()`, and `setattributes()` now raise clear errors on empty, `NA`, non-character, or unnamed attribute specifications, #129.
 
 ## NOTES
 
