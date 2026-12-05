@@ -39,7 +39,7 @@ for example \code{\link[ff:chunk.ffdf]{ff::chunk.ffdf()}}
 
 }}
 \section{available methods}{
- \code{chunk.default}, \code{\link[ff:chunk.ffdf]{ff::chunk.ff_vector()}},
+ \code{chunk.default}, \code{\link[ff:chunk.ff_vector]{ff::chunk.ff_vector()}},
 \code{\link[ff:chunk.ffdf]{ff::chunk.ffdf()}}
 }
 

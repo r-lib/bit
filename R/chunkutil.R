@@ -393,7 +393,7 @@ chunk.default <- function(x = NULL, ..., RECORDBYTES = NULL, BATCHBYTES = NULL) 
 #'    sequences
 #'  - if `concat == TRUE` and `eval == TRUE ` an integer vector of concatentated sequences
 #' @author Angelo Canty, Jens Oehlschlägel
-#' @seealso [`:`][:], [seq()], [sequence()]
+#' @seealso [`:`][base::colon], [base::seq()], [sequence()]
 #' @keywords manip
 #' @examples
 #'

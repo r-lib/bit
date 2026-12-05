@@ -52,7 +52,7 @@ virtual attributes.
 ff objects have physical and virtual attributes, which have different
 copying semantics: physical attributes are shared between copies of ff
 objects while virtual attributes might differ between copies.
-\code{\link[ff:as.ff]{ff::as.ram()}} will retain some physical and virtual atrributes in
+\code{\link[ff:as.ram]{ff::as.ram()}} will retain some physical and virtual atrributes in
 the ram clone, such that \code{\link[ff:as.ff]{ff::as.ff()}} can restore an ff object
 with the same attributes.
 }

@@ -28,15 +28,15 @@ bit_setequal(x, y)
 an integer vector
 }
 \description{
-Fast versions of \code{\link[=union]{union()}}, \code{\link[=intersect]{intersect()}},
-\code{\link[=setdiff]{setdiff()}}, symmetric difference and \code{\link[=setequal]{setequal()}}
+Fast versions of \code{\link[base:union]{base::union()}}, \code{\link[base:intersect]{base::intersect()}},
+\code{\link[base:setdiff]{base::setdiff()}}, symmetric difference and \code{\link[base:setequal]{base::setequal()}}
 for integers.
 }
 \details{
 determines the range of the integers and checks if the density justifies use
 of a bit vector; if yes, uses a bit vector for finding duplicates; if no,
-falls back to \code{\link[=union]{union()}}, \code{\link[=intersect]{intersect()}},
-\code{\link[=setdiff]{setdiff()}}, \code{union(setdiff(x, y), setdiff(y, x))} and \code{\link[=setequal]{setequal()}}
+falls back to \code{\link[base:union]{base::union()}}, \code{\link[base:intersect]{base::intersect()}},
+\code{\link[base:setdiff]{base::setdiff()}}, \code{union(setdiff(x, y), setdiff(y, x))} and \code{\link[base:setequal]{base::setequal()}}
 }
 \section{Functions}{
 \itemize{

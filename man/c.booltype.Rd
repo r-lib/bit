@@ -32,7 +32,7 @@ Creating new boolean vectors by concatenating boolean vectors
 
 }
 \seealso{
-\code{\link[=c]{c()}}, \code{\link[=bit]{bit()}} , \code{\link[=bitwhich]{bitwhich()}},  , \code{\link[=which]{which()}}
+\code{\link[=c]{c()}}, \code{\link[=bit]{bit()}} , \code{\link[=bitwhich]{bitwhich()}},  , \code{\link[=as.which]{which}}
 }
 \author{
 Jens Oehlschlägel

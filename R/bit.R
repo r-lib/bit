@@ -8,7 +8,7 @@
 #' Bit word size
 #'
 #' Number of bits stored per integer word in [bit()] vectors
-#' (\code{`r deparse(.BITS)`}), matching `BITS` in `src/bit.c`.
+#' (`r paste0("\x60", deparse(.BITS), "\x60")`), matching `BITS` in `src/bit.c`.
 #'
 #' @author Jens Oehlschlägel
 #' @seealso [bit()]
@@ -376,16 +376,16 @@ print.bitwhich <- function(x, ...) {
 
 #' Boolean types
 #'
-#' The [ordered()] factor `booltypes` ranks the boolean types.
+#' The [base::ordered()] factor `booltypes` ranks the boolean types.
 #'
-#' There are currently six boolean types, `booltypes` is an [ordered()] vector with the
+#' There are currently six boolean types, `booltypes` is an [base::ordered()] vector with the
 #'   following ordinal [levels()]:
 #'
 #'  - nobool: non-boolean type
 #'  - [logical()]: for representing any boolean data including `NA`
 #'  - [bit()]: for representing dense boolean data
 #'  - [bitwhich()]: for representing sparse (skewed) boolean data
-#'  - [which()]: for representing sparse boolean data with few `TRUE
+#'  - [`which`][as.which]: for representing sparse boolean data with few `TRUE`
 #   - [`hi`][ff::hi]: hybrid-indexing, implemented in package [`ff`][ff::ff]
 #'  - [ri()]: range-indexing, for representing sparse boolean data with a single range of
 #'    `TRUE`
@@ -407,14 +407,14 @@ names(booltypes) <- booltypes
 #'   multiple bollean types, particularly boolean binary operators.
 #'
 #' Function `booltype` returns the boolean type of its argument.
-#' There are currently six boolean types, `booltypes` is an [ordered()] vector with the
+#' There are currently six boolean types, `booltypes` is an [base::ordered()] vector with the
 #'   following ordinal [levels()]:
 #'
 #'  - nobool: non-boolean type
 #'  - [logical()]: for representing any boolean data including `NA`
 #'  - [bit()]: for representing dense boolean data
 #'  - [bitwhich()]: for representing sparse (skewed) boolean data
-#'  - [which()]: for representing sparse boolean data with few `TRUE
+#'  - [`which`][as.which]: for representing sparse boolean data with few `TRUE`
 #   - [`hi`][ff::hi]: hybrid-indexing, implemented in package [`ff`][ff::ff]
 #'  - [ri()]: range-indexing, for representing sparse boolean data with a single range of
 #'    `TRUE`
@@ -579,7 +579,7 @@ poslength.ri <- function(x, ...) x[[2L]] - x[[1L]] + 1L
 #'
 #' Query the number of bits in a [bit()] vector or change the number
 #'   of bits in a bit vector.
-#' Query the number of bits in a bitwhich()] vector or change the number of bits in a bit
+#' Query the number of bits in a [bitwhich()] vector or change the number of bits in a bitwhich
 #'   vector.
 #'
 #' NOTE that the length does NOT reflect the number of selected (`TRUE`)
@@ -786,7 +786,7 @@ length.bitwhich <- function(x) attr(x, "maxindex")
 #' @param ... [booltype()] vectors
 #' @return a vector with the lowest input [booltype()] (but not lower than[logical()])
 #' @author Jens Oehlschlägel
-#' @seealso [c()], [bit()] , [bitwhich()],  , [which()]
+#' @seealso [c()], [bit()] , [bitwhich()],  , [`which`][as.which]
 #' @keywords classes logic
 #' @examples
 #'  c(bit(4), !bit(4))
@@ -1016,7 +1016,7 @@ as.bit.ri <- function(x, ...) {
 #' [as.integer()] and [as.double()] return a vector of
 #' `0,1`.
 #' @author Jens Oehlschlägel
-#' @seealso [`CoercionToStandard`][CoercionToStandard], [as.booltype()], [as.bit()],
+#' @seealso [as.booltype()], [as.bit()],
 #'   [as.bitwhich()] , [as.which()], [as.ri()], [ff::as.hi()],  [ff::as.ff()]
 #' @keywords classes logic
 #' @examples
@@ -1153,12 +1153,12 @@ as.logical.which <- function(x, length=attr(x, "maxindex"), ...) {
 }
 
 
-#' @describeIn as.which method to coerce to [`which()`][as.which] from
-#'   [`which()`][as.which]
+#' @describeIn as.which method to coerce to `which` from
+#'   `which`
 #' @export
 as.which.which <- function(x, maxindex=NA_integer_, ...) x
 
-#' @describeIn as.which method to coerce to zero length [`which()`][as.which] from
+#' @describeIn as.which method to coerce to zero length `which` from
 #'   [`NULL`][NULL]
 #' @export
 as.which.NULL <- function(x, ...) {
@@ -1168,13 +1168,13 @@ as.which.NULL <- function(x, ...) {
   out
 }
 
-#' @describeIn as.which method to coerce to [`which()`][as.which] from [numeric()]
+#' @describeIn as.which method to coerce to `which` from [numeric()]
 #' @export
 as.which.numeric <- function(x, maxindex=NA_integer_, ...) {
   as.which(as.integer(x), maxindex=maxindex, ...)
 }
 
-#' @describeIn as.which method to coerce to [`which()`][as.which] from [integer()]
+#' @describeIn as.which method to coerce to `which` from [integer()]
 #' @export
 as.which.integer <- function(x, maxindex=NA_integer_, is.unsorted=TRUE, has.dup=TRUE, ...) {
   ret <- range_nanozero(as.integer(x))
@@ -1203,7 +1203,7 @@ as.which.integer <- function(x, maxindex=NA_integer_, is.unsorted=TRUE, has.dup=
   ret
 }
 
-#' @describeIn as.which method to coerce to [`which()`][as.which] from [logical()]
+#' @describeIn as.which method to coerce to `which` from [logical()]
 #' @export
 as.which.logical <- function(x, ...) {
   ret <- which(x)
@@ -1211,7 +1211,7 @@ as.which.logical <- function(x, ...) {
   ret
 }
 
-#' @describeIn as.which method to coerce to [`which()`][as.which] from [ri()]
+#' @describeIn as.which method to coerce to `which` from [ri()]
 #' @export
 as.which.ri <- function(x, ...) {
   ret <- x[1]:x[2]
@@ -1219,7 +1219,7 @@ as.which.ri <- function(x, ...) {
   ret
 }
 
-#' @describeIn as.which method to coerce to [`which()`][as.which] from [bit()]
+#' @describeIn as.which method to coerce to `which` from [bit()]
 #' @export
 as.which.bit <- function(x, range=NULL, ...) {
   maxindex <- length(x)
@@ -1244,7 +1244,7 @@ as.which.bit <- function(x, range=NULL, ...) {
   ret
 }
 
-#' @describeIn as.which method to coerce to [`which()`][as.which] from [bitwhich()]
+#' @describeIn as.which method to coerce to `which` from [bitwhich()]
 #' @export
 as.which.bitwhich <- function(x, ...) {
   maxindex <- length(x)
@@ -1403,13 +1403,13 @@ is.na.bit <- function(x) bit(length(x))
 is.na.bitwhich <- function(x) bitwhich(length(x))
 
 
-#' @describeIn xor default method for [xor()]
+#' @describeIn xor default method for `xor()`
 #' @export
 xor.default <- function(x, y) {
   base::xor(x, y)
 }
 
-#' @describeIn xor [logical()] method for [xor()]
+#' @describeIn xor [logical()] method for `xor()`
 #' @export
 xor.logical <- function(x, y) {
   if (is.logical(y) && !is.object(y))
@@ -1418,7 +1418,7 @@ xor.logical <- function(x, y) {
     base::xor(x, y)
 }
 
-#' @describeIn xor [bit()] method for [`!`][Logic]
+#' @describeIn xor [bit()] method for [`!`][base::Logic]
 #' @export
 `!.bit` <- function(x) {
   if (length(x)) {
@@ -1430,7 +1430,7 @@ xor.logical <- function(x, y) {
   }
 }
 
-#' @describeIn xor [bit()] method for [`&`][Logic]
+#' @describeIn xor [bit()] method for [`&`][base::Logic]
 #' @export
 `&.bit` <- function(e1, e2) {
   n <- c(length(e1), length(e2))
@@ -1444,7 +1444,7 @@ xor.logical <- function(x, y) {
   .Call(C_R_bit_and, e1, e2, ret)
 }
 
-#' @describeIn xor [bit()] method for [`|`][Logic]
+#' @describeIn xor [bit()] method for [`|`][base::Logic]
 #' @export
 `|.bit` <- function(e1, e2) {
   n <- c(length(e1), length(e2))
@@ -1458,7 +1458,7 @@ xor.logical <- function(x, y) {
   .Call(C_R_bit_or, e1, e2, ret)
 }
 
-#' @describeIn xor [bit()] method for [` == `][Comparison]
+#' @describeIn xor [bit()] method for [` == `][base::Comparison]
 #' @export
 `==.bit` <- function(e1, e2) {
   n <- c(length(e1), length(e2))
@@ -1472,7 +1472,7 @@ xor.logical <- function(x, y) {
   .Call(C_R_bit_equal, e1, e2, ret)
 }
 
-#' @describeIn xor [bit()] method for [` != `][Comparison]
+#' @describeIn xor [bit()] method for [` != `][base::Comparison]
 #' @export
 `!=.bit` <- function(e1, e2) {
   n <- c(length(e1), length(e2))
@@ -1486,7 +1486,7 @@ xor.logical <- function(x, y) {
   .Call(C_R_bit_xor, e1, e2, ret)
 }
 
-#' @describeIn xor [bit()] method for [xor()]
+#' @describeIn xor [bit()] method for `xor()`
 #' @export
 xor.bit <- function(x, y) {
   n <- c(length(x), length(y))
@@ -1501,7 +1501,7 @@ xor.bit <- function(x, y) {
 }
 
 
-#' @describeIn xor [bitwhich()] method for [`!`][Logic]
+#' @describeIn xor [bitwhich()] method for [`!`][base::Logic]
 #' @export
 `!.bitwhich` <- function(x) {
   n <- length(x)
@@ -1524,7 +1524,7 @@ xor.bit <- function(x, y) {
   }
 }
 
-#' @describeIn xor [bitwhich()] method for [`&`][Logic]
+#' @describeIn xor [bitwhich()] method for [`&`][base::Logic]
 #' @export
 `&.bitwhich` <- function(e1, e2) {
   e1 <- as.bitwhich(e1)
@@ -1564,7 +1564,7 @@ xor.bit <- function(x, y) {
 }
 
 
-#' @describeIn xor [bitwhich()] method for [`|`][Logic]
+#' @describeIn xor [bitwhich()] method for [`|`][base::Logic]
 #' @export
 `|.bitwhich` <- function(e1, e2) {
   e1 <- as.bitwhich(e1)
@@ -1603,7 +1603,7 @@ xor.bit <- function(x, y) {
   }
 }
 
-#' @describeIn xor [bitwhich()] method for [` == `][Comparison]
+#' @describeIn xor [bitwhich()] method for [` == `][base::Comparison]
 #' @export
 `==.bitwhich` <- function(e1, e2) {
   e1 <- as.bitwhich(e1)
@@ -1644,7 +1644,7 @@ xor.bit <- function(x, y) {
   }
 }
 
-#' @describeIn xor [bitwhich()] method for [` != `][Comparison]
+#' @describeIn xor [bitwhich()] method for [` != `][base::Comparison]
 #' @export
 `!=.bitwhich` <- function(e1, e2) {
   e1 <- as.bitwhich(e1)
@@ -1685,11 +1685,11 @@ xor.bit <- function(x, y) {
   }
 }
 
-#' @describeIn xor [bitwhich()] method for [xor()]
+#' @describeIn xor [bitwhich()] method for `xor()`
 #' @export
 xor.bitwhich <- function(x, y) x != y
 
-#' @describeIn xor [booltype()] method for [`&`][Logic]
+#' @describeIn xor [booltype()] method for [`&`][base::Logic]
 #' @export &.booltype
 #' @export
 `&.booltype` <- function(e1, e2) {
@@ -1722,7 +1722,7 @@ xor.bitwhich <- function(x, y) x != y
   )
 }
 
-#' @describeIn xor [booltype()] method for [`|`][Logic]
+#' @describeIn xor [booltype()] method for [`|`][base::Logic]
 #' @export |.booltype
 #' @export
 `|.booltype` <- function(e1, e2) {
@@ -1755,7 +1755,7 @@ xor.bitwhich <- function(x, y) x != y
   )
 }
 
-#' @describeIn xor [booltype()] method for [` == `][Comparison]
+#' @describeIn xor [booltype()] method for [` == `][base::Comparison]
 #' @export ==.booltype
 #' @export
 `==.booltype` <- function(e1, e2) {
@@ -1788,7 +1788,7 @@ xor.bitwhich <- function(x, y) x != y
   )
 }
 
-#' @describeIn xor [booltype()] method for [` != `][Comparison]
+#' @describeIn xor [booltype()] method for [` != `][base::Comparison]
 #' @export !=.booltype
 #' @export
 `!=.booltype` <- function(e1, e2) {
@@ -1821,7 +1821,7 @@ xor.bitwhich <- function(x, y) x != y
   )
 }
 
-#' @describeIn xor [booltype()] method for [xor()]
+#' @describeIn xor [booltype()] method for `xor()`
 #' @export xor.booltype
 #' @export
 xor.booltype <- function(x, y) {
@@ -2311,7 +2311,7 @@ summary.booltype <- function(object, range=NULL, ...) {
 #' @return The extractors `[[` and `[` return a logical scalar or
 #' vector.  The replacment functions return an object of `class(x)`.
 #' @author Jens Oehlschlägel
-#' @seealso [bit()], [`Extract``][base::Extract]
+#' @seealso [bit()], [`Extract`][base::Extract]
 #' @keywords classes logic
 #' @examples
 #'
@@ -2508,7 +2508,7 @@ replace_bit_by_index <- function(x, i, value, nx, nv) {
 
 #' Check existence of integers in table
 #'
-#' If the table is sorted, this can be much faster than [`%in%`][match]
+#' If the table is sorted, this can be much faster than [`%in%`][base::match]
 #'
 #' @param x a vector of integer
 #' @param table a [bitwhich()] object or a vector of integer
@@ -2516,7 +2516,7 @@ replace_bit_by_index <- function(x, i, value, nx, nv) {
 #'   the default `NULL` `FALSE` is assumed for [bitwhich()] tables, otherwise `TRUE`
 #'
 #' @return logical vector
-#' @seealso [`%in%`][match]
+#' @seealso [`%in%`][base::match]
 #'
 #' @examples
 #' x <- bitwhich(100)

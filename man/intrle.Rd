@@ -71,7 +71,7 @@ non-NA values.
 }
 \seealso{
 \code{\link[ff:hi]{ff::hi()}}, \code{\link[=rle]{rle()}}, \code{\link[=is.unsorted]{is.unsorted()}},
-\code{\link[ff:is.sorted]{ff::is.sorted.default()}}
+\code{\link[ff:is.sorted.default]{ff::is.sorted.default()}}
 }
 \author{
 Jens Oehlschlägel

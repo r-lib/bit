@@ -68,7 +68,7 @@ converted to positive ones, beware the RAM consumption.
 
 }
 \seealso{
-\code{\link[=bit]{bit()}}, \link[base:Extract]{`Extract``}
+\code{\link[=bit]{bit()}}, \code{\link[base:Extract]{Extract}}
 }
 \author{
 Jens Oehlschlägel

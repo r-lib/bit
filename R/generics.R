@@ -74,7 +74,7 @@ as.booltype <- function(x, booltype, ...) UseMethod("as.booltype")
 #' to TRUE.  This differs from the NA-to-FALSE coercion in package ff and may
 #' change in the future.
 #' @author Jens Oehlschlägel
-#' @seealso [`CoercionToStandard`][CoercionToStandard], [as.booltype()], [as.bit()],
+#' @seealso [`CoercionToStandard`][CoercionToStandard], [as.booltype()],
 #'   [as.bitwhich()] , [as.which()], [as.ri()], [ff::as.hi()],  [ff::as.ff()]
 #' @keywords classes logic
 #' @examples
@@ -98,7 +98,7 @@ as.bit <- function(x=NULL, ...) UseMethod("as.bit", x)
 #' @return a value of class [bitwhich()]
 #' @author Jens Oehlschlägel
 #' @seealso [`CoercionToStandard`][CoercionToStandard], [as.booltype()], [as.bit()],
-#'   [as.bitwhich()] , [as.which()], [as.ri()], [ff::as.hi()],  [ff::as.ff()]
+#'   [as.which()], [as.ri()], [ff::as.hi()],  [ff::as.ff()]
 #' @keywords classes logic
 #' @examples
 #'
@@ -129,7 +129,7 @@ as.bitwhich <- function(x=NULL, ...) UseMethod("as.bitwhich")
 #' @return a vector of class 'logical' or 'integer'
 #' @author Jens Oehlschlägel
 #' @seealso [`CoercionToStandard`][CoercionToStandard], [as.booltype()], [as.bit()],
-#'   [as.bitwhich()] , [as.which()], [as.ri()], [ff::as.hi()],  [ff::as.ff()]
+#'   [as.bitwhich()] , [as.ri()], [ff::as.hi()],  [ff::as.ff()]
 #' @keywords classes logic
 #' @examples
 #'
@@ -152,7 +152,7 @@ as.which <- function(x, ...) UseMethod("as.which")
 #' @return an [ri()] object
 #' @author Jens Oehlschlägel
 #' @seealso [`CoercionToStandard`][CoercionToStandard], [as.booltype()], [as.bit()],
-#'   [as.bitwhich()] , [as.which()], [as.ri()], [ff::as.hi()],  [ff::as.ff()]
+#'   [as.bitwhich()] , [as.which()], [ff::as.hi()],  [ff::as.ff()]
 #' @keywords classes logic
 #'
 #' @examples
@@ -174,7 +174,7 @@ as.ri <- function(x, ...) UseMethod("as.ri")
 #' vectors are even faster, if they represent very skewed selections.
 #'
 #' The `xor` function has been made generic and `xor.logical` has
-#' been implemented much faster than R's standard [xor()].
+#' been implemented much faster than R's standard [base::xor()].
 #' This was possible because actually boolean function `xor` and
 #' comparison operator ` != ` do the same (even with NAs), and ` != ` is
 #' much faster than the multiple calls in `(x | y) & !(x & y)`
@@ -185,7 +185,7 @@ as.ri <- function(x, ...) UseMethod("as.ri")
 #' @param e2 a [is.booltype()] vector
 #' @return An object of class [booltype()] or [logical()]
 #' @author Jens Oehlschlägel
-#' @seealso [booltypes()], [`Logic`][Logic]
+#' @seealso [booltypes()], [`Logic`][base::Logic]
 #' @keywords classes logic
 #' @examples
 #'
@@ -263,11 +263,11 @@ virtual <- function(x) UseMethod("virtual")
 #' context.
 #'
 #' @name Sorting
-#' @param x a vector to be sorted by [ramsort()] and
-#' [ramsortorder()], i.e. the output of [sort()]
-#' @param i integer positions to be modified by [ramorder()] and
-#' [ramsortorder()], default is 1:n, in this case the output is
-#' similar to [order()]
+#' @param x a vector to be sorted by `ramsort()` and
+#' `ramsortorder()`, i.e. the output of [sort()]
+#' @param i integer positions to be modified by `ramorder()` and
+#' `ramsortorder()`, default is 1:n, in this case the output is
+#' similar to [base::order()]
 #' @param ... further arguments to the sorting methods
 #' @return These functions return the number of `NAs` found or assumed
 #' during sorting
@@ -302,7 +302,7 @@ virtual <- function(x) UseMethod("virtual")
 #' |   `keysortorder` |                            |                                     |
 #'
 #' @author Jens Oehlschlägel <Jens.Oehlschlaegel@@truecluster.com>
-#' @seealso [sort()] and [order()] in base R, [bitsort()] for faster inteer sorting
+#' @seealso [sort()] and [base::order()] in base R, [bitsort()] for faster inteer sorting
 #' @keywords univar manip arith
 NULL
 

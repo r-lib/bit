@@ -37,7 +37,7 @@ positions \verb{from .. to}
 
 }
 \seealso{
-\code{\link[=rep]{rep()}}, \code{\link[ff:ffapply]{ff::ffvecapply()}}
+\code{\link[=rep]{rep()}}, \code{\link[ff:ffvecapply]{ff::ffvecapply()}}
 }
 \author{
 Jens Oehlschlägel

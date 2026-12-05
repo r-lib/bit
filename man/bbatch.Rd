@@ -33,7 +33,7 @@ while guaranteeing that \code{rb < b && (b - rb) <= min(nb, b)}
 
 }
 \seealso{
-\code{\link[=repfromto]{repfromto()}}, \code{\link[ff:ffapply]{ff::ffvecapply()}}
+\code{\link[=repfromto]{repfromto()}}, \code{\link[ff:ffvecapply]{ff::ffvecapply()}}
 }
 \author{
 Jens Oehlschlägel

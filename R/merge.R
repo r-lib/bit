@@ -40,7 +40,7 @@
 #' @param y a sorted set
 #' @param revx default `FALSE`, set to `TRUE` to reverse scan parameter 'x'
 #' @param revy default `FALSE`, set to `TRUE` to reverse scan parameter 'y'
-#' @param nomatch integer value returned for non-matched elements, see [match()]
+#' @param nomatch integer value returned for non-matched elements, see [base::match()]
 #' @param method one of "unique", "exact" (or "all") which governs how to treat ties, see
 #'   the function descriptions
 #'
@@ -51,7 +51,7 @@
 #' merge_rev(1:9)
 #'
 #' merge_match(1:7, 3:9)
-#' #' merge_match(merge_rev(1:7), 3:9)
+#' # merge_match(merge_rev(1:7), 3:9)
 #' merge_match(merge_rev(1:7), 3:9, revx=TRUE)
 #' merge_match(merge_rev(1:7), 3:9, revy=TRUE)
 #' merge_match(merge_rev(1:7), merge_rev(3:9))
@@ -90,7 +90,7 @@ merge_rev <- function(x) {
 }
 
 #' @describeIn merge_rev returns integer positions of sorted set x in sorted set y, see
-#'   [`match(x, y, ...)`][match]
+#'   [`match(x, y, ...)`][base::match]
 #' @export
 merge_match <- function(x, y, revx=FALSE, revy=FALSE, nomatch = NA_integer_) {
   if (!(is.integer(x) || is.ordered(x)))
@@ -103,7 +103,7 @@ merge_match <- function(x, y, revx=FALSE, revy=FALSE, nomatch = NA_integer_) {
 # xx OPTIMIZATION OPPORTUNITY: this could be optimized with proper binary search
 #   (not findInterval, which coerces to double)
 #' @describeIn merge_rev returns logical existence of sorted set x in sorted set y, see
-#'   [`x %in% y`][match]
+#'   [`x %in% y`][base::match]
 #' @export
 merge_in <- function(x, y, revx=FALSE, revy=FALSE) {
   if (!(is.integer(x) || is.ordered(x)))
@@ -116,7 +116,7 @@ merge_in <- function(x, y, revx=FALSE, revy=FALSE) {
 # xx OPTIMIZATION OPPORTUNITY this could be optimized with proper binary search
 #   (not findInterval, which coerces to double)
 #' @describeIn merge_rev returns logical in-existence of sorted set x in sorted set y, see
-#'   [`!(x %in% y)`][match]
+#'   [`!(x %in% y)`][base::match]
 #' @export
 merge_notin <- function(x, y, revx=FALSE, revy=FALSE) {
   if (!(is.integer(x) || is.ordered(x)))
@@ -161,7 +161,7 @@ merge_unique <- function(x, revx=FALSE) {
 }
 
 #' @describeIn merge_rev returns union of two sorted sets.
-#' Default `method='unique'` returns a unique sorted set, see [union()];
+#' Default `method='unique'` returns a unique sorted set, see [base::union()];
 #' `method='exact'` returns a sorted set with the maximum number of ties in either
 #'   input set; `method='all'` returns a sorted set with the sum of ties in both input
 #'   sets.
@@ -176,7 +176,7 @@ merge_union <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "exact"
 }
 
 #' @describeIn merge_rev returns sorted set x minus sorted set y
-#' Default `method='unique'` returns a unique sorted set, see [setdiff()];
+#' Default `method='unique'` returns a unique sorted set, see [base::setdiff()];
 #' `ethod='exact'` returns a sorted set with sum(x ties) minus sum(y ties);
 #' @export
 merge_setdiff <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "exact")) {
@@ -202,7 +202,7 @@ merge_symdiff <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "exac
 }
 
 #' @describeIn merge_rev returns the intersection of two sorted sets x and y
-#' Default `method='unique'` returns the sorted unique intersect, see [intersect()];
+#' Default `method='unique'` returns the sorted unique intersect, see [base::intersect()];
 #' `method='exact'` returns the intersect with the minium number of ties in either set;
 #' @export
 merge_intersect <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "exact")) {
@@ -214,7 +214,7 @@ merge_intersect <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "ex
 }
 
 #' @describeIn merge_rev returns `TRUE` for equal sorted sets and `FALSE` otherwise
-#' Default `method='unique'` compares the sets after removing ties, see [setequal()];
+#' Default `method='unique'` compares the sets after removing ties, see [base::setequal()];
 #' `method='exact'` compares the sets without removing ties;
 #' @export
 merge_setequal <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "exact")) {
@@ -226,7 +226,7 @@ merge_setequal <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "exa
 }
 
 #' @describeIn merge_rev returns logical existence of range rx in sorted set y, see
-#'   [merge_in()]
+#'   `merge_in()`
 #' @export
 merge_rangein <- function(rx, y, revx=FALSE, revy=FALSE) {
   if (!is.ri(rx)) {
@@ -239,7 +239,7 @@ merge_rangein <- function(rx, y, revx=FALSE, revy=FALSE) {
 }
 
 #' @describeIn merge_rev returns logical in-existence of range rx in sorted set y, see
-#'   [merge_notin()]
+#'   `merge_notin()`
 #' @export
 merge_rangenotin <- function(rx, y, revx=FALSE, revy=FALSE) {
   if (!is.ri(rx)) {
@@ -252,7 +252,7 @@ merge_rangenotin <- function(rx, y, revx=FALSE, revy=FALSE) {
 }
 
 #' @describeIn merge_rev returns the intersection of range rx and sorted set y, see
-#'   [merge_intersect()]
+#'   `merge_intersect()`
 #' @export
 merge_rangesect <- function(rx, y, revx=FALSE, revy=FALSE) {
   if (!is.ri(rx)) {
@@ -264,7 +264,7 @@ merge_rangesect <- function(rx, y, revx=FALSE, revy=FALSE) {
   .Call(C_R_merge_rangesect, rx, y, as.logical(revx), as.logical(revy))
 }
 
-#' @describeIn merge_rev returns range rx minus sorted set y, see [merge_setdiff()]
+#' @describeIn merge_rev returns range rx minus sorted set y, see `merge_setdiff()`
 #' @export
 merge_rangediff <- function(rx, y, revx=FALSE, revy=FALSE) {
   if (!is.ri(rx)) {

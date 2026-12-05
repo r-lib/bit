@@ -30,7 +30,7 @@ the length A bit vector with the new length
 \description{
 Query the number of bits in a \code{\link[=bit]{bit()}} vector or change the number
 of bits in a bit vector.
-Query the number of bits in a bitwhich()] vector or change the number of bits in a bit
+Query the number of bits in a \code{\link[=bitwhich]{bitwhich()}} vector or change the number of bits in a bitwhich
 vector.
 }
 \details{
