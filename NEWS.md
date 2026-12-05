@@ -28,6 +28,8 @@
 
 1. `any.bit(..., range = ...)` no longer returns `TRUE` when the final 32-bit word contains a `TRUE` bit outside `range`, #86.
 
+1. `as.bit.double()` coerces via `as.logical()` instead of `as.integer()` (matching `as.bitwhich.double()`), so non-zero fractional, large, and infinite values become `TRUE` without warning, #115.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
