@@ -28,6 +28,7 @@ SEXP R_merge_rangediff(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_);
 SEXP R_merge_rangein(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_);
 SEXP R_merge_rangenotin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_);
 SEXP R_merge_rangesect(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_);
+SEXP R_merge_rangesum(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_);
 SEXP R_merge_rev(SEXP x_);
 SEXP R_merge_setdiff(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_);
 SEXP R_merge_setequal(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_);
