@@ -14,7 +14,7 @@ test_that("repeat.time() returns proc_time and handles gcFirst, envir, and error
 
   expect_output(
     expect_error(
-      repeat.time(stop("boom"), gcFirst = FALSE, minSec = 0.01),
+      repeat.time(stop("boom"), gcFirst = FALSE, minSec = 1),
       "boom"
     ),
     "Timing stopped at:"
