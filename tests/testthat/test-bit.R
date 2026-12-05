@@ -1083,6 +1083,9 @@ test_that("[[, [[<-, [, in.bitwhich, ri(), and long bit indexing work", {
   expect_identical(in.bitwhich(c(1L, 2L), bitwhich(0L)), c(FALSE, FALSE))
   expect_identical(in.bitwhich(c(5L, 2L, 1L), c(1L, 2L)), c(FALSE, TRUE, TRUE))
   expect_identical(in.bitwhich(c(5L, 2L, 1L), c(-2L, -1L)), c(TRUE, FALSE, FALSE))
+  expect_false(in.bitwhich(1L, integer()))
+  expect_identical(in.bitwhich(1:3, integer()), c(FALSE, FALSE, FALSE))
+  expect_identical(in.bitwhich(integer(), integer()), logical())
 
   # [[.bitwhich and [[<-.bitwhich
   w <- bitwhich(5L, c(1L, 3L))
