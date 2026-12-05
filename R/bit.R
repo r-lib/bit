@@ -822,6 +822,8 @@ c.bit <- function(...) {
   offsets <- c(0L, ncum[-length(ncum)])
   x <- bit(nnew)
   for (i in seq_len(nl)) {
+    if (nold[i] == 0L)
+      next
     b <- as.bit(l[[i]])
     .Call(C_R_bit_shiftcopy, bsource_=b, btarget_=x, otarget_=offsets[i], n_=nold[i])
   }
