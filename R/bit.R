@@ -733,43 +733,43 @@ length.bitwhich <- function(x) attr(x, "maxindex")
 #' @rdname length.bit
 #' @export
 `length<-.bitwhich` <- function(x, value) {
-  if (value != length(x)) {
-    value <- as.integer(value)
-    a <- attributes(x)
-    if (value) {
-      if (is.integer(x)) {
-        oldClass(x) <- NULL
-        if (x[1] > 0) {
-          ret <- x[x <= value]
-          l <- length(ret)
-          if (l == 0)
-            ret <- copy_vector(FALSE)
-          else if (l == value)
-            ret <- copy_vector(TRUE)
-          else if (l > value %/% 2L)
-            ret <- merge_rangediff(c(-value, -1L), ret, revy=TRUE)
-        } else {
-          ret <- x[x >= -value]
-          l <- length(ret)
-          if (l == 0)
-            ret <- copy_vector(TRUE)
-          else if (l == value)
-            ret <- copy_vector(FALSE)
-          else if (value - l <= value %/% 2L)
-            ret <- merge_rangediff(c(1L, value), ret, revy=TRUE)
-          l <- value - l
-        }
-      } else if (length(x) && x) {
-        ret <- bitwhich(value, x=TRUE, poslength=value)
-        l <- value
+  value <- as.integer(value)
+  if (value == length(x))
+    return(x)
+  a <- attributes(x)
+  if (value) {
+    if (is.integer(x)) {
+      oldClass(x) <- NULL
+      if (x[1] > 0) {
+        ret <- x[x <= value]
+        l <- length(ret)
+        if (l == 0)
+          ret <- copy_vector(FALSE)
+        else if (l == value)
+          ret <- copy_vector(TRUE)
+        else if (l > value %/% 2L)
+          ret <- merge_rangediff(c(-value, -1L), ret, revy=TRUE)
       } else {
-        ret <- bitwhich(value, x=FALSE, poslength=0L)
-        l <- 0L
+        ret <- x[x >= -value]
+        l <- length(ret)
+        if (l == 0)
+          ret <- copy_vector(TRUE)
+        else if (l == value)
+          ret <- copy_vector(FALSE)
+        else if (value - l <= value %/% 2L)
+          ret <- merge_rangediff(c(1L, value), ret, revy=TRUE)
+        l <- value - l
       }
+    } else if (length(x) && x) {
+      ret <- bitwhich(value, x=TRUE, poslength=value)
+      l <- value
     } else {
-      ret <- bitwhich()
+      ret <- bitwhich(value, x=FALSE, poslength=0L)
       l <- 0L
     }
+  } else {
+    ret <- bitwhich()
+    l <- 0L
   }
   a$maxindex <- value
   a$poslength <- l
