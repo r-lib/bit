@@ -96,7 +96,7 @@
 
 1. `rlepack()` now preserves `NA` values and overflowing integer differences without losing data or causing `unique()` / `rleunpack()` to error, #122.
 
-1. `bit_sort_unique()`, `bit_unique()`, `bit_duplicated()`, `bit_anyDuplicated()`, and `bit_sumDuplicated()` validate `range_na` and bounds-check values in C instead of overflowing the bit buffer, #108.
+1. `bit_sort_unique()`, `bit_unique()`, `bit_duplicated()`, `bit_anyDuplicated()`, and `bit_sumDuplicated()` now error cleanly instead of segfaulting when `range_na` does not cover `x`, #108.
 
 ## NOTES
 
