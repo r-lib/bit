@@ -278,7 +278,7 @@ sapply(all.types, object.size)
 Now let's create all combinations of coercion:
 
 ```{r}
-all.comb <- vector('list', length(all.types)^2)
+all.comb <- vector("list", length(all.types)^2)
 all.id <- rep(NA, length(all.types)^2)
 dim(all.comb)      <- dim(all.id)      <-    c(from=length(all.types), to=length(all.types))
 dimnames(all.comb) <- dimnames(all.id) <- list(from= names(all.types), to= names(all.types))
@@ -639,7 +639,7 @@ A bit vector cannot replace a hash table for all possible kind of tasks (when it
 For `N` consecutive permuted integers this is by an order of magnitude faster than *quicksort*. For a *density* $d=N/(max-min) \ge 1$ this sort beats quicksort, but for $d << 1$ the bit vector becomes too large relative to `N` and hence quicksort is faster. `bit_sort_unique` implements a hybrid algorithm automatically choosing the faster of both, hence for integers the following gives identical results
 
 ```{r}
-x <- sample(9, 9, TRUE)
+x <- sample.int(9, 9, TRUE)
 unique(sort(x))
 sort(unique(x))
 bit_sort_unique(x)
@@ -659,7 +659,7 @@ quicksort   << bitsort        << countsort
 ```
 
 ```{r}
-x <- sample(9, 9, TRUE)
+x <- sample.int(9, 9, TRUE)
 sort(x)
 bit_sort(x)
 ```
@@ -690,7 +690,7 @@ Note further, that the `merge_*` and `merge_range*` functions have no special tr
 The unary `merge_unique` function transforms a sorted set into a unique sorted set:
 
 ```{r}
-x = sample(12)
+x = sample.int(12)
 bit_sort(x)
 merge_unique(bit_sort(x))
 bit_sort_unique(x)
@@ -779,7 +779,7 @@ Compare this to `merge_rangesect` above. `merge_rangein` is useful in the contex
 The functions `merge_first` and `merge_last` give first and last element of a sorted set. By default that is *min* and *max*, however these functions also have an `revx` argument. There are also functions that deliver the first resp. last elements *of* a certain range that are *in* or *not in* a certain set.
 
 ```{r}
-x <- bit_sort(sample(1000, 10))
+x <- bit_sort(sample.int(1000, 10))
 merge_first(x)
 merge_last(x)
 merge_firstnotin(c(300L, 600L), x)

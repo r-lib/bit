@@ -102,8 +102,8 @@ patrick::with_parameters_test_that(
   "reversed merging is OK (without NAs):",
   {
     withr::with_seed(i, {
-      x <- sort.int(sample(9L, replace = TRUE), na.last = FALSE, method = "quick")
-      y <- sort.int(sample(9L, replace = TRUE), na.last = FALSE, method = "quick")
+      x <- sort.int(sample.int(9L, replace = TRUE), na.last = FALSE, method = "quick")
+      y <- sort.int(sample.int(9L, replace = TRUE), na.last = FALSE, method = "quick")
     })
     rx <- if (revx) rev(-x) else x
     ry <- if (revy) rev(-y) else y

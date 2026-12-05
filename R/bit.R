@@ -799,14 +799,12 @@ length.bitwhich <- function(x) attr(x, "maxindex")
 #' @export
 c.booltype <- function(...) {
   l <- list(...)
-  bt <- sapply(l, booltype)
-  # Temporary workaround: sapply() strips the ordered factor class
-  class(bt) <- c("ordered", "factor")
-  bt <- max(booltypes[["logical"]], min(bt, booltypes[["bitwhich"]]))
-  bt <- as.character(bt)
+  bt <- vapply(l, booltype, integer(1L))
+  bt <- max(as.integer(booltypes[["logical"]]), min(bt, as.integer(booltypes[["bitwhich"]])))
+  bt <- levels(booltypes)[[bt]]
   f <- list(logical=as.logical, bit=as.bit, bitwhich=as.bitwhich, which=as.which)[[bt]]
   l <- lapply(l, f)
-  do.call(switch(bt, logical="c", bit="c.bit", bitwhich="c.bitwhich"),  l)
+  do.call(switch(bt, logical=c, bit=c.bit, bitwhich=c.bitwhich),  l)
 }
 
 #' @rdname c.booltype
@@ -2739,27 +2737,27 @@ replace_bitwhich_scalar <- function(x, i, value, nx, y) {
     # object maintains exclusions
     res <- if (value) {
       if (i[1] < 0) {
-        merge_intersect(x, i, method='exact')
+        merge_intersect(x, i, method="exact")
       } else {
-        merge_setdiff(x, i, revy=TRUE, method='exact')
+        merge_setdiff(x, i, revy=TRUE, method="exact")
       }
     } else if (i[1] < 0) {
-      merge_setdiff(i, x, revx=TRUE, revy=TRUE, method='exact')
+      merge_setdiff(i, x, revx=TRUE, revy=TRUE, method="exact")
     } else {
-      merge_union(x, i, revy=TRUE, method='exact')
+      merge_union(x, i, revy=TRUE, method="exact")
     }
   } else {
     # object maintains inclusions
     res <- if (value) {
       if (i[1] < 0) {
-        merge_setdiff(i, x, revy=TRUE, method='exact')
+        merge_setdiff(i, x, revy=TRUE, method="exact")
       } else {
-        merge_union(x, i, method='exact')
+        merge_union(x, i, method="exact")
       }
     } else if (i[1] < 0) {
-      merge_intersect(x, i, revy=TRUE, method='exact')
+      merge_intersect(x, i, revy=TRUE, method="exact")
     } else {
-      merge_setdiff(x, i, method='exact')
+      merge_setdiff(x, i, method="exact")
     }
   }
   bitwhich(nx, res, xempty=value, is.unsorted=FALSE, has.dup=FALSE)
@@ -2793,7 +2791,6 @@ ri <- function(from, to=NULL, maxindex=NA) {
   } else {
     x <- as.integer(c(from, to, maxindex))
   }
-  maxindex = maxindex
   if (length(x) != 3)
     stop("range must have exactly three elements")
   if (x[[1]] < 1L)

@@ -75,8 +75,8 @@ patrick::with_parameters_test_that(
     ascending_dup_start = list(x = c(1L, 1L, 1:20)),
     ascending_dup_mid = list(x = c(1:20, 20L, 20L, 21:40)),
     descending_dup = list(x = rep(5:1, each = 5L)),
-    permutation = list(x = sample(100L)),
-    uniform_draws = list(x = sample(100L, 100L, TRUE)),
-    heavy_duplicates = list(x = sample(10L, 100L, TRUE))
+    permutation = list(x = sample.int(100L)),
+    uniform_draws = list(x = sample.int(100L, 100L, TRUE)),
+    heavy_duplicates = list(x = sample.int(10L, 100L, TRUE))
   )
 )
