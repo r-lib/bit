@@ -1372,23 +1372,30 @@ as.bitwhich.bit <- function(x, range=NULL, poslength=NULL, ...) {
     range <- c(1L, maxindex)
   } else {
     range <- as.integer(range[1:2])
-    if (range[1] < 1L || range[2] > maxindex)
+    if (anyNA(range) || range[1L] < 1L || range[2L] > maxindex || range[1L] > range[2L])
       stop("illegal range")
   }
-  if (is.null(poslength))
+  range_len <- range[2L] - range[1L] + 1L
+  if (is.null(poslength)) {
     poslength <- sum(x, range=range, na.rm=TRUE)
-  else
-    if (poslength > maxindex)
-      stop("poslength > maxindex")
-  if (poslength == 0)
+  } else if (is.na(poslength) || poslength < 0L) {
+    stop("wrong poslength")
+  } else if (poslength > maxindex) {
+    stop("poslength > maxindex")
+  }
+  if (poslength == 0L) {
     bitwhich(maxindex, FALSE, poslength=poslength)
-  else if (poslength == maxindex)
+  } else if (poslength == maxindex) {
     bitwhich(maxindex, TRUE, poslength=poslength)
-  else if (poslength > maxindex %/% 2L) {
-    bitwhich(maxindex,
-      .Call(C_R_bit_which, x, maxindex - poslength, range=range, negative=TRUE),
-      poslength=poslength
-    )
+  } else if (poslength > maxindex %/% 2L) {
+    neg <- .Call(C_R_bit_which, x, range_len - poslength, range=range, negative=TRUE)
+    if (range[2L] < maxindex) {
+      neg <- c((-maxindex):(-range[2L] - 1L), neg)
+    }
+    if (range[1L] > 1L) {
+      neg <- c(neg, (-range[1L] + 1L):(-1L))
+    }
+    bitwhich(maxindex, neg, poslength=poslength)
   } else {
     bitwhich(maxindex,
       .Call(C_R_bit_which, x, poslength, range=range, negative=FALSE),

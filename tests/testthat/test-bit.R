@@ -1264,7 +1264,6 @@ patrick::with_parameters_test_that(
     multi_word_inside_tail = list(n = 80L, true_pos = 68L, range = c(5L, 70L))
   )
 )
-
 test_that("[[<-.bitwhich preserves maxindex and poslength on extension (#102)", {
   # Extending all-FALSE bitwhich with TRUE must preserve grown maxindex
   xf <- bitwhich(5L, FALSE)
@@ -1299,4 +1298,35 @@ test_that("[[<-.bitwhich preserves maxindex and poslength on extension (#102)", 
   expect_warning(x0t[[100L]] <- TRUE, "increasing length of bitwhich")
   expect_length(x0t, 100L)
   expect_identical(as.integer(as.which(as.bit(x0t))), 100L)
+})
+
+test_that("as.bitwhich.bit() handles range= and validates poslength= (#107)", {
+  b10 <- as.bit(rep(TRUE, 10L))
+  for (rng in list(c(1L, 8L), c(1L, 6L), c(3L, 10L), c(2L, 8L), c(1L, 5L))) {
+    expected <- as.bitwhich(as.which(b10, range = rng))
+    expect_identical(as.bitwhich(b10, range = rng), expected)
+  }
+
+  b10_hole <- as.bit(c(TRUE, TRUE, FALSE, rep(TRUE, 7L)))
+  expect_identical(
+    as.bitwhich(b10_hole, range = c(2L, 8L)),
+    as.bitwhich(as.which(b10_hole, range = c(2L, 8L)))
+  )
+
+  b80 <- !bit(80L)
+  b80[c(10L, 40L, 65L)] <- FALSE
+  expect_identical(
+    as.bitwhich(b80, range = c(5L, 70L)),
+    as.bitwhich(as.which(b80, range = c(5L, 70L)))
+  )
+
+  expect_error(as.bitwhich(b10, range = c(6L, 2L)), "illegal range")
+  expect_error(as.bitwhich(b10, range = c(NA_integer_, 6L)), "illegal range")
+
+  expect_error(as.bitwhich(as.bit(rep(TRUE, 10000L)), poslength = 1L), "wrong poslength")
+  expect_error(as.bitwhich(as.bit(rep(FALSE, 10000L)), poslength = 9999L), "wrong poslength")
+  expect_error(as.bitwhich(as.bit(c(TRUE, FALSE, FALSE, FALSE)), poslength = 2L), "wrong poslength")
+  expect_error(as.bitwhich(b10, range = c(1L, 8L), poslength = 9L), "wrong poslength")
+  expect_error(as.bitwhich(b10, poslength = -1L), "wrong poslength")
+  expect_error(as.bitwhich(b10, poslength = NA_integer_), "wrong poslength")
 })
