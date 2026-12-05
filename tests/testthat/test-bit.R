@@ -804,6 +804,21 @@ test_that("length<-.bit, length<-.bitwhich, c(), rev(), and rep() cover edge cas
   length(w) <- 0L
   expect_identical(w, bitwhich(0L))
 
+  # Setting length(w) to its current length is a no-op across all representations (#118)
+  for (orig in list(
+    bitwhich(0L),
+    bitwhich(10L, FALSE),
+    bitwhich(10L, TRUE),
+    bitwhich(10L, c(2L, 5L)),
+    bitwhich(10L, -(2:1))
+  )) {
+    w_same <- orig
+    length(w_same) <- length(orig)
+    expect_identical(w_same, orig)
+    length(w_same) <- as.double(length(orig))
+    expect_identical(w_same, orig)
+  }
+
   # Single-argument c.bitwhich() and long c.bit() concatenation
   w1 <- bitwhich(5L, 1:2)
   expect_identical(c(w1), w1)
