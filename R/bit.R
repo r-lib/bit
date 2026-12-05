@@ -396,7 +396,7 @@ print.bitwhich <- function(x, ...) {
 #'   [`hi`][ff::hi] later
 #' @seealso [booltype()], [is.booltype()], [as.booltype()]
 #' @export
-booltypes <- c("nobool", "logical", "bit", "bitwhich", "which", "ri")
+booltypes <- c("nobool", "logical", "bit", "bitwhich", "which", "hi", "ri")
 booltypes <- ordered(booltypes, levels=booltypes)
 names(booltypes) <- booltypes
 

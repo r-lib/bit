@@ -30,6 +30,9 @@ h <- ff::hi(1L, 5L, maxindex = 10L)
 stopifnot(exprs = {
   is.hi(h)
   !is.hi(1:5)
+  identical(booltype(h), booltypes[["hi"]])
+  identical(as.character(booltype(h)), "hi")
+  identical(booltype(ff::as.hi(as.bit(c(FALSE, TRUE, TRUE)))), booltypes[["hi"]])
 })
 
 x <- c(3L, 1L, 2L, 1L)

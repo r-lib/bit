@@ -714,6 +714,12 @@ test_that("booltype(), is.booltype(), as.ri(), maxindex(), and poslength() work 
   expect_identical(booltype(1L), setNames(booltypes[["nobool"]], "integer"))
   expect_identical(booltype(1), setNames(booltypes[["nobool"]], "double"))
 
+  h_mock <- list()
+  class(h_mock) <- "hi"
+  expect_true(is.hi(h_mock))
+  expect_identical(booltype(h_mock), booltypes[["hi"]])
+  expect_identical(as.character(booltype(h_mock)), "hi")
+
   expect_true(is.booltype(TRUE))
   expect_true(is.booltype(bit(2L)))
   expect_true(is.booltype(bitwhich(2L)))
@@ -1191,3 +1197,10 @@ patrick::with_parameters_test_that(
     multi_word_inside_tail = list(n = 80L, true_pos = 68L, range = c(5L, 70L))
   )
 )
+
+test_that("booltype() recognizes ff::as.hi() objects (#120)", {
+  skip_if_not_installed("ff")
+  h <- ff::as.hi(as.bit(c(FALSE, TRUE, FALSE, TRUE)))
+  expect_identical(booltype(h), booltypes[["hi"]])
+  expect_identical(as.character(booltype(h)), "hi")
+})
