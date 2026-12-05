@@ -78,7 +78,7 @@
 
 1. Binary logical operators (`&`, `|`, `==`, `!=`, `xor`) on matching `bit` or `bitwhich` operands are substantially faster.
 
-1. `bit_sort()` sparse fallbacks now delegate to `sort.int(..., method = "radix")`, improving performance and avoiding `.Random.seed` mutation.
+1. `bit_sort()` is faster on sparse inputs and no longer mutates `.Random.seed` on those inputs.
 
 # bit 4.6.0
 
