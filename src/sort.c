@@ -5,6 +5,8 @@
 # Provided 'as is', use at your own risk
 */
 
+#include <limits.h>
+#include <stdint.h>
 #include <string.h>
 
 #include <R.h>
@@ -108,9 +110,7 @@ void int_quicksort3(int *x, int l, int r) {
   int_quicksort3(x, i, r);
 }
 
-static void int_countsort(int *x, int *count, const int *range, int l, int r) {
-  int offset = range[0];
-  int nrange = range[1] - offset + 1;
+static void int_countsort(int *x, int *count, int offset, int nrange, int l, int r) {
   memset(count, 0, (size_t) nrange * sizeof(*count));
   for (int i = l; i <= r; i++)
     count[x[i] - offset]++;
@@ -133,15 +133,21 @@ static void int_countsort(int *x, int *count, const int *range, int l, int r) {
 //   -- the first two range elements are ignored
 
 SEXP R_int_countsort(SEXP x_, SEXP range_, SEXP na_last_) {
+  const int *range = INTEGER_RO(range_);
+  int r0 = range[0];
+  int r1 = range[1];
+  int n_na = range[2];
+  int64_t nrange = (int64_t) r1 - (int64_t) r0 + 1;
+  if (nrange <= 0 || nrange > INT_MAX)
+    error("range too large for countsort");
+  int na_last = asLogical(na_last_);
+  int *count = (int *) R_alloc((size_t) nrange, sizeof(int));
   int *x = INTEGER(x_);
   int n = LENGTH(x_);
-  const int *range = INTEGER_RO(range_);
-  int na_last = asLogical(na_last_);
-  int *count = (int *) R_alloc(range[1] - range[0] + 1, sizeof(int));
   if (na_last == FALSE) {
-    int_countsort(x, count, range, range[2], n - 1);    // skipping over number of NAs
+    int_countsort(x, count, r0, (int) nrange, n_na, n - 1);    // skipping over number of NAs
   } else {
-    int_countsort(x, count, range, 0, n - 1 - range[2]); // limiting for number of NAs at the end
+    int_countsort(x, count, r0, (int) nrange, 0, n - 1 - n_na); // limiting for number of NAs at the end
   }
   return x_;
 }

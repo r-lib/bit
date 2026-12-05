@@ -536,3 +536,11 @@ patrick::with_parameters_test_that(
   },
   .cases = expand.grid(x_na = c(FALSE, TRUE), y_na = c(FALSE, TRUE))
 )
+
+test_that("countsort() guards against range overflow without signed UB (#125)", {
+  expect_error(countsort(c(2147483647L, 0L)), "range too large")
+  expect_error(countsort(c(0L, -2147483647L)), "range too large")
+  expect_error(countsort(c(2147483647L, -2147483647L)), "range too large")
+  expect_identical(countsort(c(2147483647L, 2147483646L)), c(2147483646L, 2147483647L))
+  expect_identical(countsort(c(-2147483646L, -2147483647L)), c(-2147483647L, -2147483646L))
+})
