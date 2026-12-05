@@ -969,6 +969,87 @@ test_that("summaries handle range arguments, anyNA, which, nobool, and multi-wor
   )
 })
 
+test_that("which summaries match bit/logical across empty, single, multi, and range cases", {
+  cases <- list(
+    empty = logical(),
+    single_false = FALSE,
+    single_true = TRUE,
+    all_false = rep(FALSE, 10L),
+    all_true = rep(TRUE, 10L),
+    sparse = c(FALSE, TRUE, FALSE, FALSE, TRUE, TRUE, FALSE, TRUE, FALSE, FALSE)
+  )
+  for (l in cases) {
+    w <- as.which(l)
+    b <- as.bit(l)
+    expect_identical(all(w), all(b))
+    expect_identical(any(w), any(b))
+    expect_identical(anyNA(w), anyNA(b))
+    expect_identical(sum(w), sum(b))
+    expect_identical(min(w), min(b))
+    expect_identical(max(w), max(b))
+    expect_identical(range(w), range(b))
+    expect_identical(summary(w), summary(b))
+  }
+
+  # Range subsets covering empty, disjoint (below/between/above), partial, full, and ri()
+  l <- c(FALSE, TRUE, FALSE, FALSE, TRUE, TRUE, FALSE, TRUE, FALSE, FALSE)
+  w <- as.which(l)
+  b <- as.bit(l)
+  ranges <- list(
+    c(1L, 1L),
+    c(1L, 10L),
+    c(2L, 2L),
+    c(3L, 4L),
+    c(5L, 6L),
+    c(5L, 8L),
+    c(9L, 10L),
+    ri(2L, 8L, 10L)
+  )
+  for (rng in ranges) {
+    expect_identical(all(w, range = rng), all(b, range = rng))
+    expect_identical(any(w, range = rng), any(b, range = rng))
+    expect_identical(sum(w, range = rng), sum(b, range = rng))
+    expect_identical(min(w, range = rng), min(b, range = rng))
+    expect_identical(max(w, range = rng), max(b, range = rng))
+    expect_identical(range(w, range = rng), range(b, range = rng))
+    expect_identical(summary(w, range = rng), summary(b, range = rng))
+  }
+
+  # Empty range (lo > hi) and illegal ranges
+  expect_true(all(w, range = c(4L, 3L)))
+  expect_false(any(w, range = c(4L, 3L)))
+  expect_identical(sum(w, range = c(4L, 3L)), 0L)
+  expect_identical(min(w, range = c(4L, 3L)), NA_integer_)
+  expect_identical(max(w, range = c(4L, 3L)), NA_integer_)
+  expect_identical(range(w, range = c(4L, 3L)), c(NA_integer_, NA_integer_))
+  expect_identical(
+    summary(w, range = c(4L, 3L)),
+    c(`FALSE` = 0L, `TRUE` = 0L, Min. = NA_integer_, Max. = NA_integer_)
+  )
+  expect_error(sum(w, range = c(0L, 5L)), "illegal range")
+  expect_error(sum(w, range = c(1L, 11L)), "illegal range")
+
+  # Very large sparse maxindex works without materializing dense bit(1e8)
+  w_huge <- as.which(c(5L, 100L, 50000000L), maxindex = 100000000L)
+  expect_false(all(w_huge))
+  expect_true(any(w_huge))
+  expect_false(anyNA(w_huge))
+  expect_identical(sum(w_huge), 3L)
+  expect_identical(min(w_huge), 5L)
+  expect_identical(max(w_huge), 50000000L)
+  expect_identical(range(w_huge), c(5L, 50000000L))
+  expect_identical(
+    summary(w_huge),
+    c(`FALSE` = 99999997L, `TRUE` = 3L, Min. = 5L, Max. = 50000000L)
+  )
+  expect_identical(sum(w_huge, range = c(10L, 1000L)), 1L)
+  expect_identical(range(w_huge, range = c(10L, 60000000L)), c(100L, 50000000L))
+  expect_identical(
+    summary(w_huge, range = c(10L, 1000L)),
+    c(`FALSE` = 990L, `TRUE` = 1L, Min. = 100L, Max. = 100L)
+  )
+})
+
 patrick::with_parameters_test_that(
   "bit summaries reject illegal range:",
   {
