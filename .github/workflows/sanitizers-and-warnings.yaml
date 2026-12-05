@@ -1,0 +1,106 @@
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+name: sanitizers-and-warnings.yaml
+
+permissions: read-all
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  strict-warnings:
+    runs-on: ubuntu-latest
+    name: strict-warnings (${{ matrix.cc }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cc: gcc
+            extra_flags: '-Wno-cast-function-type'
+          - cc: clang
+            extra_flags: '-Wno-unknown-warning-option -Wno-cast-function-type -Wno-cast-function-type-mismatch'
+
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - name: Compile C sources with strict warnings (-Werror)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v "${{ matrix.cc }}" >/dev/null 2>&1; then
+            sudo apt-get -qq update
+            sudo apt-get install -y --no-install-recommends "${{ matrix.cc }}"
+          fi
+          R_INC="$(Rscript -e 'cat(R.home("include"))')"
+          for f in src/*.c; do
+            echo "Checking $f with ${{ matrix.cc }}..."
+            ${{ matrix.cc }} -isystem "$R_INC" -fPIC -O2 \
+              -Wall -Wextra -Wpedantic -Wstrict-prototypes -Wold-style-definition \
+              -Wshadow -Wconversion ${{ matrix.extra_flags }} -Werror \
+              -c "$f" -o /tmp/bit-check.o
+          done
+          rm -f /tmp/bit-check.o
+
+  sanitizers:
+    runs-on: ubuntu-latest
+    name: clang-asan / ubsan
+    container:
+      image: ghcr.io/r-hub/containers/clang-asan:latest
+    env:
+      ASAN_OPTIONS: 'detect_leaks=0'
+      _R_CHECK_FORCE_SUGGESTS_: 'false'
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install test dependencies
+        shell: bash
+        run: |
+          Rscript -e '
+            repos <- getOption("repos")
+            if (is.null(repos) || identical(unname(repos["CRAN"]), "@CRAN@")) {
+              repos <- c(CRAN = "https://cloud.r-project.org")
+            }
+            install.packages(
+              c("testthat", "patrick", "withr", "bit64", "ff"),
+              repos = repos,
+              Ncpus = max(1L, parallel::detectCores(), na.rm = TRUE)
+            )
+          '
+
+      - name: Build and check package under ASan + UBSan
+        shell: bash
+        env:
+          ASAN_OPTIONS: 'detect_leaks=0:halt_on_error=1'
+          UBSAN_OPTIONS: 'print_stacktrace=1:halt_on_error=1'
+        run: |
+          set -euo pipefail
+          R CMD build --no-build-vignettes --no-manual .
+          R CMD check --no-manual --no-build-vignettes --no-vignettes bit_*.tar.gz
+          if grep -rnE 'runtime error:|AddressSanitizer|UndefinedBehaviorSanitizer' bit.Rcheck/; then
+            echo "Sanitizer errors detected in check output!" >&2
+            exit 1
+          fi
+
+      - name: Show check logs on failure
+        if: failure()
+        shell: bash
+        run: |
+          cat bit.Rcheck/00install.out || true
+          cat bit.Rcheck/00check.log || true
+          find bit.Rcheck -name '*.Rout*' -exec head -n 200 '{}' + || true

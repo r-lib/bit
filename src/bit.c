@@ -2721,8 +2721,8 @@ SEXP R_bit_as_hi(SEXP b_, SEXP range_, SEXP offset_)
       i.e. in some cases we miss the rle abort and use rle although simple positions would cost less RAM
       */
       st.n2 = n / 3;
-      st.val = (int *) R_alloc(st.n2, sizeof(int));
-      st.len = (int *) R_alloc(st.n2, sizeof(int));
+      st.val = (int *) R_alloc((size_t) st.n2, sizeof(int));
+      st.len = (int *) R_alloc((size_t) st.n2, sizeof(int));
 
       i = first + st.ld;
       k = (i + 1) % BITS;
