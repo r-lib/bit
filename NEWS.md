@@ -68,6 +68,8 @@
 
 1. `vecseq()` handles `y = NULL`, empty inputs, `NA`s, `.Machine$integer.max` endpoints, and overflowing output lengths without segfaulting, #99.
 
+1. `bitwhich()` returns an all-`FALSE` `bitwhich` when integer positions contain only zeros (such as `bitwhich(10L, 0L)`), #119.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
