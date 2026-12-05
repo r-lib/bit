@@ -16,7 +16,7 @@
 \item{...}{\code{\link[=booltype]{booltype()}} vectors}
 }
 \value{
-a vector with the lowest input \code{\link[=booltype]{booltype()}} (but not lower than\code{\link[=logical]{logical()}})
+a vector with the lowest input \code{\link[=booltype]{booltype()}} (but not lower than \code{\link[=logical]{logical()}})
 }
 \description{
 Creating new boolean vectors by concatenating boolean vectors
@@ -32,7 +32,7 @@ Creating new boolean vectors by concatenating boolean vectors
 
 }
 \seealso{
-\code{\link[=c]{c()}}, \code{\link[=bit]{bit()}} , \code{\link[=bitwhich]{bitwhich()}},  , \code{\link[=which]{which()}}
+\code{\link[=c]{c()}}, \code{\link[=bit]{bit()}}, \code{\link[=bitwhich]{bitwhich()}}, \code{\link[=which]{which()}}
 }
 \author{
 Jens Oehlschlägel

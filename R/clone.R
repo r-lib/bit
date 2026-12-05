@@ -1,6 +1,6 @@
 # clone utilities for bit,bit64,ff
 # (c) 2014 Jens Oehlschlägel
-# Licence: GPL2
+# License: GPL-2 | GPL-3
 # Provided 'as is', use at your own risk
 # Created: 2014-03-02
 
@@ -15,11 +15,11 @@
 #' `still.identical` returns TRUE if the two atomic arguments still
 #' point to the same memory.
 #'
-#' @param x `x` an R object
+#' @param x an R object
 #' @param ... further arguments to the generic
 #' @return an object that is a deep copy of x
 #' @author Jens Oehlschlägel
-#' @seealso `clone.ff`, [copy_vector()]
+#' @seealso [ff::clone.ff()], [copy_vector()], [still.identical()]
 #' @keywords IO data
 #' @examples
 #'

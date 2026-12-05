@@ -17,7 +17,7 @@ bitwhich(
 \item{maxindex}{length of the vector}
 
 \item{x}{Information about which positions are \code{FALSE} or \code{TRUE}: either \code{logical()} or
-\code{TRUE} or \code{FALSE} or a integer vector of positive or of negative subscripts.}
+\code{TRUE} or \code{FALSE} or an integer vector of positive or of negative subscripts.}
 
 \item{xempty}{what to assume about parameter \code{x} if \code{x=integer(0)}, typically \code{TRUE}
 or \code{FALSE}.}

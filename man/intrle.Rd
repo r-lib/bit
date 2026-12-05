@@ -28,7 +28,7 @@ undefined)
 }
 }
 \description{
-These C-coded utilitites speed up index preprocessing considerably.
+These C-coded utilities speed up index preprocessing considerably.
 }
 \details{
 \code{intrle} is by factor 50 faster and needs less RAM (2x its input
@@ -39,12 +39,12 @@ factor of 3 or better.
 
 \code{intisasc} is a faster version of \code{\link[=is.unsorted]{is.unsorted()}}: it checks whether \code{x} is sorted.
 
-\code{intisdesc} checks for being sorted descending and by default default assumes that the
+\code{intisdesc} checks for being sorted descending and by default assumes that the
 input \code{x} contains no NAs.
 
 \code{na.method="none"} treats \code{NAs} (the smallest integer) like every other integer and
-hence returns either \code{TRUE} or \code{FALSE} \code{na.method="break"} checks for \code{NAs} and
-returns either \code{NA} as soon as  \code{NA} is encountered. \code{na.method="skip"} checks for
+hence returns either \code{TRUE} or \code{FALSE}. \code{na.method="break"} checks for \code{NAs} and
+returns \code{NA} as soon as \code{NA} is encountered. \code{na.method="skip"} checks for
 \code{NAs} and skips over them, hence decides the return value only on the basis of
 non-NA values.
 }
@@ -71,7 +71,7 @@ non-NA values.
 }
 \seealso{
 \code{\link[ff:hi]{ff::hi()}}, \code{\link[=rle]{rle()}}, \code{\link[=is.unsorted]{is.unsorted()}},
-\code{\link[ff:is.sorted]{ff::is.sorted.default()}}
+\code{\link[ff:is.sorted.default]{ff::is.sorted.default()}}
 }
 \author{
 Jens Oehlschlägel

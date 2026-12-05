@@ -286,7 +286,7 @@ for (i in seq_along(all.types)) {
   for (j in seq_along(all.as)) {
     # coerce all types to all types (FROM -> TO)
     all.comb[[i, j]] <- all.as[[j]](all.types[[i]])
-    # and test whether coercing back to the FROM type gives the orginal object
+    # and test whether coercing back to the FROM type gives the original object
     all.id[i, j] <- identical(all.as[[i]](all.comb[[i, j]]),  all.types[[i]])
   }
 }
@@ -385,7 +385,7 @@ rep(b, length.out=6)
 
 ### Aggregation methods for `booltype`
 
-The usual logical aggregation functions `length`, `all`, `any` and `anyNA` work as expected. Note the exception that `length(which)` does not give the length of the Boolean vector but the length of the vector of positive integers (like the result of function `which`). `sum` gives the number of `TRUE` for all Boolean types. For the `booltype > 1` `min` gives the first position of a `TRUE` (i.e. `which.max`), `max` gives the last position of a `TRUE`, `range` gives both, the range at which we find `TRUE`, and finally `summary` gives the the counts of `FALSE` and `TRUE` as well as `min` and `max`. For example
+The usual logical aggregation functions `length`, `all`, `any` and `anyNA` work as expected. Note the exception that `length(which)` does not give the length of the Boolean vector but the length of the vector of positive integers (like the result of function `which`). `sum` gives the number of `TRUE` for all Boolean types. For the `booltype > 1` `min` gives the first position of a `TRUE` (i.e. `which.max`), `max` gives the last position of a `TRUE`, `range` gives both, the range at which we find `TRUE`, and finally `summary` gives the counts of `FALSE` and `TRUE` as well as `min` and `max`. For example
 
 ```{r}
 l <- c(NA, NA, FALSE, TRUE, TRUE)
@@ -410,7 +410,7 @@ min(c(FALSE, TRUE))
 min.booltype(c(FALSE, TRUE))
 ```
 
-Except for `length` and `anyNA` the aggregation functions support an optional argument `range` which restricts evaluation the specified range of the Boolean vector. This is useful in the context of *chunked processing*. For example analyzing the first 30\% of a million Booleans
+Except for `length` and `anyNA` the aggregation functions support an optional argument `range` which restricts evaluation to the specified range of the Boolean vector. This is useful in the context of *chunked processing*. For example analyzing the first 30\% of a million Booleans
 
 ```{r}
 b <- as.bit(sample(c(FALSE, TRUE), 1e6, TRUE))
@@ -488,7 +488,7 @@ Furthermore there are very fast methods for sorting integers (unique or keeping 
 
 ### Methods using random access to bit vectors
 
-Set operations using hash tables incur costs for populating and querying the hash table: this is random access cost to a relative large table. In order to avoid *hash collisions* hash tables need more elements than those being hashed, typically `2*N` for `N` elements. That is hashing `N` integer elements using a int32 hash function costs *random access* to `64*N` bits of memory. If the `N` elements are within a range of `N` values, it is much (by factor 64) cheaper to register them in a bit-vector of `N` bits. The `bit_*` functions first determine the range of the values (and count of `NA`), and then use an appropriately sized bit vector. Like the original R functions the `bit_*` functions keep the original order of values (although some implementations could be faster by delivering an undefined order). If `N` is small relative to the range of the values the `bit_*` fall back to the standard R functions using hash tables. Where the `bit_*` functions return Boolean vectors they do so by default as `bit` vectors, but but you can give a different coercion function as argument `retFUN`.
+Set operations using hash tables incur costs for populating and querying the hash table: this is random access cost to a relative large table. In order to avoid *hash collisions* hash tables need more elements than those being hashed, typically `2*N` for `N` elements. That is hashing `N` integer elements using a int32 hash function costs *random access* to `64*N` bits of memory. If the `N` elements are within a range of `N` values, it is much (by factor 64) cheaper to register them in a bit-vector of `N` bits. The `bit_*` functions first determine the range of the values (and count of `NA`), and then use an appropriately sized bit vector. Like the original R functions the `bit_*` functions keep the original order of values (although some implementations could be faster by delivering an undefined order). If `N` is small relative to the range of the values the `bit_*` fall back to the standard R functions using hash tables. Where the `bit_*` functions return Boolean vectors they do so by default as `bit` vectors, but you can give a different coercion function as argument `retFUN`.
 
 Bit vectors cannot communicate positions, hence cannot replace `match`, however they can replace the `%in%` operator:
 
@@ -535,7 +535,7 @@ bit_unique(x, na.rm=FALSE)
 bit_unique(x, na.rm=TRUE)
 ```
 
-The `bit_union` function build a bit vector spanning the united range of both input sets and filters all unites duplicates:
+The `bit_union` function builds a bit vector spanning the united range of both input sets and filters all duplicates:
 
 ```{r}
 x <- c(NA, NA, 1L, 1L, 3L)
@@ -609,7 +609,7 @@ bit_rangediff(c(1L, 9L), -7L, revy=TRUE)
 
 ---
 
-Functions `bit_anyDuplicated` is a faster version of `anyDuplicated`
+Function `bit_anyDuplicated` is a faster version of `anyDuplicated`
 
 ```{r, echo=3:7}
 # TODO(r-lib/lintr#773): nolint as a chunk option.
@@ -651,7 +651,7 @@ What if duplicates shall be kept?
 - B: sort the rest
 - merge A and B
 
-The crucial question is how to sort the rest? Recursively using a bit-vector can again be faster than quicksort, however it is non-trivial to determine an optimal recursion-depth before falling back to quicksort. Hence a safe bet is using the bit vector only once and sort the rest via quicksort, let's call that `bitsort`. Again, using `bitsort` is fast only at medium density in the data range. For low density quicksort is faster. For high density (duplicates) another synthetic sort is faster: *counting sort*. `bit_sort` implements a *sandwhich sort* algorithm which given density uses `bitsort` between two complementing algorithms:
+The crucial question is how to sort the rest? Recursively using a bit-vector can again be faster than quicksort, however it is non-trivial to determine an optimal recursion-depth before falling back to quicksort. Hence a safe bet is using the bit vector only once and sort the rest via quicksort, let's call that `bitsort`. Again, using `bitsort` is fast only at medium density in the data range. For low density quicksort is faster. For high density (duplicates) another synthetic sort is faster: *counting sort*. `bit_sort` implements a *sandwich sort* algorithm which given density uses `bitsort` between two complementing algorithms:
 
 ```
 low density    medium density    high density
@@ -670,7 +670,7 @@ Both, `bit_sort_unique` and `bit_sort` can sort *decreasing*, however, currently
 
 ### Methods for sets of sorted integers
 
-Efficient handling of sorted sets is backbone of class `bitwhich`. The `merge_*` and `merge_range*` integer functions expect sorted input (non-decreasing sets or increasing ranges) and return sorted sets (some return Boolean vectors or scalars). Exploiting the sortedness makes them even faster than the `bit_` functions. Many of them have `revx` or `revy` arguments, which reverse the scanning direction of an input vector *and* the  interpreted *sign* of its elements, hence we can change signs of input vectors in an order-preserving way and without any extra pass over the data. By default these functions return *unique* sets which have each element not more than once. However, the *binary* `merge_*` functions have a `method="exact"` which in both sets treats consecutive occurrences of the same value as different. With `method="exact"` for example `merge_setdiff` behaves as if counting the values in the first set and subtraction the respective counts of the second set (and capping the lower end at zero). Assuming positive integers and equal `tabulate(, nbins=)` with `method="exact"` the following is identical:
+Efficient handling of sorted sets is backbone of class `bitwhich`. The `merge_*` and `merge_range*` integer functions expect sorted input (non-decreasing sets or increasing ranges) and return sorted sets (some return Boolean vectors or scalars). Exploiting the sortedness makes them even faster than the `bit_` functions. Many of them have `revx` or `revy` arguments, which reverse the scanning direction of an input vector *and* the  interpreted *sign* of its elements, hence we can change signs of input vectors in an order-preserving way and without any extra pass over the data. By default these functions return *unique* sets which have each element not more than once. However, the *binary* `merge_*` functions have a `method="exact"` which in both sets treats consecutive occurrences of the same value as different. With `method="exact"` for example `merge_setdiff` behaves as if counting the values in the first set and subtracting the respective counts of the second set (and capping the lower end at zero). Assuming positive integers and equal `tabulate(, nbins=)` with `method="exact"` the following is identical:
 
 |merging then counting            |counting then combining             |
 |:--------------------------------|:-----------------------------------|
@@ -683,11 +683,11 @@ Efficient handling of sorted sets is backbone of class `bitwhich`. The `merge_*`
 
 Note further that `method="exact"` delivers *unique* output if the input is unique, and in this case works faster than `method="unique"`.
 
-Note further, that the `merge_*` and `merge_range*` functions have no special treatment for `NA`. If vectors with `NA` are sorted ith `NA` in the first positions (`na.last=FALSE`) and arguments `revx=` or `revy=` have not been used, then `NAs` are treated like ordinary integers. `NA` sorted elsewhere or using `revx=` or `revy=` can cause unexpected results (note for example that `revx=` switches the sign on all integers but `NAs`).
+Note further, that the `merge_*` and `merge_range*` functions have no special treatment for `NA`. If vectors with `NA` are sorted with `NA` in the first positions (`na.last=FALSE`) and arguments `revx=` or `revy=` have not been used, then `NAs` are treated like ordinary integers. `NA` sorted elsewhere or using `revx=` or `revy=` can cause unexpected results (note for example that `revx=` switches the sign on all integers but `NAs`).
 
 ---
 
-The unary `merge_unique` function transform a sorted set into a unique sorted set:
+The unary `merge_unique` function transforms a sorted set into a unique sorted set:
 
 ```{r}
 x = sample(12)

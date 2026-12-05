@@ -1,6 +1,6 @@
 # attribute utilities for ff and bit
 # (c) 2010 Jens Oehlschlägel
-# Licence: GPL2
+# License: GPL-2 | GPL-3
 # Provided 'as is', use at your own risk
 # Created: 2007-08-24
 # Last changed: 2007-10-25
@@ -12,12 +12,12 @@
 
 #' Attribute setting by reference
 #'
-#' Function `setattr` sets a singe attribute and function
+#' Function `setattr` sets a single attribute and function
 #' `setattributes` sets a list of attributes.
 #'
 #' The attributes of 'x' are changed in place without copying x. function
 #' `setattributes` does only change the named attributes, it does not
-#' delete the non-names attributes like [attributes()] does.
+#' delete the unnamed attributes like [attributes()] does.
 #'
 #' @param x an R object
 #' @param which name of the attribute
@@ -56,7 +56,7 @@
 #'     ret
 #'   }
 #'
-#'   # show that mysinge gives exactly the same result as single
+#'   # show that mysingle gives exactly the same result as single
 #'   identical(single(10), mysingle(10))
 #'
 #'   # look at the speedup and memory-savings of mysingle compared to single
@@ -71,7 +71,7 @@
 #'   x <- single(1e8)
 #'   x <- mysingle(1e8)
 #'
-#'   # .g. performance with factors
+#'   # e.g. performance with factors
 #'   x <- rep(factor(letters), length.out=1e7)
 #'   x[1:10]
 #'   # look how fast one can do this

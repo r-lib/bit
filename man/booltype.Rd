@@ -15,7 +15,7 @@ attribute with the data type.
 }
 \description{
 Specific methods for \code{booltype} are required, where non-unary methods can combine
-multiple bollean types, particularly boolean binary operators.
+multiple boolean types, particularly boolean binary operators.
 }
 \details{
 Function \code{booltype} returns the boolean type of its argument.

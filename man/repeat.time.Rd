@@ -12,13 +12,13 @@ repeat.time(expr, gcFirst = TRUE, minSec = 0.5, envir = parent.frame())
 \item{gcFirst}{Logical - should a garbage collection be performed
 immediately before the timing?  Default is \code{TRUE}.}
 
-\item{minSec}{number of seconds to repeat at least}
+\item{minSec}{number of seconds to repeat at least (default \code{0.5})}
 
 \item{envir}{the environment in which to evaluate \code{expr} (by default
 the calling frame)}
 }
 \value{
-A object of class \code{"proc_time"}: see \code{\link[=proc.time]{proc.time()}}
+An object of class \code{"proc_time"}: see \code{\link[=proc.time]{proc.time()}}
 for details.
 }
 \description{
@@ -36,6 +36,6 @@ Repeats timing expr until minSec is reached
 \code{\link[=system.time]{system.time()}}
 }
 \author{
-Jens Oehlschlägel \href{mailto:Jens.Oehlschlaegel@truecluster.com}{Jens.Oehlschlaegel@truecluster.com}
+Jens Oehlschlägel
 }
 \keyword{utilities}

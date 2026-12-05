@@ -1,6 +1,6 @@
-# Package intialization
-# (c) 2008-2017 Jens Oehlschägel
-# Licence: GPL2
+# Package initialization
+# (c) 2008-2017 Jens Oehlschlägel
+# License: GPL-2 | GPL-3
 # Provided 'as is', use at your own risk
 
 # nolint next: coalesce_linter. obv ;-)

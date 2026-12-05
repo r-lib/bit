@@ -23,7 +23,7 @@ fast \code{\link[=match]{\%in\%}} for integers
 determines the range of the integers and checks if the density justifies use
 of a bit vector; if yes, maps \code{x} or \code{table} -- whatever is smaller
 -- into a bit vector and searches the other of \code{table} or \code{x} in
-the it vector; if no, falls back to \code{\link[=match]{\%in\%}}
+the bit vector; if no, falls back to \code{\link[=match]{\%in\%}}
 }
 \examples{
 bit_in(1:2, 2:3)

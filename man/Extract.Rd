@@ -10,7 +10,7 @@
 \alias{[[<-.bitwhich}
 \alias{[.bitwhich}
 \alias{[<-.bitwhich}
-\title{Extract or replace part of an boolean vector}
+\title{Extract or replace part of a boolean vector}
 \usage{
 \method{[[}{bit}(x, i)
 
@@ -31,13 +31,13 @@
 \arguments{
 \item{x}{a \code{\link[=bit]{bit()}} or \code{\link[=bitwhich]{bitwhich()}} object}
 
-\item{i}{preferrably a positive integer subscript or a \code{\link[=ri]{ri()}}, see text}
+\item{i}{preferably a positive integer subscript or a \code{\link[=ri]{ri()}}, see text}
 
 \item{value}{new logical or integer values}
 }
 \value{
 The extractors \code{[[} and \code{[} return a logical scalar or
-vector.  The replacment functions return an object of \code{class(x)}.
+vector.  The replacement functions return an object of \code{class(x)}.
 }
 \description{
 Operators acting on \code{\link[=bit]{bit()}} or \code{\link[=bitwhich]{bitwhich()}} objects to extract or replace parts.
@@ -50,7 +50,7 @@ The subscript can be given as a \code{\link[=bitwhich]{bitwhich()}} object.
 Also \code{\link[=ri]{ri()}} can be used as subscript.
 
 Extracting from \code{\link[=bit]{bit()}} and \code{\link[=bitwhich]{bitwhich()}} is faster than from  \code{\link[=logical]{logical()}} if positive
-subscripts are used. Unteger subscripts make sense.  Negative subscripts are
+subscripts are used. Integer subscripts make sense.  Negative subscripts are
 converted to positive ones, beware the RAM consumption.
 }
 \examples{

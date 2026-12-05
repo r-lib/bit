@@ -10,7 +10,7 @@ clone(x, ...)
 \method{clone}{default}(x, ...)
 }
 \arguments{
-\item{x}{\code{x} an R object}
+\item{x}{an R object}
 
 \item{...}{further arguments to the generic}
 }
@@ -45,7 +45,7 @@ point to the same memory.
 
 }
 \seealso{
-\code{clone.ff}, \code{\link[=copy_vector]{copy_vector()}}
+\code{\link[ff:clone.ff]{ff::clone.ff()}}, \code{\link[=copy_vector]{copy_vector()}}, \code{\link[=still.identical]{still.identical()}}
 }
 \author{
 Jens Oehlschlägel

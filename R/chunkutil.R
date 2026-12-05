@@ -1,39 +1,9 @@
 # Chunking utilities for bit and ff
-# (c) 2007-2009 Jens Oehlschägel
-# Licence: GPL2
+# (c) 2007-2009 Jens Oehlschlägel
+# License: GPL-2 | GPL-3
 # Provided 'as is', use at your own risk
 # Created: 2007-09-03
 # Last changed: 2007-10-25
-
-# source("D:/mwp/eanalysis/bit/R/chunkutil.R")
-
-
-
-
-# non-vectorized
-#bbatch <-
-#function(N, B) {
-#  N <- as.integer(N)
-#  B <- as.integer(B)
-#  RB <- N %% B
-#  NB <- N %/% B
-#  if (RB) {
-#    cc <- min((B - RB) %/ % NB, (B - RB) % /% (NB + 1L))
-#    if (cc) {
-#      rb <- RB + cc * NB
-#      b <- B - cc
-#      if (rb == b) {
-#        return(list(b=b, nb=NB + 1L, rb=0L))
-#      } else {
-#        return(list(b=b, nb=NB, rb=rb))
-#      }
-#    } else {
-#      return(list(b=B, nb=NB, rb=RB))
-#    }
-#  } else {
-#    return(list(b=B, nb=NB, rb=RB))
-#  }
-#}
 
 #' Balanced Batch sizes
 #'
@@ -86,7 +56,7 @@ bbatch <- function(N, B) {
 
 #' Virtual recycling
 #'
-#' `repfromto` virtually recylcles object `x` and cuts out
+#' `repfromto` virtually recycles object `x` and cuts out
 #' positions `from .. to`
 #'
 #' `repfromto` is a generalization of [rep()], where
@@ -318,12 +288,12 @@ chunks <- function(
 #' @examples
 #'   chunk(complex(1e7))
 #'   chunk(raw(1e7))
-#'   chunk(raw(1e7), length=3)
+#'   chunk(raw(1e7), length.out=3)
 #'
 #'   chunks(1, 10, 3)
 #'   # no longer do
 #'   chunk(1, 100, 10)
-#'   # but for bckward compatibility this works
+#'   # but for backward compatibility this works
 #'   chunk(from=1, to=100, by=10)
 #'
 #' @export
@@ -376,7 +346,7 @@ chunk.default <- function(x = NULL, ..., RECORDBYTES = NULL, BATCHBYTES = NULL) 
 #' `vecseq` returns concatenated multiple sequences
 #'
 #' This is a generalization of [sequence()] in that you can choose
-#' sequence starts other than 1 and also have options to no concat and/or
+#' sequence starts other than 1 and also have options to not concat and/or
 #' return a call instead of the evaluated sequence.
 #'
 #' @param x vector of sequence start points
@@ -391,7 +361,7 @@ chunk.default <- function(x = NULL, ..., RECORDBYTES = NULL, BATCHBYTES = NULL) 
 #'  - if `concat == FALSE` and `eval == TRUE ` a list with n sequences
 #'  - if `concat == TRUE ` and `eval == FALSE` a single call generating the concatenated
 #'    sequences
-#'  - if `concat == TRUE` and `eval == TRUE ` an integer vector of concatentated sequences
+#'  - if `concat == TRUE` and `eval == TRUE ` an integer vector of concatenated sequences
 #' @author Angelo Canty, Jens Oehlschlägel
 #' @seealso [`:`][:], [seq()], [sequence()]
 #' @keywords manip
