@@ -1,5 +1,5 @@
 test_that("intisasc is correct", {
-  expect_true(intisasc(c(as.integer(NA, NA)), "none"))
+  expect_true(intisasc(c(NA_integer_, NA_integer_), "none"))
   expect_true(intisasc(c(NA, 1L), "none"))
   expect_true(intisasc(c(1L, 1L), "none"))
   expect_false(intisasc(c(1L, NA), "none"))
@@ -18,7 +18,7 @@ test_that("intisasc is correct", {
 })
 
 test_that("intisdesc is correct", {
-  expect_true(intisdesc(c(as.integer(NA, NA)), "none"))
+  expect_true(intisdesc(c(NA_integer_, NA_integer_), "none"))
   expect_false(intisdesc(c(NA, 1L), "none"))
   expect_true(intisdesc(c(1L, 1L), "none"))
   expect_true(intisdesc(c(1L, NA), "none"))
@@ -31,7 +31,7 @@ test_that("intisdesc is correct", {
   expect_false(intisdesc(c(1L, 2L), "break"))
   expect_true(intisdesc(c(1L, 1L), "break"))
   expect_true(intisdesc(c(2L, 1L), "break"))
-  expect_true(intisdesc(c(as.integer(NA, NA))))
+  expect_true(intisdesc(c(NA_integer_, NA_integer_)))
   expect_false(intisdesc(c(NA, 1L)))
   expect_true(intisdesc(c(1L, 1L)))
   expect_true(intisdesc(c(1L, NA)))
@@ -67,16 +67,19 @@ patrick::with_parameters_test_that(
     expect_identical(rleunpack(unique(rlepack(x))), unique(x))
     expect_identical(anyDuplicated(rlepack(x)), anyDuplicated(x))
   },
-  .cases = patrick::cases(
-    descending = list(x = 10:1),
-    ascending = list(x = 1:10),
-    v_shaped = list(x = c(10:1, 1:10)),
-    mountain = list(x = c(1:10, 10:1)),
-    ascending_dup_start = list(x = c(1L, 1L, 1:20)),
-    ascending_dup_mid = list(x = c(1:20, 20L, 20L, 21:40)),
-    descending_dup = list(x = rep(5:1, each = 5L)),
-    permutation = list(x = sample.int(100L)),
-    uniform_draws = list(x = sample.int(100L, 100L, TRUE)),
-    heavy_duplicates = list(x = sample.int(10L, 100L, TRUE))
-  )
+  .cases = local({
+    withr::local_seed(1L)
+    patrick::cases(
+      descending = list(x = 10:1),
+      ascending = list(x = 1:10),
+      v_shaped = list(x = c(10:1, 1:10)),
+      mountain = list(x = c(1:10, 10:1)),
+      ascending_dup_start = list(x = c(1L, 1L, 1:20)),
+      ascending_dup_mid = list(x = c(1:20, 20L, 20L, 21:40)),
+      descending_dup = list(x = rep(5:1, each = 5L)),
+      permutation = list(x = sample.int(100L)),
+      uniform_draws = list(x = sample.int(100L, 100L, TRUE)),
+      heavy_duplicates = list(x = sample.int(10L, 100L, TRUE))
+    )
+  })
 )

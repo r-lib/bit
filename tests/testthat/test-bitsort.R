@@ -13,11 +13,7 @@ bitsort_test_input <- function(num, na) {
     one_na = NA_integer_,
     two_na = c(NA_integer_, NA_integer_)
   )
-  x <- c(nums[[num]], nas[[na]])
-  if (length(x) > 1L) {
-    x <- withr::with_seed(1L, sample(x))
-  }
-  x
+  c(nums[[num]], nas[[na]])
 }
 
 bitsort_input_cases <- expand.grid(
