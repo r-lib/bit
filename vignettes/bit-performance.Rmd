@@ -92,7 +92,7 @@ The vignette is compiled with the following performance settings: `r times` repl
 
 We compare memory consumption (n=`r format(Sample[["big"]])`) and runtime (median of `r times` replications) of the different `booltype`s for the following filter scenarios:
 
-```{r, echo=FALSE, results='asis', echo=3:5}
+```{r, echo=FALSE, results='asis'}
 # TODO(r-lib/lintr#773): nolint as a chunk option.
 # nolint start: strings_as_factors_linter.
 knitr::kable(
@@ -175,7 +175,7 @@ dotchart(x,
   pch=c("R", "b", "w"),
   col=c("black", "blue", "red"),
   main="% size and timings in 'rare' scenario",
-  sub="l='logical'  b='bit'  w='bitwhich'           % of max(R) in all scenarios"
+  sub="R='logical'  b='bit'  w='bitwhich'           % of max(R) in all scenarios"
 )
 ```
 
@@ -187,7 +187,7 @@ dotchart(x,
   pch=c("R", "b", "w"),
   col=c("black", "blue", "red"),
   main="% size and timings in 'often' scenario",
-  sub="l='logical'  b='bit'  w='bitwhich'           % of max(R) in all scenarios"
+  sub="R='logical'  b='bit'  w='bitwhich'           % of max(R) in all scenarios"
 )
 ```
 
@@ -201,7 +201,7 @@ dotchart(x,
   pch=c("R", "b", "w"),
   col=c("black", "blue", "red"),
   main="% size and timings in 'coin' scenario",
-  sub="l='logical'  b='bit'  w='bitwhich'           % of max(R) in all scenarios"
+  sub="R='logical'  b='bit'  w='bitwhich'           % of max(R) in all scenarios"
 )
 ```
 
@@ -274,7 +274,7 @@ knitr::kable(round(tim[, "!=", ], 1), caption="% time for Boolean !=")
 ### % time Boolean SUMMARY
 
 ```{r, echo=FALSE, results='asis'}
-knitr::kable(round(tim[, "summary", ][1:2, 1:2], 1), caption="% time for Boolean summary")
+knitr::kable(round(tim[, "summary", ], 1), caption="% time for Boolean summary")
 ```
 
 ---
@@ -282,7 +282,7 @@ knitr::kable(round(tim[, "summary", ][1:2, 1:2], 1), caption="% time for Boolean
 ## Fast methods for `integer` set operations
 
 > "The space-efficient structure of bitmaps dramatically reduced the run time of sorting"
-(Jon Bently, Programming Pearls, Cracking the oyster, p. 7)
+(Jon Bentley, Programming Pearls, Cracking the oyster, p. 7)
 
 
 ```{r, echo=FALSE, results='asis'}
@@ -371,7 +371,7 @@ binaryM[["bit", "setequal"]] <- function(x, y) bit_setequal(x, x)
 binaryM[["merge", "setequal"]] <- function(x, y) merge_setequal(x, x)
 
 binaryM[["R", "setearly"]] <-
-  function(x, y) setequal(x, y) # we compare x to x which avoids early termination
+  function(x, y) setequal(x, y) # we compare x to y which allows early termination
 binaryM[["bit", "setearly"]] <- function(x, y) bit_setequal(x, y)
 binaryM[["merge", "setearly"]] <- function(x, y) merge_setequal(x, y)
 
@@ -533,6 +533,8 @@ knitr::kable(x[, s, ], caption=paste(s, "data relative to R's sort"), digits=1)
 s <- "unsorted"
 knitr::kable(x[, s, ], caption=paste(s, "data relative to R's sort"), digits=1)
 ```
+
+In the unary and binary set-operation tables below, times are reported as percentages of the corresponding base R implementation (`100` = base R). Rows correspond to the bit-vector method (`bit`), the merge-based method (`merge`; on unsorted data this includes the time to sort the input(s) first), and the sorting cost alone (`sort`, using `bit_sort()`, which is `0` for already-sorted inputs).
 
 ### % time for unique
 
