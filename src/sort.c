@@ -137,7 +137,7 @@ SEXP R_int_countsort(SEXP x_, SEXP range_, SEXP na_last_) {
   int n = LENGTH(x_);
   const int *range = INTEGER_RO(range_);
   int na_last = asLogical(na_last_);
-  int *count = (int *) R_alloc(range[1] - range[0] + 1, sizeof(int));
+  int *count = (int *) R_alloc((size_t) (range[1] - range[0] + 1), sizeof(int));
   if (na_last == FALSE) {
     int_countsort(x, count, range, range[2], n - 1);    // skipping over number of NAs
   } else {

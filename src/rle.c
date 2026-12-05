@@ -184,8 +184,8 @@ SEXP R_int_rle(SEXP x_)
   int *val, *len, *values, *lengths;
   SEXP ret_, lengths_, values_, names_, class_;
 
-  val = (int *) R_alloc(n2, sizeof(int));
-  len = (int *) R_alloc(n2, sizeof(int));
+  val = (int *) R_alloc((size_t) n2, sizeof(int));
+  len = (int *) R_alloc((size_t) n2, sizeof(int));
   lv = x[0];
   ln = 1;
   for (i = 1; i < n; i++) {
