@@ -726,7 +726,7 @@ length.bit <- function(x) virtual_attr(x, "Length")
     ret <- copy_vector(x)
   }
   if (dn && value < oldvalue) {
-    .Call(C_R_bit_set_logical, ret, FALSE, c(value + 1L, n * .BITS))
+    .Call(C_R_bit_mask_tail, ret, dn)
   }
   attr(vattr, "Length") <- value
   setattributes(ret, list(physical = pattr, virtual = vattr, class = cl))

@@ -1476,3 +1476,33 @@ test_that("*.bit summaries and as.which.bit() still work on empty bit(0) with de
   )
   expect_identical(as.integer(as.which(b0)), integer())
 })
+
+test_that("length<-.bit clears trailing bits cleanly without INT_MAX overflow (#126)", {
+  # Small sizes including bit 31 (0x80000000 == NA_integer_) and word boundaries
+  for (old_n in c(32L, 64L)) {
+    for (new_n in c(1L, 30L, 31L, old_n - 1L)) {
+      b <- !bit(old_n)
+      length(b) <- new_n
+      length(b) <- old_n
+      expect_identical(as.logical(b), c(rep(TRUE, new_n), rep(FALSE, old_n - new_n)))
+    }
+  }
+  b_sign <- bit(32L)
+  b_sign[32L] <- TRUE
+  length(b_sign) <- 31L
+  length(b_sign) <- 32L
+  expect_false(b_sign[[32L]])
+
+  skip_on_cran()
+  skip_if(.Machine$sizeof.pointer < 8L)
+  withr::defer(gc())
+  b <- bit(.Machine$integer.max)
+  b[.Machine$integer.max - 1L] <- TRUE
+  b[.Machine$integer.max] <- TRUE
+  expect_no_warning(length(b) <- .Machine$integer.max - 1L)
+  expect_length(b, .Machine$integer.max - 1L)
+  expect_true(b[[.Machine$integer.max - 1L]])
+  length(b) <- .Machine$integer.max
+  expect_false(b[[.Machine$integer.max]])
+  rm(b)
+})
