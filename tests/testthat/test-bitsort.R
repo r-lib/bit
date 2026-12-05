@@ -373,6 +373,44 @@ test_that("bit_sort_unique() handles multi-word decreasing results", {
   expect_identical(bit_sort_unique(x_wide, decreasing = TRUE), 70:1)
 })
 
+patrick::with_parameters_test_that(
+  "bit_sort_unique() matches sort(unique()) on sparse and dense inputs",
+  {
+    inputs <- list(
+      very_sparse = c(1L, 100000000L),
+      sparse_dup_na = c(100000000L, 1L, 100000000L, 50000L, NA_integer_),
+      below_threshold = c(1000L, 1L, 500L, NA_integer_),
+      dense_boundary = c(64L, 1L, 32L, 64L, NA_integer_)
+    )
+    x_in <- inputs[[input]]
+    if (!has.dup) {
+      x_in <- unique(x_in)
+    }
+    expected <- sort(unique(x_in), decreasing = decreasing, na.last = na.last)
+    expect_identical(
+      bit_sort_unique(x_in, decreasing = decreasing, na.last = na.last, has.dup = has.dup),
+      expected
+    )
+    expect_identical(
+      bit_sort_unique(
+        x_in,
+        decreasing = decreasing,
+        na.last = na.last,
+        has.dup = has.dup,
+        range_na = range_na(x_in)
+      ),
+      expected
+    )
+  },
+  .cases = expand.grid(
+    input = c("very_sparse", "sparse_dup_na", "below_threshold", "dense_boundary"),
+    decreasing = c(FALSE, TRUE),
+    na.last = c(NA, FALSE, TRUE),
+    has.dup = c(TRUE, FALSE),
+    stringsAsFactors = FALSE
+  )
+)
+
 test_that("bit_in() handles empty, sparse, and long inputs", {
   expect_identical(as.logical(bit_in(integer(), 1:5)), logical())
   expect_identical(as.logical(bit_in(1:3, integer())), rep(FALSE, 3L))
