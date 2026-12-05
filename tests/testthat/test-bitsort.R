@@ -350,6 +350,24 @@ test_that("bit_sort() sorts inputs across range sizes and densities and validate
   expect_identical(bit_sort(x_dense), sort.int(x_dense, method = "quick"))
 })
 
+test_that("sparse bit_sort() matches sort() across na.last and does not mutate .Random.seed", {
+  withr::local_seed(123L)
+  imax <- .Machine$integer.max
+  sparse_cases <- list(
+    small_sparse = c(200L, 1L, 100L, 50L, 100L, NA_integer_, NA_integer_),
+    wide_sparse = c(1000000L, -500000L, 1000000L, 0L, NA_integer_, 42L),
+    huge_range = c(imax, -imax, 0L, NA_integer_, 0L, -imax, imax)
+  )
+  for (x in sparse_cases) {
+    for (na.last in c(NA, FALSE, TRUE)) {
+      seed_before <- .Random.seed
+      res <- bit_sort(x, na.last = na.last)
+      expect_identical(.Random.seed, seed_before)
+      expect_identical(res, sort(x, na.last = na.last))
+    }
+  }
+})
+
 patrick::with_parameters_test_that(
   "bit_sort_unique() handles huge integer ranges",
   {

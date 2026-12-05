@@ -354,13 +354,13 @@ bit_sort <- function(x, decreasing = FALSE, na.last=NA, has.dup = TRUE) {
   d <- length(x) / nr
   if (nr <= 65536) {
     if (d < 0.5)
-      ret <- .Call(C_R_int_quicksort3, x, range_sortna, as.logical(na.last))
+      ret <- sort.int(x, decreasing = decreasing, na.last = as.logical(na.last), method = "radix")
     else
       ret <- .Call(C_R_int_countsort, x, range_sortna, as.logical(na.last))
   } else {
     # nolint next: unnecessary_nesting_linter. Good parallelism.
     if (d < 0.03125 || nr > .Machine$integer.max) {
-      ret <- .Call(C_R_int_quicksort3, x, range_sortna, as.logical(na.last))
+      ret <- sort.int(x, decreasing = decreasing, na.last = as.logical(na.last), method = "radix")
     } else if (d <= 0.25) {
       ret <- .Call(C_R_bit_sort, tmp=bit(nr), x, range_sortna, as.logical(na.last), depth=1L)
     } else {
