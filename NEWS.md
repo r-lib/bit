@@ -28,7 +28,7 @@
 
 1. `any.bit(..., range = ...)` no longer returns `TRUE` when the final 32-bit word contains a `TRUE` bit outside `range`, #86.
 
-1. `rev.bit()` now uses 32-bit SWAR word-level bit reversal, fixing wrong results and negative-shift UB for lengths that are multiples of 32 >= 64 while running substantially faster, #97.
+1. `rev()` on `bit` vectors returns correct results when the length is a multiple of 32 (`>= 64`) and is substantially faster, #97.
 
 ## NOTES
 
