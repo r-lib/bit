@@ -528,8 +528,12 @@ test_that("merge_range* and merge_*in handle INT_MAX bounds and reject invalid r
   expect_error(merge_rangenotin(c(-imax, imax), 1L), "range length exceeds INT_MAX")
   expect_error(merge_rangediff(c(-imax, imax), 1L), "range length exceeds INT_MAX")
 
-  expect_error(merge_rangein(structure(1L, class = "ri"), 1L), "integer range")
-  expect_error(merge_rangein(structure(c(1, 2), class = "ri"), 1L), "integer range")
+  bad_len <- 1L
+  class(bad_len) <- "ri"
+  bad_type <- c(1, 2)
+  class(bad_type) <- "ri"
+  expect_error(merge_rangein(bad_len, 1L), "integer range")
+  expect_error(merge_rangein(bad_type, 1L), "integer range")
 
   for (fn in c(
     "merge_rangein", "merge_rangenotin", "merge_rangesect", "merge_rangediff",
