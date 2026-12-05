@@ -28,7 +28,7 @@
 
 1. `any.bit(..., range = ...)` no longer returns `TRUE` when the final 32-bit word contains a `TRUE` bit outside `range`, #86.
 
-1. `[<-.bit()` and `R_bit_replace()` no longer over-read replacement values when given out-of-range negative subscripts, #104.
+1. `[<-` on `bit` vectors no longer reads out of bounds or produces corrupted results when given out-of-range negative subscripts, #104.
 
 ## NOTES
 
