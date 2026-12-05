@@ -977,7 +977,7 @@ as.bit.integer <- function(x, ...) {
 #'   else becomes `TRUE`)
 #' @examples as.bit(c(0, 1, 2, -2, NA))
 #' @export
-as.bit.double <- function(x, ...) as.bit.integer(as.integer(x), ...)
+as.bit.double <- function(x, ...) as.bit.logical(as.logical(x), ...)
 
 #' @describeIn as.bit method to coerce to [bit()] from [bitwhich()]
 #' @export

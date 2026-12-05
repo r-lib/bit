@@ -80,6 +80,8 @@
 
 1. `bit_rangediff()` now returns the expected set difference on `ri()` range inputs instead of returning wrong results or erroring, #109.
 
+1. `as.bit.double()` coerces via `as.logical()` instead of `as.integer()` (matching `as.bitwhich.double()`), so non-zero fractional, large, and infinite values become `TRUE` without warning, #115.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
