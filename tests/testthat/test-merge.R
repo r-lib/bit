@@ -52,7 +52,40 @@ positive_merge_cases <- local({
   grid$x <- unname(xs[grid$x_name])
   grid$y <- unname(ys[grid$y_name])
   grid$.test_name <- paste(grid$x_name, "vs", grid$y_name)
-  grid[c(".test_name", "x", "y")]
+  na_cases <- data.frame(
+    .test_name = c(
+      "c(NA, 3:7) vs 1:9",
+      "3:7 vs c(NA, 1:9)",
+      "c(NA, 3:7) vs c(NA, 5:9)",
+      "c(NA, NA, 3:7) vs c(NA, 5:9)",
+      "c(NA, 3:7) vs c(NA, NA, 5:9)",
+      "NA vs 3:7",
+      "3:7 vs NA",
+      "NA vs c(NA, NA)"
+    ),
+    stringsAsFactors = FALSE
+  )
+  na_cases$x <- list(
+    c(NA_integer_, 3:7),
+    3:7,
+    c(NA_integer_, 3:7),
+    c(NA_integer_, NA_integer_, 3:7),
+    c(NA_integer_, 3:7),
+    NA_integer_,
+    3:7,
+    NA_integer_
+  )
+  na_cases$y <- list(
+    1:9,
+    c(NA_integer_, 1:9),
+    c(NA_integer_, 5:9),
+    c(NA_integer_, 5:9),
+    c(NA_integer_, NA_integer_, 5:9),
+    3:7,
+    NA_integer_,
+    c(NA_integer_, NA_integer_)
+  )
+  rbind(grid[c(".test_name", "x", "y")], na_cases)
 })
 
 patrick::with_parameters_test_that(
