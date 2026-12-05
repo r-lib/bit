@@ -34,6 +34,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"R_bit_get_logical",         (DL_FUNC) &R_bit_get_logical,         3},
     {"R_bit_in_table",            (DL_FUNC) &R_bit_in_table,            5},
     {"R_bit_intersect",           (DL_FUNC) &R_bit_intersect,           4},
+    {"R_bit_mask_tail",           (DL_FUNC) &R_bit_mask_tail,           2},
     {"R_bit_max",                 (DL_FUNC) &R_bit_max,                 2},
     {"R_bit_min",                 (DL_FUNC) &R_bit_min,                 2},
     {"R_bit_not",                 (DL_FUNC) &R_bit_not,                 1},
