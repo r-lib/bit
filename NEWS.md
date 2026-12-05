@@ -78,6 +78,8 @@
 
 1. Binary logical operators (`&`, `|`, `==`, `!=`, `xor`) on matching `bit` or `bitwhich` operands are substantially faster.
 
+1. `rlepack()` and `rleunpack()` now perform single-pass C diff-RLE packing and unpacking, eliminating temporary allocations and avoiding integer-overflow UB on extreme values.
+
 # bit 4.6.0
 
 ## BUG FIXES
