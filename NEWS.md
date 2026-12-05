@@ -56,4 +56,4 @@
 
 Patch change to fix r-devel failures, thank you Prof. Brian Ripley for the fix
 
-# bit NEWS for versions 1.1.0 through 4.5.0 are now in [NEWS.0](https://github.com/r-lib/bit/blob/master/NEWS.0)
+# bit NEWS for versions 1.1.0 through 4.5.0 are now in [NEWS.0](https://github.com/r-lib/bit/blob/main/NEWS.0)
