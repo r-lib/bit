@@ -64,7 +64,7 @@
 
 1. `min()`, `max()`, `range()`, and `summary()` on `bitwhich` vectors now respect `range`, #134.
 
-1. `merge_rev()` and `copy_vector(..., revx = TRUE)` invert logical values as `!rev(x)` while preserving `NA` instead of overflowing or storing `-1`, #114.
+1. `merge_rev()` and `copy_vector(..., revx = TRUE)` on `logical` vectors now preserve `NA` and negate values properly instead of corrupting them, #114.
 
 ## NOTES
 
