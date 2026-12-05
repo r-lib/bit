@@ -28,7 +28,7 @@
 
 1. `any.bit(..., range = ...)` no longer returns `TRUE` when the final 32-bit word contains a `TRUE` bit outside `range`, #86.
 
-1. `[<-.bitwhich()` now updates and preserves `maxindex` when extending beyond length, ignores out-of-bounds negative indices instead of growing the vector, and `bitwhich()` bounds-checks indices when `poslength` is supplied, #101.
+1. `[<-` on `bitwhich` vectors now preserves the updated length when extending beyond bounds (avoiding segfaults in `as.bit()`), ignores out-of-range negative subscripts, and `bitwhich()` validates out-of-range indices when `poslength` is supplied, #101.
 
 ## NOTES
 
