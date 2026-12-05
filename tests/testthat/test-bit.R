@@ -1051,6 +1051,28 @@ patrick::with_parameters_test_that(
   fn = c("sum", "min", "max", "range", "summary")
 )
 
+test_that("any.ri() checks overlap with range and returns TRUE when maxindex is NA (#113)", {
+  expect_true(any(ri(3L, 7L, 10L)))
+  expect_true(any(ri(1L, 5L)))
+
+  r <- ri(3L, 7L, 10L)
+  expect_false(any(r, range = c(1L, 2L)))
+  expect_false(any(r, range = c(8L, 10L)))
+  expect_true(any(r, range = c(1L, 3L)))
+  expect_true(any(r, range = c(7L, 10L)))
+  expect_true(any(r, range = c(1L, 5L)))
+  expect_true(any(r, range = c(5L, 10L)))
+  expect_true(any(r, range = c(4L, 6L)))
+  expect_true(any(r, range = c(1L, 10L)))
+  expect_true(any(r, range = c(3L, 7L)))
+  expect_true(any(r, range = ri(5L, 10L, 10L)))
+  expect_false(any(r, range = ri(8L, 10L, 10L)))
+
+  r_na <- ri(3L, 7L)
+  expect_true(any(r_na, range = c(5L, 10L)))
+  expect_false(any(r_na, range = c(8L, 10L)))
+})
+
 test_that("[[, [[<-, [, in.bitwhich, ri(), and long bit indexing work", {
   # [[.bit and [[<-.bit validation & growth
   b <- as.bit(c(TRUE, FALSE, TRUE))

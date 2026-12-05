@@ -2903,11 +2903,9 @@ all.ri <- function(x, range=NULL, ...) {
 #' @rdname Summaries
 #' @export
 any.ri <- function(x, range=NULL, ...) {
-  if (is.null(range)) {
-    range[[1]] <- 1L
-    range[[2]] <- x[[3]]
-  }
-  range[[1]] <= x[[1]] && range[[2]] >= x[[2]]
+  if (is.null(range))
+    return(TRUE)
+  x[[1]] <= range[[2]] && x[[2]] >= range[[1]]
 }
 
 #' @rdname Summaries

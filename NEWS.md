@@ -28,6 +28,8 @@
 
 1. `any.bit(..., range = ...)` no longer returns `TRUE` when the final 32-bit word contains a `TRUE` bit outside `range`, #86.
 
+1. `any.ri()` returns `TRUE` when `range` is `NULL` (even when `maxindex` is `NA`) and checks interval overlap rather than containment when `range` is supplied, #113.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
