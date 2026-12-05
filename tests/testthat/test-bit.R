@@ -1525,3 +1525,63 @@ test_that("length<-.bit clears sign bit and avoids INT_MAX overflow (#126)", {
   length(b) <- .Machine$integer.max
   expect_false(b[[.Machine$integer.max]])
 })
+
+test_that("all/any/sum on bitwhich and which compute range summaries in O(log n)", {
+  all_wh <- getS3method("all", "which")
+  any_wh <- getS3method("any", "which")
+  sum_wh <- getS3method("sum", "which")
+
+  patterns <- list(
+    all_false = rep(FALSE, 10L),
+    all_true = rep(TRUE, 10L),
+    sparse_pos = c(FALSE, TRUE, TRUE, FALSE, FALSE, FALSE, TRUE, FALSE, FALSE, FALSE),
+    sparse_neg = c(TRUE, FALSE, FALSE, TRUE, TRUE, TRUE, FALSE, TRUE, TRUE, TRUE)
+  )
+  ranges <- list(
+    c(1L, 10L),
+    c(2L, 3L),
+    c(4L, 6L),
+    c(2L, 7L),
+    c(1L, 1L),
+    c(2L, 2L),
+    ri(2L, 7L, 10L)
+  )
+
+  for (l in patterns) {
+    bw <- as.bitwhich(l)
+    wh <- as.which(l)
+
+    expect_identical(all_wh(wh), all(l))
+    expect_identical(any_wh(wh), any(l))
+    expect_identical(sum_wh(wh), sum(l))
+
+    for (rng in ranges) {
+      sub_l <- l[rng[[1L]]:rng[[2L]]]
+      expect_identical(all(bw, range = rng), all(sub_l))
+      expect_identical(any(bw, range = rng), any(sub_l))
+      expect_identical(sum(bw, range = rng), sum(sub_l))
+      expect_identical(all_wh(wh, range = rng), all(sub_l))
+      expect_identical(any_wh(wh, range = rng), any(sub_l))
+      expect_identical(sum_wh(wh, range = rng), sum(sub_l))
+    }
+  }
+
+  # Large range (O(log n), no range-sized allocation)
+  n_big <- 10000000L
+  bw_pos <- bitwhich(n_big, c(5L, 100L, 1000000L))
+  bw_neg <- bitwhich(n_big, -c(5L, 100L, 1000000L))
+  expect_identical(sum(bw_pos, range = c(1L, n_big)), 3L)
+  expect_identical(sum(bw_pos, range = c(10L, 999999L)), 1L)
+  expect_false(all(bw_pos, range = c(1L, n_big)))
+  expect_true(any(bw_pos, range = c(1L, n_big)))
+  expect_false(any(bw_pos, range = c(101L, 999999L)))
+
+  expect_identical(sum(bw_neg, range = c(1L, n_big)), n_big - 3L)
+  expect_true(all(bw_neg, range = c(101L, 999999L)))
+  expect_false(all(bw_neg, range = c(1L, n_big)))
+  expect_true(any(bw_neg, range = c(1L, n_big)))
+  expect_false(any(bw_neg, range = c(5L, 5L)))
+
+  expect_error(sum(bw_pos, range = c(5L, 1L)), "rx\\[1\\] must be <= rx\\[2\\]")
+  expect_error(sum(bw_neg, range = c(NA_integer_, 5L)), "rx must not contain NA")
+})
