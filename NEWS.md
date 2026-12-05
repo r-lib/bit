@@ -84,7 +84,7 @@
 
 1. `` `[.bit` `` matches its documented behavior and that of `` `[.bitwhich` `` and consistently rejects logical `NA` and non-scalar all-`FALSE` logical subscripts instead of crashing on `NA` or silently returning `logical(0)`, #123.
 
-1. `bit_anyDuplicated(..., na.rm = TRUE)` returns the earliest duplicate or `NA` index in its sparse fallback instead of `0L` when only one is present, #110.
+1. `bit_anyDuplicated(..., na.rm = TRUE)` returns the correct index on sparse inputs instead of `0L` when only duplicates or only `NA`s are present, #110.
 
 ## NOTES
 
