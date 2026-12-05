@@ -28,7 +28,7 @@
 
 1. `any.bit(..., range = ...)` no longer returns `TRUE` when the final 32-bit word contains a `TRUE` bit outside `range`, #86.
 
-1. `min.bitwhich()`, `max.bitwhich()`, `range.bitwhich()`, and `summary.bitwhich()` now respect `range` across all `bitwhich` representations including all-`TRUE`, #134.
+1. `min()`, `max()`, `range()`, and `summary()` on `bitwhich` vectors now respect `range`, #134.
 
 ## NOTES
 
