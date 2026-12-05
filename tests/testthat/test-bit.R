@@ -751,6 +751,12 @@ test_that("booltype(), is.booltype(), as.ri(), maxindex(), and poslength() work 
   expect_identical(booltype(1L), setNames(booltypes[["nobool"]], "integer"))
   expect_identical(booltype(1), setNames(booltypes[["nobool"]], "double"))
 
+  h_mock <- list()
+  class(h_mock) <- "hi"
+  expect_true(is.hi(h_mock))
+  expect_identical(booltype(h_mock), booltypes[["hi"]])
+  expect_identical(as.character(booltype(h_mock)), "hi")
+
   expect_true(is.booltype(TRUE))
   expect_true(is.booltype(bit(2L)))
   expect_true(is.booltype(bitwhich(2L)))
@@ -1737,4 +1743,11 @@ test_that("[<-.bitwhich updates maxindex, ignores OOB neg indices, and validates
     "index value outside -maxindex..-1",
     fixed = TRUE
   )
+})
+
+test_that("booltype() recognizes ff::as.hi() objects (#120)", {
+  skip_if_not_installed("ff")
+  h <- ff::as.hi(as.bit(c(FALSE, TRUE, FALSE, TRUE)))
+  expect_identical(booltype(h), booltypes[["hi"]])
+  expect_identical(as.character(booltype(h)), "hi")
 })
