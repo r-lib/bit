@@ -536,3 +536,18 @@ patrick::with_parameters_test_that(
   },
   .cases = expand.grid(x_na = c(FALSE, TRUE), y_na = c(FALSE, TRUE))
 )
+
+test_that("bitsort functions reject NA and non-scalar boolean flags (#131)", {
+  expect_error(bit_sort(1:3, decreasing = NA), "decreasing must be scalar FALSE or TRUE")
+  expect_error(bit_sort(1:3, has.dup = NA), "has.dup must be scalar FALSE or TRUE")
+  expect_error(bit_sort_unique(1:3, decreasing = NA), "decreasing must be scalar FALSE or TRUE")
+  expect_error(bit_sort_unique(1:3, has.dup = NA), "has.dup must be scalar FALSE or TRUE")
+  expect_error(
+    bit_sort_unique(1:3, decreasing = logical()),
+    "decreasing must be scalar FALSE or TRUE"
+  )
+  expect_error(bit_rangediff(c(1L, 5L), 2L, revx = NA), "revx must be scalar FALSE or TRUE")
+  expect_error(bit_rangediff(c(1L, 5L), 2L, revy = NA), "revy must be scalar FALSE or TRUE")
+  expect_error(bit_rangediff(c(1L, 1000L), 2L, revx = NA), "revx must be scalar FALSE or TRUE")
+  expect_error(bit_rangediff(c(1L, 1000L), 2L, revy = NA), "revy must be scalar FALSE or TRUE")
+})

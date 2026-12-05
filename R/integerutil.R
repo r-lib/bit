@@ -149,7 +149,8 @@ still.identical <- function(x, y) {
 #' str(z)
 #' @export
 copy_vector <- function(x, revx=FALSE) {
-  .Call(C_R_copy_vector, x, as.logical(revx))
+  revx <- check_scalar_bool(revx, "revx")
+  .Call(C_R_copy_vector, x, revx)
 }
 
 
@@ -195,4 +196,13 @@ reverse_vector <- function(x) {
 #' @export
 firstNA <- function(x) {
   .Call(C_R_firstNA, x)
+}
+
+check_scalar_bool <- function(x, name) {
+  if (is.logical(x) && length(x) == 1L && !is.na(x))
+    return(x)
+  x <- as.logical(x)
+  if (length(x) != 1L || is.na(x))
+    stop(sprintf("%s must be scalar FALSE or TRUE", name))
+  x
 }

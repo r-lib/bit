@@ -28,6 +28,8 @@
 
 1. `any.bit(..., range = ...)` no longer returns `TRUE` when the final 32-bit word contains a `TRUE` bit outside `range`, #86.
 
+1. Boolean flags (`revx`, `revy`, `decreasing`, `has.dup`) in `copy_vector()`, `merge_*()`, `bit_sort()`, `bit_sort_unique()`, and `bit_rangediff()` now reject `NA` and non-scalar values with an explicit error instead of silently acting as `TRUE` in C, #131.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).

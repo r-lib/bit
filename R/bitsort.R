@@ -75,9 +75,7 @@ range_nanozero <- function(x) {
 range_sortna <- function(x, decreasing = FALSE, na.last=NA) {
   if (!(is.integer(x) || is.factor(x)))
     stop("x must be integer (or factor)")
-  decreasing <- as.logical(decreasing)
-  if (length(decreasing) != 1L || is.na(decreasing))
-    stop("decreasing must be scalar FALSE or TRUE")
+  decreasing <- check_scalar_bool(decreasing, "decreasing")
   .Call(C_R_range_sortna, x, decreasing, as.logical(na.last))
 }
 
@@ -336,6 +334,8 @@ bitsort <- function(x, na.last=NA, depth=1) {
 #' }
 #' @export
 bit_sort <- function(x, decreasing = FALSE, na.last=NA, has.dup = TRUE) {
+  decreasing <- check_scalar_bool(decreasing, "decreasing")
+  has.dup <- check_scalar_bool(has.dup, "has.dup")
   if (decreasing)
     stop("decreasing=TRUE not implemented")
   if (!has.dup)
@@ -412,6 +412,8 @@ bit_sort <- function(x, decreasing = FALSE, na.last=NA, has.dup = TRUE) {
 bit_sort_unique <- function(x, decreasing = FALSE, na.last=NA, has.dup=TRUE, range_na=NULL) {
   if (!(is.integer(x) || is.factor(x)))
     stop("x must be integer (or factor)")
+  decreasing <- check_scalar_bool(decreasing, "decreasing")
+  has.dup <- check_scalar_bool(has.dup, "has.dup")
   if (is.null(range_na))
     range_na <- range_na(x)
   else
@@ -439,7 +441,7 @@ bit_sort_unique <- function(x, decreasing = FALSE, na.last=NA, has.dup=TRUE, ran
     .Call(C_R_bit_sort_unique,
       tmp=bit(nr), x, range_na,
       as.logical(na.last),
-      as.logical(decreasing)
+      decreasing
     )
   }
 }
@@ -861,6 +863,8 @@ bit_setequal <- function(x, y) {
 bit_rangediff <- function(rx, y, revx=FALSE, revy=FALSE) {
   if (!is.integer(y))
     stop("y must be integer")
+  revx <- check_scalar_bool(revx, "revx")
+  revy <- check_scalar_bool(revy, "revy")
   if (!is.ri(rx)) {
     stopifnot(length(rx) == 2)
     rx <- as.integer(rx)
@@ -879,7 +883,7 @@ bit_rangediff <- function(rx, y, revx=FALSE, revy=FALSE) {
       ret <- rev(ret)
     ret
   } else {
-    .Call(C_R_bit_rangediff, tmp=bit(n), as.integer(rx), y, as.logical(revx), as.logical(revy))
+    .Call(C_R_bit_rangediff, tmp=bit(n), as.integer(rx), y, revx, revy)
   }
 }
 

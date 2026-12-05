@@ -461,3 +461,43 @@ patrick::with_parameters_test_that(
     stringsAsFactors = FALSE
   )
 )
+
+patrick::with_parameters_test_that(
+  "unary merge_* functions reject NA and non-scalar revx (#131):",
+  {
+    fun <- match.fun(fn)
+    expect_error(fun(1:3, revx = NA), "revx must be scalar FALSE or TRUE")
+    expect_error(fun(1:3, revx = logical()), "revx must be scalar FALSE or TRUE")
+    expect_error(fun(1:3, revx = c(FALSE, TRUE)), "revx must be scalar FALSE or TRUE")
+  },
+  fn = c(
+    "merge_duplicated", "merge_anyDuplicated", "merge_sumDuplicated",
+    "merge_unique", "merge_first", "merge_last"
+  )
+)
+
+patrick::with_parameters_test_that(
+  "binary merge_* functions reject NA revx and revy (#131):",
+  {
+    fun <- match.fun(fn)
+    expect_error(fun(1:3, 2:4, revx = NA), "revx must be scalar FALSE or TRUE")
+    expect_error(fun(1:3, 2:4, revy = NA), "revy must be scalar FALSE or TRUE")
+  },
+  fn = c(
+    "merge_match", "merge_in", "merge_notin", "merge_union",
+    "merge_setdiff", "merge_symdiff", "merge_intersect", "merge_setequal"
+  )
+)
+
+patrick::with_parameters_test_that(
+  "range merge_* functions reject NA revx and revy (#131):",
+  {
+    fun <- match.fun(fn)
+    expect_error(fun(c(1L, 3L), 2:4, revx = NA), "revx must be scalar FALSE or TRUE")
+    expect_error(fun(c(1L, 3L), 2:4, revy = NA), "revy must be scalar FALSE or TRUE")
+  },
+  fn = c(
+    "merge_rangein", "merge_rangenotin", "merge_rangesect", "merge_rangediff",
+    "merge_firstin", "merge_lastin", "merge_firstnotin", "merge_lastnotin"
+  )
+)
