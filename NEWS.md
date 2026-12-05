@@ -126,6 +126,8 @@
 
 1. `bit_sort()`, `bit_sort_unique()`, and `bit_rangediff()` are substantially faster, especially on sparse inputs.
 
+1. `R_bit_sort_unique()` and `R_bit_rangediff()` now pre-count output lengths with SWAR `bit_sum()` for exact allocation instead of over-allocating and shrinking with `Rf_lengthgets()`.
+
 # bit 4.6.0
 
 ## BUG FIXES
