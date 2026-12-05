@@ -28,7 +28,7 @@
 
 1. `any.bit(..., range = ...)` no longer returns `TRUE` when the final 32-bit word contains a `TRUE` bit outside `range`, #86.
 
-1. `length<-.bit()` masks trailing unused bits directly in C, eliminating `n * .BITS` integer overflow and UBSan errors near `INT_MAX`, #126.
+1. `length<-` on `bit` vectors near `.Machine$integer.max` avoids integer overflow and properly clears truncated trailing bits, #126.
 
 ## NOTES
 
