@@ -42,6 +42,8 @@
 
 1. `bit_intersect()` and `merge_intersect()` are much faster and use far less memory when input lengths differ widely.
 
+1. `merge_in()`, `merge_notin()`, and `merge_match()` now use galloping binary search for asymmetric inputs, and `merge_firstin()`, `merge_lastin()`, `merge_firstnotin()`, `merge_lastnotin()`, `merge_rangesect()`, `merge_rangediff()`, `merge_rangein()`, and `merge_rangenotin()` use binary search bounds (reducing `merge_rangesect()` allocation to the matched slice rather than the full range).
+
 # bit 4.6.0
 
 ## BUG FIXES

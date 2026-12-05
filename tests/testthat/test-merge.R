@@ -521,3 +521,87 @@ test_that("merge_* functions guard against negating NA_INTEGER (#124)", {
   expect_identical(merge_lastin(c(1L, 5L), NA_integer_), NA_integer_)
   expect_identical(merge_lastnotin(c(1L, 5L), c(NA_integer_, 1L)), 5L)
 })
+
+patrick::with_parameters_test_that(
+  "galloping merge_in/notin/match handle asymmetric sizes, duplicates, and boundaries:",
+  {
+    y <- c(
+      seq.int(2L, 2000L, by = 2L),
+      2000L, 2000L, 2004L, 2008L
+    )
+    # Hits step=0, step=1, step=2 (immediate return), multi-step gallop,
+    # step > (nb - lo) >> 1 near/past end, duplicate queries, and misses
+    x <- c(1L, 2L, 4L, 8L, 12L, 500L, 500L, 501L, 1998L, 2000L, 2000L, 2008L, 2010L)
+    rx <- if (revx) merge_rev(x) else x
+    ry <- if (revy) merge_rev(y) else y
+
+    expect_identical(merge_in(rx, ry, revx = revx, revy = revy), x %in% y)
+    expect_identical(merge_notin(rx, ry, revx = revx, revy = revy), !(x %in% y))
+    expect_identical(merge_match(rx, ry, revx = revx, revy = revy), match(x, y))
+    expect_identical(
+      merge_match(rx, ry, revx = revx, revy = revy, nomatch = 0L),
+      match(x, y, nomatch = 0L)
+    )
+
+    # Empty x and tiny y hitting kb >= nb at step 1 and step 2 (lo >= nb)
+    expect_identical(merge_in(integer(), ry, revx = revx, revy = revy), logical())
+    expect_identical(merge_notin(integer(), ry, revx = revx, revy = revy), logical())
+    expect_identical(merge_match(integer(), ry, revx = revx, revy = revy), integer())
+
+    for (y_tiny in list(1L, c(1L, 2L), c(1L, 2L, 3L))) {
+      x_over <- c(1L, 10L)
+      rx_o <- if (revx) merge_rev(x_over) else x_over
+      ry_t <- if (revy) merge_rev(y_tiny) else y_tiny
+      expect_identical(merge_in(rx_o, ry_t, revx = revx, revy = revy), x_over %in% y_tiny)
+      expect_identical(merge_notin(rx_o, ry_t, revx = revx, revy = revy), !(x_over %in% y_tiny))
+      expect_identical(merge_match(rx_o, ry_t, revx = revx, revy = revy), match(x_over, y_tiny))
+    }
+  },
+  .cases = expand.grid(revx = c(FALSE, TRUE), revy = c(FALSE, TRUE))
+)
+
+test_that("galloping merge_in/notin/match handle NAs sorted first", {
+  y <- c(NA_integer_, NA_integer_, seq.int(10L, 1000L, by = 10L))
+  x <- c(NA_integer_, 5L, 10L, 500L, 1000L, 1001L)
+  expect_identical(merge_in(x, y), x %in% y)
+  expect_identical(merge_notin(x, y), !(x %in% y))
+  expect_identical(merge_match(x, y), match(x, y))
+
+  y_no_na <- seq.int(10L, 1000L, by = 10L)
+  expect_identical(merge_in(x, y_no_na), x %in% y_no_na)
+  expect_identical(merge_notin(x, y_no_na), !(x %in% y_no_na))
+  expect_identical(merge_match(x, y_no_na), match(x, y_no_na))
+
+  x_no_na <- c(10L, 500L, 1000L)
+  expect_identical(merge_in(x_no_na, y), x_no_na %in% y)
+  expect_identical(merge_notin(x_no_na, y), !(x_no_na %in% y))
+  expect_identical(merge_match(x_no_na, y), match(x_no_na, y))
+})
+
+patrick::with_parameters_test_that(
+  "binary-search merge_range* and merge_*in/*notin handle duplicates and wide ranges:",
+  {
+    y_dup <- c(1L, 2L, 2L, 3L, 5L, 5L, 6L, 7L, 7L, 10L)
+    ry <- if (revy) merge_rev(y_dup) else y_dup
+    rng <- if (revx) c(-7L, -2L) else c(2L, 7L)
+
+    expect_identical(merge_firstin(rng, ry, revx = revx, revy = revy), 2L)
+    expect_identical(merge_lastin(rng, ry, revx = revx, revy = revy), 7L)
+    expect_identical(merge_firstnotin(rng, ry, revx = revx, revy = revy), 4L)
+    expect_identical(merge_lastnotin(rng, ry, revx = revx, revy = revy), 4L)
+    expect_identical(merge_rangesect(rng, ry, revx = revx, revy = revy), c(2L, 3L, 5L, 6L, 7L))
+    expect_identical(merge_rangediff(rng, ry, revx = revx, revy = revy), 4L)
+    expect_identical(merge_rangein(rng, ry, revx = revx, revy = revy), (2:7) %in% y_dup)
+    expect_identical(merge_rangenotin(rng, ry, revx = revx, revy = revy), !((2:7) %in% y_dup))
+
+    # Wide range with tiny y (tests O(log ny + k) allocation in merge_rangesect)
+    imax <- .Machine$integer.max
+    y_wide <- c(-100L, 0L, 100L, 100L)
+    ry_w <- if (revy) merge_rev(y_wide) else y_wide
+    rng_w <- c(-imax, imax)
+    expect_identical(merge_rangesect(rng_w, ry_w, revx = revx, revy = revy), c(-100L, 0L, 100L))
+    expect_identical(merge_firstin(rng_w, ry_w, revx = revx, revy = revy), -100L)
+    expect_identical(merge_lastin(rng_w, ry_w, revx = revx, revy = revy), 100L)
+  },
+  .cases = expand.grid(revx = c(FALSE, TRUE), revy = c(FALSE, TRUE))
+)
