@@ -77,6 +77,25 @@ patrick::with_parameters_test_that(
     descending_dup = list(x = rep(5:1, each = 5L)),
     permutation = list(x = sample(100L)),
     uniform_draws = list(x = sample(100L, 100L, TRUE)),
-    heavy_duplicates = list(x = sample(10L, 100L, TRUE))
+    heavy_duplicates = list(x = sample(10L, 100L, TRUE)),
+    na_start = list(x = c(rep(NA_integer_, 4L), rep(1L, 4L))),
+    na_middle = list(x = c(rep(1L, 4L), rep(NA_integer_, 4L), rep(2L, 4L))),
+    na_end = list(x = c(rep(1L, 4L), rep(NA_integer_, 4L))),
+    na_end_increasing = list(x = c(1:4, rep(NA_integer_, 4L))),
+    all_na = list(x = rep(NA_integer_, 8L))
   )
 )
+
+test_that("unique.rlepack() handles pre-packed rle objects containing NA", {
+  dat_end <- list(lengths = c(3L, 4L), values = c(0L, NA_integer_))
+  class(dat_end) <- "rle"
+  p_end <- list(first = 1L, dat = dat_end, last = NA_integer_)
+  class(p_end) <- "rlepack"
+  expect_identical(rleunpack(unique(p_end)), c(1L, NA_integer_))
+
+  dat_all <- list(lengths = 4L, values = NA_integer_)
+  class(dat_all) <- "rle"
+  p_all <- list(first = NA_integer_, dat = dat_all, last = NA_integer_)
+  class(p_all) <- "rlepack"
+  expect_identical(rleunpack(unique(p_all)), NA_integer_)
+})
