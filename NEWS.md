@@ -64,7 +64,7 @@
 
 1. `min()`, `max()`, `range()`, and `summary()` on `bitwhich` vectors now respect `range`, #134.
 
-1. `bit_sort_unique()`, `bit_unique()`, `bit_duplicated()`, `bit_anyDuplicated()`, and `bit_sumDuplicated()` validate `range_na` and bounds-check values in C instead of overflowing the bit buffer, #108.
+1. `bit_sort_unique()`, `bit_unique()`, `bit_duplicated()`, `bit_anyDuplicated()`, and `bit_sumDuplicated()` now error cleanly instead of segfaulting when `range_na` does not cover `x`, #108.
 
 ## NOTES
 
