@@ -72,6 +72,8 @@
 
 1. `firstNA()` detects `NaN` in addition to `NA` in double vectors (matching `is.na()`), #117.
 
+1. `countsort()` avoids signed integer overflow and raises a clean error when the input range exceeds `INT_MAX`, #125.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
