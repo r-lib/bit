@@ -1982,10 +1982,11 @@ sum.bitwhich <- function(x, range=NULL, ...) {
 min.bitwhich <- function(x, range=NULL, ...) {
   y <- bitwhich_representation(x)
   if (is.logical(y)) {
-    if (length(y) && y)
-      1L
-    else
+    if (length(y) && y) {
+      if (is.null(range)) 1L else as.integer(range[1L])
+    } else {
       NA_integer_
+    }
   } else if (is.null(range)) {
     if (y < 0L) {
       merge_firstnotin(c(1L, length(x)), x, revy=TRUE)
@@ -1993,7 +1994,7 @@ min.bitwhich <- function(x, range=NULL, ...) {
       merge_first(x)
     }
   } else {
-    range <- as.integer(range)
+    range <- as.integer(range[1:2])
     if (y < 0L) {
       merge_firstnotin(range, x, revy=TRUE)
     } else {
@@ -2007,10 +2008,11 @@ min.bitwhich <- function(x, range=NULL, ...) {
 max.bitwhich <- function(x, range=NULL, ...) {
   y <- bitwhich_representation(x)
   if (is.logical(y)) {
-    if (length(y) && y)
-      length(x)
-    else
+    if (length(y) && y) {
+      if (is.null(range)) length(x) else as.integer(range[2L])
+    } else {
       NA_integer_
+    }
   } else if (is.null(range)) {
     if (y < 0L) {
       merge_lastnotin(c(1L, length(x)), x, revy=TRUE)
@@ -2018,7 +2020,7 @@ max.bitwhich <- function(x, range=NULL, ...) {
       merge_last(x)
     }
   } else {
-    range <- as.integer(range)
+    range <- as.integer(range[1:2])
     if (y < 0L) {
       merge_lastnotin(range, x, revy=TRUE)
     } else {
@@ -2036,10 +2038,15 @@ range.bitwhich <- function(x, range=NULL, ...) {
 #' @rdname Summaries
 #' @export
 summary.bitwhich <- function(object, range=NULL, ...) {
-  n <- attr(object, "maxindex")
-  p <- attr(object, "poslength")
-  r <- range(object)
-  c(`FALSE`=n - p, `TRUE`=p, Min.=r[1], Max.=r[2])
+  if (is.null(range)) {
+    n <- attr(object, "maxindex")
+  } else {
+    range <- as.integer(range[1:2])
+    n <- range[2L] - range[1L] + 1L
+  }
+  p <- sum(object, range=range)
+  r <- range(object, range=range)
+  c(`FALSE`=n - p, `TRUE`=p, Min.=r[1L], Max.=r[2L])
 }
 
 #' @rdname Summaries
