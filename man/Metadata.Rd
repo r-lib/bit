@@ -52,11 +52,11 @@ see help of the available methods
   methods("na.count")
 }
 \seealso{
-\code{\link[bit64:is.sorted.integer64]{bit64::is.sorted.integer64()}}, \code{\link[bit64:is.sorted.integer64]{bit64::na.count.integer64()}},
-\code{\link[bit64:is.sorted.integer64]{bit64::nvalid.integer64()}}, \code{\link[bit64:is.sorted.integer64]{bit64::nunique.integer64()}}, \code{\link[bit64:is.sorted.integer64]{bit64::nties.integer64()}}
+\code{\link[bit64:is.sorted.integer64]{bit64::is.sorted.integer64()}}, \code{\link[bit64:na.count.integer64]{bit64::na.count.integer64()}},
+\code{\link[bit64:nvalid.integer64]{bit64::nvalid.integer64()}}, \code{\link[bit64:nunique.integer64]{bit64::nunique.integer64()}}, \code{\link[bit64:nties.integer64]{bit64::nties.integer64()}}
 }
 \author{
-Jens Oehlschlägel \href{mailto:Jens.Oehlschlaegel@truecluster.com}{Jens.Oehlschlaegel@truecluster.com}
+Jens Oehlschlägel
 }
 \keyword{environment}
 \keyword{methods}

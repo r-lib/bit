@@ -61,11 +61,11 @@ Functions to coerce to bitwhich
 \item \code{as.bitwhich(ri)}: method to coerce to \code{\link[=bitwhich]{bitwhich()}} from \code{\link[=ri]{ri()}}
 
 \item \code{as.bitwhich(integer)}: method to coerce to \code{\link[=bitwhich]{bitwhich()}} from
-\code{\link[=integer]{integer()}} (\code{0} and \code{NA} become \code{FALSE}, everthing
+\code{\link[=integer]{integer()}} (\code{0} and \code{NA} become \code{FALSE}, everything
 else becomes \code{TRUE})
 
 \item \code{as.bitwhich(double)}: method to coerce to \code{\link[=bitwhich]{bitwhich()}} from
-\code{\link[=double]{double()}} (\code{0} and \code{NA} become \code{FALSE}, everthing
+\code{\link[=double]{double()}} (\code{0} and \code{NA} become \code{FALSE}, everything
 else becomes \code{TRUE})
 
 \item \code{as.bitwhich(logical)}: method to coerce to \code{\link[=bitwhich]{bitwhich()}} from \code{\link[=logical]{logical()}}
@@ -86,7 +86,7 @@ as.bitwhich(c(0, 1, 2, -2, NA))
 }
 \seealso{
 \code{\link{CoercionToStandard}}, \code{\link[=as.booltype]{as.booltype()}}, \code{\link[=as.bit]{as.bit()}},
-\code{\link[=as.bitwhich]{as.bitwhich()}} , \code{\link[=as.which]{as.which()}}, \code{\link[=as.ri]{as.ri()}}, \code{\link[ff:as.hi]{ff::as.hi()}},  \code{\link[ff:as.ff]{ff::as.ff()}}
+\code{\link[=as.bitwhich]{as.bitwhich()}}, \code{\link[=as.which]{as.which()}}, \code{\link[=as.ri]{as.ri()}}, \code{\link[ff:as.hi]{ff::as.hi()}}, \code{\link[ff:as.ff]{ff::as.ff()}}
 }
 \author{
 Jens Oehlschlägel

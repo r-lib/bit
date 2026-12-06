@@ -13,7 +13,7 @@ bit(length = 0L)
 \code{bit} returns a vector of integer sufficiently long to store 'length' bits
 }
 \description{
-Bit vectors are a boolean type wihout \code{NA} that requires by factor 32 less
+Bit vectors are a boolean type without \code{NA} that requires by factor 32 less
 RAM than \code{\link[=logical]{logical()}}.
 For details on usage see \code{vignette("bit-usage")} and for details on
 performance see \code{vignette("bit-performance")}.

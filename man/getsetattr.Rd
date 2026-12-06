@@ -27,7 +27,7 @@ the fact that this function is called for its side-effect of changing its
 input object.
 }
 \description{
-Function \code{setattr} sets a singe attribute and function
+Function \code{setattr} sets a single attribute and function
 \code{setattributes} sets a list of attributes.
 }
 \details{
@@ -59,7 +59,7 @@ delete the non-names attributes like \code{\link[=attributes]{attributes()}} doe
     ret
   }
 
-  # show that mysinge gives exactly the same result as single
+  # show that mysingle gives exactly the same result as single
   identical(single(10), mysingle(10))
 
   # look at the speedup and memory-savings of mysingle compared to single
@@ -74,7 +74,7 @@ delete the non-names attributes like \code{\link[=attributes]{attributes()}} doe
   x <- single(1e8)
   x <- mysingle(1e8)
 
-  # .g. performance with factors
+  # e.g. performance with factors
   x <- rep(factor(letters), length.out=1e7)
   x[1:10]
   # look how fast one can do this

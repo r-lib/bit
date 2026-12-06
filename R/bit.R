@@ -1,9 +1,7 @@
 # Functions for boolean vectors
-# (c) 2008-2017 Jens Oehlschägel
-# Licence: GPL2
+# (c) 2008-2017 Jens Oehlschlägel
+# License: GPL-2 | GPL-3
 # Provided 'as is', use at your own risk
-
-# source("C:/mwp/eanalysis/bit/R/bit.R")
 
 #' Bit word size
 #'
@@ -18,7 +16,7 @@
 
 #' Create empty bit vector
 #'
-#' Bit vectors are a boolean type wihout `NA` that requires by factor 32 less
+#' Bit vectors are a boolean type without `NA` that requires by factor 32 less
 #'   RAM than [logical()].
 #' For details on usage see `vignette("bit-usage")` and for details on
 #'   performance see `vignette("bit-performance")`.
@@ -176,7 +174,7 @@ str.bitwhich <- function(
 #'
 #' @param maxindex length of the vector
 #' @param x Information about which positions are `FALSE` or `TRUE`: either `logical()` or
-#'   `TRUE` or `FALSE` or a integer vector of positive or of negative subscripts.
+#'   `TRUE` or `FALSE` or an integer vector of positive or of negative subscripts.
 #' @param xempty what to assume about parameter `x` if `x=integer(0)`, typically `TRUE`
 #'   or `FALSE`.
 #' @param poslength tuning: `poslength` is calculated automatically, you can give
@@ -404,7 +402,7 @@ names(booltypes) <- booltypes
 #' Diagnosing boolean types
 #'
 #' Specific methods for `booltype` are required, where non-unary methods can combine
-#'   multiple bollean types, particularly boolean binary operators.
+#'   multiple boolean types, particularly boolean binary operators.
 #'
 #' Function `booltype` returns the boolean type of its argument.
 #' There are currently six boolean types, `booltypes` is an [ordered()] vector with the
@@ -591,16 +589,16 @@ poslength.ri <- function(x, ...) x[[2L]] - x[[1L]] + 1L
 #'  - TRUE -- all included, new bits are set to `TRUE`
 #'  - positive integers -- some included, new bits are set to `FALSE`
 #'  - negative integers -- some excluded, new bits are set to `TRUE`
-#'  - FALSE -- all excluded:, new bits are set to `FALSE`
+#'  - FALSE -- all excluded, new bits are set to `FALSE`
 #'
 #' Decreasing the length of bit or bitwhich removes any previous information
-#' about the status bits above the new length.
+#' about the status of bits above the new length.
 #'
 #' @name length.bit
 #' @param x a [bit()], [bitwhich()] or [ri()]
 #' object
 #' @param value the new number of bits
-#' @return the length A bit vector with the new length
+#' @return the length of `x`, or (for `length<-`) `x` with the new length
 #' @author Jens Oehlschlägel
 #' @seealso [length()], [`sum()`][sum.bit],
 #' [poslength()], [maxindex()]
@@ -784,9 +782,9 @@ length.bitwhich <- function(x) attr(x, "maxindex")
 #' Creating new boolean vectors by concatenating boolean vectors
 #'
 #' @param ... [booltype()] vectors
-#' @return a vector with the lowest input [booltype()] (but not lower than[logical()])
+#' @return a vector with the lowest input [booltype()] (but not lower than [logical()])
 #' @author Jens Oehlschlägel
-#' @seealso [c()], [bit()] , [bitwhich()],  , [which()]
+#' @seealso [c()], [bit()], [bitwhich()], [which()]
 #' @keywords classes logic
 #' @examples
 #'  c(bit(4), !bit(4))
@@ -802,7 +800,7 @@ length.bitwhich <- function(x) attr(x, "maxindex")
 c.booltype <- function(...) {
   l <- list(...)
   bt <- sapply(l, booltype)
-  # xx TEMPORARY WORKAROND: work around a bug in sapply which destroys ordered levels
+  # Temporary workaround: sapply() strips the ordered factor class
   class(bt) <- c("ordered", "factor")
   bt <- max(booltypes[["logical"]], min(bt, booltypes[["bitwhich"]]))
   bt <- as.character(bt)
@@ -947,7 +945,7 @@ as.bit.logical <- function(x, ...) {
 
 #' @describeIn as.bit method to coerce to [bit()] from
 #'   [integer()] (`0L` and `NA` become `FALSE`,
-#'   everthing else becomes `TRUE`)
+#'   everything else becomes `TRUE`)
 #' @examples as.bit(c(0L, 1L, 2L, -2L, NA))
 #' @export
 as.bit.integer <- function(x, ...) {
@@ -958,7 +956,7 @@ as.bit.integer <- function(x, ...) {
 }
 
 #' @describeIn as.bit method to coerce to [bit()] from
-#'   [double()] (`0` and `NA` become `FALSE`, everthing
+#'   [double()] (`0` and `NA` become `FALSE`, everything
 #'   else becomes `TRUE`)
 #' @examples as.bit(c(0, 1, 2, -2, NA))
 #' @export
@@ -1315,7 +1313,7 @@ as.bitwhich.ri <- function(x, ...) {
 }
 
 #' @describeIn as.bitwhich method to coerce to [bitwhich()] from
-#'   [integer()] (`0` and `NA` become `FALSE`, everthing
+#'   [integer()] (`0` and `NA` become `FALSE`, everything
 #'   else becomes `TRUE`)
 #' @examples as.bitwhich(c(0L, 1L, 2L, -2L, NA))
 #' @export
@@ -1324,7 +1322,7 @@ as.bitwhich.integer <- function(x, poslength=NULL, ...) {
 }
 
 #' @describeIn as.bitwhich method to coerce to [bitwhich()] from
-#'   [double()] (`0` and `NA` become `FALSE`, everthing
+#'   [double()] (`0` and `NA` become `FALSE`, everything
 #'   else becomes `TRUE`)
 #' @examples as.bitwhich(c(0, 1, 2, -2, NA))
 #' @export
@@ -1763,10 +1761,10 @@ xor.booltype <- function(x, y) {
 
 #' Summaries of boolean vectors
 #'
-#' Fast aggregation functions for [booltype()] vectors. namely [bit()], [all()], [any()],
+#' Fast aggregation functions for [booltype()] vectors, namely [bit()], [all()], [any()],
 #'   [anyNA()], [min()], [max()], [range()], [sum()] and [summary()].
 #' Now all boolean summaries (except for `anyNA` because the generic does not allow it)
-#'   have an optional `range` argument to restrict the range of evalution.
+#'   have an optional `range` argument to restrict the range of evaluation.
 #' Note that the boolean summaries have meaning and return values differing from logical
 #'   aggregation functions: they treat `NA` as `FALSE`, `min`, `max` and `range` give the
 #'   minimum and maximum positions of `TRUE`, `summary` returns counts of `FALSE`,  `TRUE`
@@ -1811,8 +1809,6 @@ xor.booltype <- function(x, y) {
 #'   summary(b)
 #'   summary.booltype(l)
 NULL
-
-# xx MEMO: R CMD check --no-tests  --no-manual --no-vignettes bit
 
 #' @rdname Summaries
 #' @export
@@ -2221,7 +2217,7 @@ summary.booltype <- function(object, range=NULL, ...) {
 }
 
 
-#' Extract or replace part of an boolean vector
+#' Extract or replace part of a boolean vector
 #'
 #' Operators acting on [bit()] or [bitwhich()] objects to extract or replace parts.
 #'
@@ -2232,15 +2228,15 @@ summary.booltype <- function(object, range=NULL, ...) {
 #' Also [ri()] can be used as subscript.
 #'
 #' Extracting from [bit()] and [bitwhich()] is faster than from  [logical()] if positive
-#'   subscripts are used. Unteger subscripts make sense.  Negative subscripts are
+#'   subscripts are used. Integer subscripts make sense.  Negative subscripts are
 #'   converted to positive ones, beware the RAM consumption.
 #'
 #' @name Extract
 #' @param x a [bit()] or [bitwhich()] object
-#' @param i preferrably a positive integer subscript or a [ri()], see text
+#' @param i preferably a positive integer subscript or a [ri()], see text
 #' @param value new logical or integer values
 #' @return The extractors `[[` and `[` return a logical scalar or
-#' vector.  The replacment functions return an object of `class(x)`.
+#' vector.  The replacement functions return an object of `class(x)`.
 #' @author Jens Oehlschlägel
 #' @seealso [bit()], [`Extract``][base::Extract]
 #' @keywords classes logic
@@ -2777,7 +2773,7 @@ replace_bitwhich_scalar <- function(x, i, value, nx, y) {
 #' of the data
 #'
 #' @param from first position
-#' @param to last posistion
+#' @param to last position
 #' @param x an object of class 'ri'
 #' @param maxindex the maximal length of the object-to-be-subscripted (if
 #' known)

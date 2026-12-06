@@ -60,10 +60,10 @@ word in a processor register
 
 \item \code{as.bit(integer)}: method to coerce to \code{\link[=bit]{bit()}} from
 \code{\link[=integer]{integer()}} (\code{0L} and \code{NA} become \code{FALSE},
-everthing else becomes \code{TRUE})
+everything else becomes \code{TRUE})
 
 \item \code{as.bit(double)}: method to coerce to \code{\link[=bit]{bit()}} from
-\code{\link[=double]{double()}} (\code{0} and \code{NA} become \code{FALSE}, everthing
+\code{\link[=double]{double()}} (\code{0} and \code{NA} become \code{FALSE}, everything
 else becomes \code{TRUE})
 
 \item \code{as.bit(bitwhich)}: method to coerce to \code{\link[=bit]{bit()}} from \code{\link[=bitwhich]{bitwhich()}}
@@ -87,7 +87,7 @@ as.bit(c(FALSE, NA, TRUE))
 }
 \seealso{
 \code{\link{CoercionToStandard}}, \code{\link[=as.booltype]{as.booltype()}}, \code{\link[=as.bit]{as.bit()}},
-\code{\link[=as.bitwhich]{as.bitwhich()}} , \code{\link[=as.which]{as.which()}}, \code{\link[=as.ri]{as.ri()}}, \code{\link[ff:as.hi]{ff::as.hi()}},  \code{\link[ff:as.ff]{ff::as.ff()}}
+\code{\link[=as.bitwhich]{as.bitwhich()}}, \code{\link[=as.which]{as.which()}}, \code{\link[=as.ri]{as.ri()}}, \code{\link[ff:as.hi]{ff::as.hi()}}, \code{\link[ff:as.ff]{ff::as.ff()}}
 }
 \author{
 Jens Oehlschlägel

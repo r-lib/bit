@@ -1,10 +1,7 @@
 # Package generics
-# (c) 2008-2017 Jens Oehlschägel
-# Licence: GPL2
+# (c) 2008-2017 Jens Oehlschlägel
+# License: GPL-2 | GPL-3
 # Provided 'as is', use at your own risk
-
-# source("D:/mwp/eanalysis/bit/R/generics.R")
-
 
 #' Get maxindex (length of boolean vector) and poslength (number of 'selected' elements)
 #'
@@ -75,7 +72,7 @@ as.booltype <- function(x, booltype, ...) UseMethod("as.booltype")
 #' change in the future.
 #' @author Jens Oehlschlägel
 #' @seealso [`CoercionToStandard`][CoercionToStandard], [as.booltype()], [as.bit()],
-#'   [as.bitwhich()] , [as.which()], [as.ri()], [ff::as.hi()],  [ff::as.ff()]
+#'   [as.bitwhich()], [as.which()], [as.ri()], [ff::as.hi()], [ff::as.ff()]
 #' @keywords classes logic
 #' @examples
 #'
@@ -98,7 +95,7 @@ as.bit <- function(x=NULL, ...) UseMethod("as.bit", x)
 #' @return a value of class [bitwhich()]
 #' @author Jens Oehlschlägel
 #' @seealso [`CoercionToStandard`][CoercionToStandard], [as.booltype()], [as.bit()],
-#'   [as.bitwhich()] , [as.which()], [as.ri()], [ff::as.hi()],  [ff::as.ff()]
+#'   [as.bitwhich()], [as.which()], [as.ri()], [ff::as.hi()], [ff::as.ff()]
 #' @keywords classes logic
 #' @examples
 #'
@@ -129,7 +126,7 @@ as.bitwhich <- function(x=NULL, ...) UseMethod("as.bitwhich")
 #' @return a vector of class 'logical' or 'integer'
 #' @author Jens Oehlschlägel
 #' @seealso [`CoercionToStandard`][CoercionToStandard], [as.booltype()], [as.bit()],
-#'   [as.bitwhich()] , [as.which()], [as.ri()], [ff::as.hi()],  [ff::as.ff()]
+#'   [as.bitwhich()], [as.which()], [as.ri()], [ff::as.hi()], [ff::as.ff()]
 #' @keywords classes logic
 #' @examples
 #'
@@ -152,7 +149,7 @@ as.which <- function(x, ...) UseMethod("as.which")
 #' @return an [ri()] object
 #' @author Jens Oehlschlägel
 #' @seealso [`CoercionToStandard`][CoercionToStandard], [as.booltype()], [as.bit()],
-#'   [as.bitwhich()] , [as.which()], [as.ri()], [ff::as.hi()],  [ff::as.ff()]
+#'   [as.bitwhich()], [as.which()], [as.ri()], [ff::as.hi()], [ff::as.ff()]
 #' @keywords classes logic
 #'
 #' @examples
@@ -162,7 +159,7 @@ as.ri <- function(x, ...) UseMethod("as.ri")
 
 #' Boolean operators and functions
 #'
-#' Boolean NEGATION '!', AND '&', OR '|' and EXCLUSIVE OR xor', see
+#' Boolean NEGATION '!', AND '&', OR '|' and EXCLUSIVE OR 'xor', see
 #'   [`Logic`][base::Logic].
 #'
 #' The binary operators and function `xor` can now combine any [is.booltype()] vectors.
@@ -170,7 +167,7 @@ as.ri <- function(x, ...) UseMethod("as.ri")
 #'   [booltypes()] the return value corresponds to the lower [booltype()] of the two.
 #'
 #' Boolean operations on [bit()] vectors are extremely fast because they are
-#' implemented using C's bitwise operators. Boolean operations on or [bitwhich()]
+#' implemented using C's bitwise operators. Boolean operations on [bitwhich()]
 #' vectors are even faster, if they represent very skewed selections.
 #'
 #' The `xor` function has been made generic and `xor.logical` has
@@ -210,7 +207,7 @@ xor <- function(x, y) UseMethod("xor", x)
 #' ff objects have physical and virtual attributes, which have different
 #' copying semantics: physical attributes are shared between copies of ff
 #' objects while virtual attributes might differ between copies.
-#' [ff::as.ram()] will retain some physical and virtual atrributes in
+#' [ff::as.ram()] will retain some physical and virtual attributes in
 #' the ram clone, such that [ff::as.ff()] can restore an ff object
 #' with the same attributes.
 #'
@@ -218,7 +215,7 @@ xor <- function(x, y) UseMethod("xor", x)
 #' @param x a ff or ram object
 #' @param value a list with named elements
 #' @param ... further arguments
-#' @return `physical` and `virtual` returns a list with named elements
+#' @return `physical` and `virtual` return a list with named elements
 #' @author Jens Oehlschlägel
 #' @seealso [ff::physical.ff()], [ff::physical.ffdf()]
 #' @keywords IO data attribute
@@ -250,7 +247,7 @@ virtual <- function(x) UseMethod("virtual")
 #' These are generic stubs for low-level sorting and ordering methods
 #' implemented in packages 'bit64' and 'ff'.  The `..sortorder` methods do
 #' sorting and ordering at once, which requires more RAM than ordering but is
-#' (almost) as fast as as sorting.
+#' (almost) as fast as sorting.
 #'
 #' The `sort` generics do sort their argument 'x', some methods need
 #' temporary RAM of the same size as 'x'.  The `order` generics do order
@@ -276,8 +273,8 @@ virtual <- function(x) UseMethod("virtual")
 #' arguments.  The rationale behind this is that sorting is very RAM-intensive
 #' and in certain situations we might not want to allocate additional memory if
 #' not necessary to do so.  The `sort`-methods change `x`, the
-#' `order`-methods change `i`, and the `sortoder`-methods change
-#' both `x` and `i` You as the user are responsible to create copies
+#' `order`-methods change `i`, and the `sortorder`-methods change
+#' both `x` and `i`. You as the user are responsible to create copies
 #' of the input data 'x' and 'i' if you need non-modified versions.
 #' @section Index of implemented methods:
 #' |      **generic** |                     **ff** | **bit64**                           |
@@ -301,8 +298,8 @@ virtual <- function(x) UseMethod("virtual")
 #' | `radixsortorder` |                            | [bit64::radixsortorder.integer64()] |
 #' |   `keysortorder` |                            |                                     |
 #'
-#' @author Jens Oehlschlägel <Jens.Oehlschlaegel@@truecluster.com>
-#' @seealso [sort()] and [order()] in base R, [bitsort()] for faster inteer sorting
+#' @author Jens Oehlschlägel
+#' @seealso [sort()] and [order()] in base R, [bitsort()] for faster integer sorting
 #' @keywords univar manip arith
 NULL
 
@@ -374,7 +371,7 @@ keysortorder <- function(x, i, ...) UseMethod("keysortorder")
 #' @param value value assigned on responsibility of the user
 #' @param ... ignored
 #' @return see help of the available methods
-#' @author Jens Oehlschlägel <Jens.Oehlschlaegel@@truecluster.com>
+#' @author Jens Oehlschlägel
 #' @seealso [bit64::is.sorted.integer64()], [bit64::na.count.integer64()],
 #'   [bit64::nvalid.integer64()], [bit64::nunique.integer64()], [bit64::nties.integer64()]
 #' @keywords environment methods

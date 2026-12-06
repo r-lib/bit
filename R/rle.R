@@ -1,15 +1,13 @@
 # rle utilities for bit and ff
-# (c) 2007-2009 Jens Oehlschägel
-# Licence: GPL2
+# (c) 2007-2009 Jens Oehlschlägel
+# License: GPL-2 | GPL-3
 # Provided 'as is', use at your own risk
 # Created: 2007-09-03
 # Last changed: 2007-10-25
 
-# source("D:/mwp/eanalysis/bit/R/rle.R")
-
 #' Hybrid Index, C-coded utilities
 #'
-#' These C-coded utilitites speed up index preprocessing considerably.
+#' These C-coded utilities speed up index preprocessing considerably.
 #'
 #' `intrle` is by factor 50 faster and needs less RAM (2x its input
 #' vector) compared to [rle()] which needs 9x the RAM of its input
@@ -19,12 +17,12 @@
 #'
 #' `intisasc` is a faster version of [is.unsorted()]: it checks whether `x` is sorted.
 #'
-#' `intisdesc` checks for being sorted descending and by default default assumes that the
+#' `intisdesc` checks for being sorted descending and by default assumes that the
 #'    input `x` contains no NAs.
 #'
 #' `na.method="none"` treats `NAs` (the smallest integer) like every other integer and
-#'   hence returns either `TRUE` or `FALSE` `na.method="break"` checks for `NAs` and
-#'   returns either `NA` as soon as  `NA` is encountered. `na.method="skip"` checks for
+#'   hence returns either `TRUE` or `FALSE`. `na.method="break"` checks for `NAs` and
+#'   returns `NA` as soon as `NA` is encountered. `na.method="skip"` checks for
 #'   `NAs` and skips over them, hence decides the return value only on the basis of
 #'   non-NA values.
 #'
@@ -101,7 +99,7 @@ intisdesc <- function(x, na.method=c("none", "break", "skip")[1]) {
 
 #' Hybrid Index, rle-pack utilities
 #'
-#' Basic utilities for rle packing and unpacking and apropriate methods for
+#' Basic utilities for rle packing and unpacking and appropriate methods for
 #' [rev()] and [unique()].
 #'
 #'

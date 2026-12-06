@@ -24,7 +24,7 @@ are taken as endpoints, all starting at 1)}
 \item if \code{concat == FALSE} and \code{eval == TRUE } a list with n sequences
 \item if \code{concat == TRUE } and \code{eval == FALSE} a single call generating the concatenated
 sequences
-\item if \code{concat == TRUE} and \code{eval == TRUE } an integer vector of concatentated sequences
+\item if \code{concat == TRUE} and \code{eval == TRUE } an integer vector of concatenated sequences
 }
 }
 \description{
@@ -32,7 +32,7 @@ sequences
 }
 \details{
 This is a generalization of \code{\link[=sequence]{sequence()}} in that you can choose
-sequence starts other than 1 and also have options to no concat and/or
+sequence starts other than 1 and also have options to not concat and/or
 return a call instead of the evaluated sequence.
 }
 \examples{

@@ -46,7 +46,7 @@ falls back to \code{\link[=union]{union()}}, \code{\link[=intersect]{intersect()
 
 \item \code{bit_setdiff()}: asymmetric difference
 
-\item \code{bit_symdiff()}: symmetricx difference
+\item \code{bit_symdiff()}: symmetric difference
 
 \item \code{bit_setequal()}: equality
 
