@@ -15,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      NOT_CRAN: "true"
 
     steps:
       - uses: actions/checkout@v7
@@ -53,11 +54,11 @@ jobs:
           disable_search: true
           token: ${{ secrets.CODECOV_TOKEN }}
 
-      - name: Show testthat output
+      - name: Show test output
         if: always()
         run: |
           ## --------------------------------------------------------------------
-          find '${{ runner.temp }}/test-results' -name 'testthat.Rout*' -exec cat '{}' \; || true
+          find '${{ runner.temp }}/test-results' -name '*.Rout*' -exec cat '{}' \; || true
         shell: bash
 
       - name: Upload test results

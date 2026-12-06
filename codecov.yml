@@ -11,4 +11,4 @@ coverage:
       default:
         target: auto
         threshold: 1%
-        informational: true
+        informational: false

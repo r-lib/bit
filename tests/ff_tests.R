@@ -2,28 +2,33 @@
 
 library(bit)
 
-if (isNamespaceLoaded("ff")) {
-  cat("ff must be unloaded initially for this test to WAI\n")
+skip_or_fail <- function(msg) {
+  if (nzchar(Sys.getenv("R_COVR"))) {
+    stop(msg)
+  }
+  cat(msg, "\n", sep = "")
   q("n")
 }
-chunk(1)
+
+if (isNamespaceLoaded("ff")) {
+  skip_or_fail("ff must be unloaded initially for this test to WAI")
+}
+expected_chunk <- list("1:1" = ri(1L, 1L, 1L))
+stopifnot(identical(chunk(1), expected_chunk))
 
 if (!requireNamespace("ff")) {
-  cat("ff failed to load\n")
-  q("n")
+  skip_or_fail("ff failed to load")
 }
-chunk(1)
+stopifnot(identical(chunk(1), expected_chunk))
 
 # nolint next: undesirable_function_linter, unused_import_linter. It is used, by chunk().
 if (!require("ff")) {
-  cat("ff failed to attach\n")
-  q("n")
+  skip_or_fail("ff failed to attach")
 }
-chunk(1)
+stopifnot(identical(chunk(1), expected_chunk))
 
 if (utils::packageVersion("ff") < "4.0.0") {
-  cat("ff >= 4.0.0 required for ff-provided generic tests\n")
-  q("n")
+  skip_or_fail("ff >= 4.0.0 required for ff-provided generic tests")
 }
 
 h <- ff::hi(1L, 5L, maxindex = 10L)
