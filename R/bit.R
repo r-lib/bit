@@ -32,6 +32,8 @@
 #' @export
 bit <- function(length=0L) {
   length <- as.integer(length)
+  if (length(length) != 1L || is.na(length) || length < 0L)
+    stop("invalid 'length' argument")
   if (length %% .BITS)
     n <- length %/% .BITS + 1L
   else
@@ -695,6 +697,8 @@ length.bit <- function(x) virtual_attr(x, "Length")
 #' @export
 `length<-.bit` <- function(x, value) {
   value <- as.integer(value)
+  if (length(value) != 1L || is.na(value) || value < 0L)
+    stop("invalid 'length' argument")
   vattr <- attr(x, "virtual")
   oldvalue <- attr(vattr, "Length")
   if (value == oldvalue)
@@ -910,10 +914,18 @@ NULL
 rep.bit <- function(x, times = 1L, length.out = NA, ...) {
   if (length(times) > 1L)
     stop("only scalar times supported")
-  if (is.na(length.out))
-    length.out <- length(x) * as.integer(times)
-  else
+  if (length(length.out) != 1L)
+    stop("invalid 'length.out' argument")
+  if (is.na(length.out)) {
+    times <- as.integer(times)
+    if (length(times) != 1L || is.na(times) || times < 0L)
+      stop("invalid 'times' argument")
+    length.out <- length(x) * times
+  } else {
     length.out <- as.integer(length.out)
+    if (is.na(length.out) || length.out < 0L)
+      stop("invalid 'length.out' argument")
+  }
   ret <- bit(length.out)
   .Call(C_R_bit_recycle, ret, x)
 }
