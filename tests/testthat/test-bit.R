@@ -915,6 +915,24 @@ test_that("is.na(), zero-length boolean ops, and non-multiple recycling warnings
   expect_identical(as.logical(res), c(FALSE, FALSE, FALSE))
   expect_warning(res <- b3 != b2, msg)
   expect_identical(as.logical(res), c(FALSE, FALSE, FALSE))
+  expect_warning(res <- xor(b2, b3), msg)
+  expect_identical(as.logical(res), c(FALSE, FALSE, FALSE))
+
+  w2 <- as.bitwhich(c(TRUE, FALSE))
+  expect_warning(res <- w2 & w3, msg)
+  expect_identical(as.logical(res), c(TRUE, FALSE, TRUE))
+  expect_warning(res <- xor(w3, w2), msg)
+  expect_identical(as.logical(res), c(FALSE, FALSE, FALSE))
+
+  # Higher-order booltypes (which / ri) coerce to bitwhich in binary ops
+  wh1 <- as.which(c(TRUE, FALSE, TRUE))
+  wh2 <- as.which(c(FALSE, TRUE, TRUE))
+  expect_identical(wh1 & wh2, as.bitwhich(c(FALSE, FALSE, TRUE)))
+  expect_identical(wh1 | wh2, as.bitwhich(c(TRUE, TRUE, TRUE)))
+  expect_identical(wh1 == wh2, as.bitwhich(c(FALSE, FALSE, TRUE)))
+  expect_identical(wh1 != wh2, as.bitwhich(c(TRUE, TRUE, FALSE)))
+  expect_identical(xor(wh1, wh2), as.bitwhich(c(TRUE, TRUE, FALSE)))
+  expect_identical(w3 & ri(2L, 3L, 3L), as.bitwhich(c(FALSE, FALSE, TRUE)))
 })
 
 test_that("summaries handle range arguments, anyNA, which, nobool, and multi-word bit", {
