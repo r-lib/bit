@@ -18,6 +18,9 @@ if (!requireNamespace("microbenchmark", quietly = TRUE)) {
     "Install `{microbenchmark}` and rebuild the vignette to see the full performance report.\n"
   ))
 }
+```
+
+```{r, echo = FALSE, results = "hide", message = FALSE}
 library(bit)
 library(microbenchmark)
 # rmarkdown::render("vignettes/bit-performance.Rmd")

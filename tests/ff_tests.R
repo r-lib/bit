@@ -7,7 +7,7 @@ skip_or_fail <- function(msg) {
     stop(msg)
   }
   cat(msg, "\n", sep = "")
-  q("n")
+  q("no")
 }
 
 if (isNamespaceLoaded("ff")) {
@@ -16,7 +16,7 @@ if (isNamespaceLoaded("ff")) {
 expected_chunk <- list("1:1" = ri(1L, 1L, 1L))
 stopifnot(identical(chunk(1), expected_chunk))
 
-if (!requireNamespace("ff")) {
+if (!requireNamespace("ff", quietly = TRUE)) {
   skip_or_fail("ff failed to load")
 }
 stopifnot(identical(chunk(1), expected_chunk))
