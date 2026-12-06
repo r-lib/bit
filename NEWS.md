@@ -28,7 +28,7 @@
 
 1. `any.bit(..., range = ...)` no longer returns `TRUE` when the final 32-bit word contains a `TRUE` bit outside `range`, #86.
 
-1. `bit()`, `length<-.bit`, and `rep.bit()` now reject negative, `NA`, and non-scalar lengths instead of segfaulting for lengths `-31..-1`, #103.
+1. `bit()`, `length<-.bit`, and `rep.bit()` now reject negative, `NA`, and non-scalar lengths instead of segfaulting for lengths between -31 and -1, #103.
 
 ## NOTES
 
