@@ -25,7 +25,7 @@ test_that("basic coercion and subscript regression tests for bit pass", {
 test_that("randomized regression tests for bit and bitwhich pass", {
   pool <- c(FALSE, TRUE)
   for (i in seq_len(50L)) {
-    n <- sample(seq_len(2L * .BITS), 1L)
+    n <- sample.int(2L * .BITS, 1L)
     l <- sample(pool, n, TRUE)
     b <- as.bit(l)
     expect_identical(as.logical(b), l)
@@ -39,8 +39,8 @@ test_that("randomized regression tests for bit and bitwhich pass", {
     expect_bool_ops(b, as.bit(l2), l, l2)
     expect_bool_ops(as.bitwhich(l), as.bitwhich(l2), l, l2)
 
-    n2 <- sample(seq_len(n), 1L)
-    j <- sample(seq_len(n), n2)
+    n2 <- sample.int(n, 1L)
+    j <- sample.int(n, n2)
     expect_identical(unattr(b[j]), l[j])
 
     new_value <- sample(pool, n2, TRUE)
