@@ -13,21 +13,6 @@
 - **Fast integer sorting & set operations**: bit-vector and counting-sort methods for unsorted integers (`bit_sort()`, `bit_sort_unique()`, `bit_in()`, `bit_unique()`, `bit_duplicated()`, `bit_union()`, `bit_intersect()`, `bit_setdiff()`, `bit_symdiff()`, `bit_setequal()`, `bit_rangediff()`) and linear-time merge operations for sorted integers (`merge_*()`).
 - **Foundations for `{ff}`**: chunked range iteration (`chunks()`, `chunk()`), run-length index compression (`intrle()`, `rlepack()`), and in-place attribute utilities.
 
-## Installation
-
-Install the released version from CRAN:
-
-```r
-install.packages("bit")
-```
-
-Or install the development version from GitHub:
-
-```r
-# install.packages("pak")
-pak::pak("r-lib/bit")
-```
-
 ## Examples
 
 ### Compact Boolean vectors
@@ -72,9 +57,3 @@ bit_anyDuplicated(x)
 length(merge_intersect(sx, sy))
 merge_setequal(sx, sy)
 ```
-
-## Vignettes
-
-- `vignette("bit-demo", package = "bit")` — quick walkthrough of `bit`, `bitwhich`, and chunked processing
-- `vignette("bit-usage", package = "bit")` — comprehensive guide to Boolean types, coercion, sorting, and set operations
-- `vignette("bit-performance", package = "bit")` — memory and runtime benchmarks against base R
