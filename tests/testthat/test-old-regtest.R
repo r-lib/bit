@@ -23,6 +23,7 @@ test_that("basic coercion and subscript regression tests for bit pass", {
 })
 
 test_that("randomized regression tests for bit and bitwhich pass", {
+  withr::local_seed(1L)
   pool <- c(FALSE, TRUE)
   for (i in seq_len(50L)) {
     n <- sample.int(2L * .BITS, 1L)
