@@ -17,7 +17,6 @@ concurrency:
 
 jobs:
   R-CMD-check:
-    if: ${{ github.event_name != 'schedule' || matrix.config.r == 'devel' }}
     runs-on: ${{ matrix.config.os }}
 
     name: ${{ matrix.config.os }} (${{ matrix.config.r }}${{ matrix.config.depends-only && ', no-suggests' || '' }})
@@ -57,9 +56,7 @@ jobs:
 
       - uses: r-lib/actions/check-r-package@v2
         with:
-          args: 'c("--no-manual", "--as-cran")'
           error-on: '"note"'
           upload-snapshots: true
         env:
           _R_CHECK_DEPENDS_ONLY_: ${{ matrix.config.depends-only || false }}
-          NOT_CRAN: ${{ !matrix.config.depends-only }}
