@@ -33,7 +33,7 @@ Function \code{setattr} sets a single attribute and function
 \details{
 The attributes of 'x' are changed in place without copying x. function
 \code{setattributes} does only change the named attributes, it does not
-delete the unnamed attributes like \code{\link[=attributes]{attributes()}} does.
+delete the non-names attributes like \code{\link[=attributes]{attributes()}} does.
 }
 \examples{
 

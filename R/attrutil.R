@@ -17,7 +17,7 @@
 #'
 #' The attributes of 'x' are changed in place without copying x. function
 #' `setattributes` does only change the named attributes, it does not
-#' delete the unnamed attributes like [attributes()] does.
+#' delete the non-names attributes like [attributes()] does.
 #'
 #' @param x an R object
 #' @param which name of the attribute
