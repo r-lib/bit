@@ -66,8 +66,12 @@ type \code{logical}, \code{integer}, or \code{double}.
   identical(single(10), mysingle(10))
 
   # look at the speedup and memory-savings of mysingle compared to single
+  gc(reset = TRUE)
   system.time(mysingle(1e7))
+  gc()
+  gc(reset = TRUE)
   system.time(single(1e7))
+  gc()
 
   # look at the memory usage with large vectors
   x <- single(1e8)
@@ -100,14 +104,20 @@ type \code{logical}, \code{integer}, or \code{double}.
 
   identical(simplefactor(10), mysimplefactor(10))
 
+  gc(reset = TRUE)
   system.time(x <- mysimplefactor(1e7))
+  gc()
   system.time(setattr(x, "levels", c("a", "b")))
+  gc()
   x[1:4]
   rm(x)
   gc()
 
+  gc(reset = TRUE)
   system.time(x <- simplefactor(1e7))
+  gc()
   system.time(levels(x) <- c("x", "y"))
+  gc()
   x[1:4]
   rm(x)
   gc()
