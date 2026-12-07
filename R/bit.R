@@ -342,8 +342,7 @@ bitwhich_integer_fixed <- function(x, poslength, maxindex) {
 #' Diagnose representation of bitwhich
 #'
 #' @param x a [bitwhich()] object
-#' @return one of `logical()` (length-0 logical, when `length(x) == 0`), `FALSE`, `TRUE`,
-#'   `-1L`, or `1L`
+#' @return one of `logical(0)`, `FALSE`, `TRUE`, `-1L`, or `1L`
 #' @examples
 #' bitwhich_representation(bitwhich())
 #' bitwhich_representation(bitwhich(12, FALSE))
