@@ -2562,7 +2562,7 @@ in.bitwhich <- function(x, table, is.unsorted=NULL) {
     } else if (value) {
       ret <- bitwhich(i, i, poslength=1L)
     } else {
-      ret <- bitwhich(i, -i, poslength=i - 1L)
+      ret <- bitwhich(i, FALSE)
     }
   } else {
     if (i > n) {

@@ -1181,9 +1181,8 @@ test_that("[[, [[<-, [, in.bitwhich, ri(), and long bit indexing work", {
   expect_identical(as.logical(as.bit(w0)), c(FALSE, FALSE, TRUE))
   w0b <- bitwhich(0L)
   expect_warning(w0b[[3L]] <- FALSE, "increasing length of bitwhich")
-  expect_length(w0b, 3L)
-  expect_identical(sum(w0b), 2L)
-  expect_identical(as.logical(as.bit(w0b)), c(TRUE, TRUE, FALSE))
+  expect_identical(w0b, bitwhich(3L, FALSE))
+  expect_identical(as.logical(as.bit(w0b)), c(FALSE, FALSE, FALSE))
 
   # [.bitwhich edge cases and errors
   w2 <- bitwhich(5L, c(1L, 3L))
@@ -1285,12 +1284,11 @@ test_that("[[<-.bitwhich preserves maxindex and poslength on extension (#102)", 
   expect_identical(sum(xt), 9L)
   expect_identical(as.logical(as.bit(xt)), c(rep(TRUE, 9L), FALSE))
 
-  # Extending empty bitwhich with FALSE and TRUE
+  # Extending empty bitwhich with FALSE and TRUE (FALSE wins tie on empty bitwhich)
   x0f <- bitwhich(0L)
   expect_warning(x0f[[5L]] <- FALSE, "increasing length of bitwhich")
-  expect_length(x0f, 5L)
-  expect_identical(sum(x0f), 4L)
-  expect_identical(as.logical(as.bit(x0f)), c(TRUE, TRUE, TRUE, TRUE, FALSE))
+  expect_identical(x0f, bitwhich(5L, FALSE))
+  expect_identical(as.logical(as.bit(x0f)), rep(FALSE, 5L))
 
   x0f1 <- bitwhich(0L)
   expect_warning(x0f1[[1L]] <- FALSE, "increasing length of bitwhich")
