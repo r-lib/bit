@@ -2556,12 +2556,13 @@ in.bitwhich <- function(x, table, is.unsorted=NULL) {
       } else if (value) {
         ret <- bitwhich(max(n, i), i, poslength=1L)
       } else {
-        ret <- bitwhich(max(n, i), -i, poslength=n - 1L)
+        new_n <- max(n, i)
+        ret <- bitwhich(new_n, -i, poslength=new_n - 1L)
       }
     } else if (value) {
       ret <- bitwhich(i, i, poslength=1L)
     } else {
-      ret <- bitwhich(i, -i, poslength=n - 1L)
+      ret <- bitwhich(i, FALSE)
     }
   } else {
     if (i > n) {
@@ -2580,6 +2581,7 @@ in.bitwhich <- function(x, table, is.unsorted=NULL) {
     }
   }
   a <- attributes(x)
+  a$maxindex <- attr(ret, "maxindex")
   a$poslength <- attr(ret, "poslength")
   setattributes(ret, a)
   ret

@@ -32,6 +32,8 @@
 
 1. `print()` methods for `bit`, `bitwhich`, `physical`, and `virtual` objects now consistently return `x` invisibly (matching `print.ri()` and base R's `print()` convention).
 
+1. `[[<-` on `bitwhich` vectors now properly extends the vector with either `TRUE` or `FALSE` without erroring or corrupting subsequent `as.bit()` calls, #102.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
