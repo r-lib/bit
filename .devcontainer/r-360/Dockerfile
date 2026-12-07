@@ -1,7 +1,8 @@
-FROM ghcr.io/r-hub/evercran/3.4.0
+FROM ghcr.io/r-hub/evercran/3.6.0
 
 RUN apt-get -qq update && \
- apt-get install -y --no-install-recommends git
+ apt-get install -y --no-install-recommends git && \
+ rm -rf /var/lib/apt/lists/*
 
 COPY DESCRIPTION .
 
@@ -14,9 +15,9 @@ installable = setdiff(rownames(available.packages()), default_pkgs); \
 message("All deps: ", toString(deps));                               \
 deps = intersect(deps, installable);                                 \
 message("Installing: ", toString(deps));                             \
-install.packages(deps);                                              \
+if (length(deps)) install.packages(deps);                            \
 '
 
 # Needed for testthat equivalency on pre-testthat R
 WORKDIR /root
-COPY .devcontainer/r-340/.Rprofile .
+COPY .devcontainer/r-360/.Rprofile .
