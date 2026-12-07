@@ -6,7 +6,7 @@
 #' Bit word size
 #'
 #' Number of bits stored per integer word in [bit()] vectors
-#' (`r paste0("\x60", deparse(.BITS), "\x60")`), matching `BITS` in `src/bit.c`.
+#' (\code{`r deparse(.BITS)`}), matching `BITS` in `src/bit.c`.
 #'
 #' @author Jens Oehlschlägel
 #' @seealso [bit()]
