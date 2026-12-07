@@ -36,6 +36,8 @@
 
 1. `as.bitwhich()` on `bit` vectors no longer returns uninitialized memory when `range` is supplied or crashes when `poslength` is inconsistent, #107.
 
+1. `as.which()` on `bit` vectors avoids signed integer overflow undefined behavior at index `.Machine$integer.max`, #127.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
