@@ -821,13 +821,12 @@ c.booltype <- function(...) {
 #' @export
 c.bit <- function(...) {
   l <- list(...)
-  nl <- length(l)
   nold <- lengths(l)
   nnew <- sum(nold)
   ncum <- cumsum(nold)
   offsets <- c(0L, ncum[-length(ncum)])
   x <- bit(nnew)
-  for (i in seq_len(nl)) {
+  for (i in which(nold > 0L)) {
     b <- as.bit(l[[i]])
     .Call(C_R_bit_shiftcopy, bsource_=b, btarget_=x, otarget_=offsets[i], n_=nold[i])
   }
