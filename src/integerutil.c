@@ -88,7 +88,7 @@ SEXP R_copy_vector(SEXP x_, SEXP revx_){
     inty = INTEGER(y_);
     if (revx)
       for (i=0,j=n-1;i<n;i++,j--)
-        inty[i] = -intx[j];
+        inty[i] = intx[j] == NA_INTEGER ? NA_INTEGER : -intx[j];
     else
         for (i=0;i<n;i++)
       inty[i] = intx[i];
