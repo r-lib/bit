@@ -1,13 +1,13 @@
 # Minimal testthat / patrick / withr masks for R before testthat 3 / patrick support
 # so that sourcing tests/testthat/test-*.R works (cf. bit64/.devcontainer/r-360/.Rprofile).
 
-testthat_shim_env <- new.env()
-patrick_shim_env <- new.env()
-withr_shim_env <- new.env()
+testthat_shim_env = new.env()
+patrick_shim_env = new.env()
+withr_shim_env = new.env()
 
 with(testthat_shim_env, {
 
-test_that <- function(desc, code) {
+test_that = function(desc, code) {
   cat(sprintf("\nTEST: %s\n  ", desc))
   tryCatch(
     eval(substitute(code), envir = new.env(parent = parent.frame())),
@@ -16,14 +16,14 @@ test_that <- function(desc, code) {
   cat("\n")
 }
 
-skip_if <- function(cond, info) {
+skip_if = function(cond, info) {
   if (!cond) return(invisible())
-  e <- simpleError(paste("Skipping:", info))
-  class(e) <- c("skip", class(e))
+  e = simpleError(paste("Skipping:", info))
+  class(e) = c("skip", class(e))
   stop(e)
 }
 
-skip_if_not_installed <- function(pkg, minimum_version = NULL) {
+skip_if_not_installed = function(pkg, minimum_version = NULL) {
   skip_if(!requireNamespace(pkg, quietly = TRUE), paste(pkg, "is not installed"))
   if (!is.null(minimum_version)) {
     skip_if(
@@ -33,18 +33,18 @@ skip_if_not_installed <- function(pkg, minimum_version = NULL) {
   }
 }
 
-skip_if_not <- function(cond, info) skip_if(!cond, info)
+skip_if_not = function(cond, info) skip_if(!cond, info)
 
-skip_unless_r <- function(spec) {
-  msg <- paste("R version requirement not satisfied:", spec)
-  spec <- unlist(strsplit(trimws(spec), "\\s+"))
+skip_unless_r = function(spec) {
+  msg = paste("R version requirement not satisfied:", spec)
+  spec = unlist(strsplit(trimws(spec), "\\s+"))
   skip_if_not(eval(parse(text = sprintf("getRversion() %s '%s'", spec[1L], spec[2L]))), msg)
 }
 
-expect_identical <- function(x, y, tolerance = NULL, ignore_attr = NULL, info = character(), ...) {
+expect_identical = function(x, y, tolerance = NULL, ignore_attr = NULL, info = character(), ...) {
   if (!is.null(ignore_attr)) {
-    attributes(x) <- attributes(x)[!names(attributes(x)) %in% ignore_attr]
-    attributes(y) <- attributes(y)[!names(attributes(y)) %in% ignore_attr]
+    attributes(x) = attributes(x)[!names(attributes(x)) %in% ignore_attr]
+    attributes(y) = attributes(y)[!names(attributes(y)) %in% ignore_attr]
   }
   if (is.null(tolerance)) {
     if (!identical(x, y)) {
@@ -63,29 +63,29 @@ expect_identical <- function(x, y, tolerance = NULL, ignore_attr = NULL, info = 
   invisible(x)
 }
 
-expect_true <- function(x, ...) expect_identical(x, TRUE, ...)
-expect_false <- function(x, ...) expect_identical(x, FALSE, ...)
-expect_null <- function(x, ...) expect_identical(x, NULL, ...)
-expect_setequal <- function(x, y) expect_true(setequal(x, y))
-expect_named <- function(x, y) expect_identical(names(x), y)
-expect_type <- function(x, tp) expect_identical(typeof(x), tp)
-expect_s3_class <- function(x, kls, ...) { stopifnot(inherits(x, kls)); cat(".") }
-expect_length <- function(x, l) expect_identical(length(x), l)
+expect_true = function(x, ...) expect_identical(x, TRUE, ...)
+expect_false = function(x, ...) expect_identical(x, FALSE, ...)
+expect_null = function(x, ...) expect_identical(x, NULL, ...)
+expect_setequal = function(x, y) expect_true(setequal(x, y))
+expect_named = function(x, y) expect_identical(names(x), y)
+expect_type = function(x, tp) expect_identical(typeof(x), tp)
+expect_s3_class = function(x, kls, ...) { stopifnot(inherits(x, kls)); cat(".") }
+expect_length = function(x, l) expect_identical(length(x), l)
 
-expect_shape <- function(x, ..., nrow = NULL, ncol = NULL, dim = NULL) {
-  true_dim <- dim(x)
+expect_shape = function(x, ..., nrow = NULL, ncol = NULL, dim = NULL) {
+  true_dim = dim(x)
   if (!is.null(dim)) return(expect_identical(true_dim, dim))
   if (!is.null(ncol)) return(expect_identical(true_dim[2L], ncol))
   if (!is.null(nrow)) return(expect_identical(true_dim[1L], nrow))
 }
 
-expect_warning <- function(object, regexp = NULL, ...) {
-  warnings <- character()
-  e <- environment()
-  val <- withCallingHandlers(
+expect_warning = function(object, regexp = NULL, ...) {
+  warnings = character()
+  e = environment()
+  val = withCallingHandlers(
     object,
     warning = function(w) {
-      e$warnings <- c(e$warnings, conditionMessage(w))
+      e$warnings = c(e$warnings, conditionMessage(w))
       invokeRestart("muffleWarning")
     }
   )
@@ -102,8 +102,8 @@ expect_warning <- function(object, regexp = NULL, ...) {
   invisible(val)
 }
 
-expect_no_warning <- function(object, ...) {
-  val <- tryCatch(
+expect_no_warning = function(object, ...) {
+  val = tryCatch(
     object,
     warning = function(w) {
       stop(sprintf("FAILURE: expect_no_warning() failed. Caught warning: %s", conditionMessage(w)))
@@ -113,8 +113,8 @@ expect_no_warning <- function(object, ...) {
   invisible(val)
 }
 
-expect_error <- function(expr, msg = NULL, ...) {
-  val <- tryCatch(expr, error = identity)
+expect_error = function(expr, msg = NULL, ...) {
+  val = tryCatch(expr, error = identity)
   if (!inherits(val, "error")) {
     stop("FAILURE: expect_error() failed (no error caught).")
   }
@@ -128,16 +128,16 @@ expect_error <- function(expr, msg = NULL, ...) {
   invisible(val)
 }
 
-expect_no_error <- function(expr) {
-  val <- tryCatch(expr, error = identity)
+expect_no_error = function(expr) {
+  val = tryCatch(expr, error = identity)
   stopifnot(!inherits(val, "error"))
   cat(".")
   invisible(val)
 }
 
-expect_silent <- function(object) {
-  val <- NULL
-  out <- capture.output(
+expect_silent = function(object) {
+  val = NULL
+  out = capture.output(
     withCallingHandlers(
       val <- object,
       warning = function(w) {
@@ -155,9 +155,9 @@ expect_silent <- function(object) {
   invisible(val)
 }
 
-expect_output <- function(expr, str = NULL, ...) {
-  val <- NULL
-  act <- paste(capture.output(val <- expr), collapse = "\n")
+expect_output = function(expr, str = NULL, ...) {
+  val = NULL
+  act = paste(capture.output(val <- expr), collapse = "\n")
   if (!is.null(str) && !grepl(str, act, ...)) {
     stop(sprintf(
       "FAILURE: expect_output() mismatch.\n  Expected: %s\n  Actual: %s",
@@ -168,52 +168,52 @@ expect_output <- function(expr, str = NULL, ...) {
   invisible(val)
 }
 
-expect_match <- function(x, pattern, ..., all = TRUE) {
-  agg <- if (all) base::all else any
+expect_match = function(x, pattern, ..., all = TRUE) {
+  agg = if (all) base::all else any
   stopifnot(agg(grepl(pattern, x, ...)))
   cat(".")
   invisible(x)
 }
 
-expect_no_match <- function(x, pattern, ...) {
+expect_no_match = function(x, pattern, ...) {
   stopifnot(!any(grepl(pattern, x, ...)))
   cat(".")
   invisible(x)
 }
 
-pass <- function() invisible()
-fail <- function(message) stop(message)
+pass = function() invisible()
+fail = function(message) stop(message)
 
 })
 
 with(patrick_shim_env, {
 
-cases <- function(...) {
-  all_cases <- list(...)
-  cols <- unique(unlist(lapply(all_cases, names), use.names = FALSE))
-  df_cols <- lapply(cols, function(col) {
+cases = function(...) {
+  all_cases = list(...)
+  cols = unique(unlist(lapply(all_cases, names), use.names = FALSE))
+  df_cols = lapply(cols, function(col) {
     I(lapply(all_cases, function(cs) cs[[col]]))
   })
-  names(df_cols) <- cols
+  names(df_cols) = cols
   if (!is.null(names(all_cases))) {
-    df_cols <- c(list(.test_name = names(all_cases)), df_cols)
+    df_cols = c(list(.test_name = names(all_cases)), df_cols)
   }
   structure(df_cols, class = "data.frame", row.names = seq_along(all_cases))
 }
 
 # Handles both .cases data.frame and ... vector arguments
-with_parameters_test_that <- function(desc, code, .cases = NULL, .interpret_glue = TRUE, ...) {
+with_parameters_test_that = function(desc, code, .cases = NULL, .interpret_glue = TRUE, ...) {
   cat(sprintf("\nPARAM TEST: %s\n", desc))
-  code_expr <- substitute(code)
+  code_expr = substitute(code)
   if (is.null(.cases)) {
-    .cases <- list(...)
+    .cases = list(...)
     for (ii in seq_along(.cases)) {
-      if (is.list(.cases[[ii]])) .cases[[ii]] <- I(.cases[[ii]])
+      if (is.list(.cases[[ii]])) .cases[[ii]] = I(.cases[[ii]])
     }
-    .cases <- data.frame(.cases, stringsAsFactors = FALSE)
+    .cases = data.frame(.cases, stringsAsFactors = FALSE)
   }
   for (i in seq_len(nrow(.cases))) {
-    case_env <- new.env(parent = parent.frame())
+    case_env = new.env(parent = parent.frame())
     for (var_name in names(.cases)) {
       assign(var_name, .cases[[var_name]][[i]], envir = case_env)
     }
@@ -238,43 +238,43 @@ with_parameters_test_that <- function(desc, code, .cases = NULL, .interpret_glue
 
 with(withr_shim_env, {
 
-with_options <- function(new_opts, code) {
-  old_opts <- options(new_opts)
+with_options = function(new_opts, code) {
+  old_opts = options(new_opts)
   on.exit(options(old_opts))
   force(code)
 }
 
-local_options <- function(new_opts) {
-  old_opts <- options(new_opts)
+local_options = function(new_opts) {
+  old_opts = options(new_opts)
   do.call(on.exit, list(substitute(options(x), list(x = old_opts)), add = TRUE), envir = parent.frame())
   invisible()
 }
 
-with_seed <- function(seed, expr) {
+with_seed = function(seed, expr) {
   if (exists(".Random.seed", envir = .GlobalEnv)) {
-    old_seed <- get(".Random.seed", envir = .GlobalEnv)
-    cleanup <- substitute(assign(".Random.seed", val, envir = .GlobalEnv), list(val = old_seed))
+    old_seed = get(".Random.seed", envir = .GlobalEnv)
+    cleanup = substitute(assign(".Random.seed", val, envir = .GlobalEnv), list(val = old_seed))
   } else {
-    cleanup <- quote(rm(".Random.seed", envir = .GlobalEnv))
+    cleanup = quote(rm(".Random.seed", envir = .GlobalEnv))
   }
   set.seed(seed)
   do.call(on.exit, list(cleanup, add = TRUE))
   expr
 }
 
-local_seed <- function(seed) {
+local_seed = function(seed) {
   if (exists(".Random.seed", envir = .GlobalEnv)) {
-    old_seed <- get(".Random.seed", envir = .GlobalEnv)
-    cleanup <- substitute(assign(".Random.seed", val, envir = .GlobalEnv), list(val = old_seed))
+    old_seed = get(".Random.seed", envir = .GlobalEnv)
+    cleanup = substitute(assign(".Random.seed", val, envir = .GlobalEnv), list(val = old_seed))
   } else {
-    cleanup <- quote(rm(".Random.seed", envir = .GlobalEnv))
+    cleanup = quote(rm(".Random.seed", envir = .GlobalEnv))
   }
   set.seed(seed)
   do.call(on.exit, list(cleanup, add = TRUE), envir = parent.frame())
   invisible()
 }
 
-defer <- on.exit
+defer = on.exit
 
 })
 
