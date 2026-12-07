@@ -15,6 +15,7 @@ For details, see \code{vignette("bit-demo")}, \code{vignette("bit-usage")}, and
 Useful links:
 \itemize{
   \item \url{https://github.com/r-lib/bit}
+  \item Report bugs at \url{https://github.com/r-lib/bit/issues}
 }
 
 }

@@ -93,7 +93,7 @@ merge_lastnotin(rx, y, revx = FALSE, revy = FALSE)
 
 \item{revy}{default \code{FALSE}, set to \code{TRUE} to reverse scan parameter 'y'}
 
-\item{nomatch}{integer value returned for non-matched elements, see \code{\link[=match]{match()}}}
+\item{nomatch}{integer value returned for non-matched elements, see \code{\link[base:match]{base::match()}}}
 
 \item{method}{one of "unique", "exact" (or "all") which governs how to treat ties, see
 the function descriptions}
@@ -131,13 +131,13 @@ unique, and in this case works faster than \code{method="unique"}.
 \section{Functions}{
 \itemize{
 \item \code{merge_match()}: returns integer positions of sorted set x in sorted set y, see
-\code{\link[=match]{match(x, y, ...)}}
+\code{\link[base:match]{match(x, y, ...)}}
 
 \item \code{merge_in()}: returns logical existence of sorted set x in sorted set y, see
-\code{\link[=match]{x \%in\% y}}
+\code{\link[base:match]{x \%in\% y}}
 
 \item \code{merge_notin()}: returns logical in-existence of sorted set x in sorted set y, see
-\code{\link[=match]{!(x \%in\% y)}}
+\code{\link[base:match]{!(x \%in\% y)}}
 
 \item \code{merge_duplicated()}: returns the duplicated status of a sorted set x, see
 \code{\link[=duplicated]{duplicated()}}
@@ -151,13 +151,13 @@ unique, and in this case works faster than \code{method="unique"}.
 \item \code{merge_unique()}: returns unique elements of sorted set x, see \code{\link[=unique]{unique()}}
 
 \item \code{merge_union()}: returns union of two sorted sets.
-Default \code{method='unique'} returns a unique sorted set, see \code{\link[=union]{union()}};
+Default \code{method='unique'} returns a unique sorted set, see \code{\link[base:union]{base::union()}};
 \code{method='exact'} returns a sorted set with the maximum number of ties in either
 input set; \code{method='all'} returns a sorted set with the sum of ties in both input
 sets.
 
 \item \code{merge_setdiff()}: returns sorted set x minus sorted set y
-Default \code{method='unique'} returns a unique sorted set, see \code{\link[=setdiff]{setdiff()}};
+Default \code{method='unique'} returns a unique sorted set, see \code{\link[base:setdiff]{base::setdiff()}};
 \code{method='exact'} returns a sorted set with sum(x ties) minus sum(y ties);
 
 \item \code{merge_symdiff()}: returns those elements that are in sorted set \code{y} \code{\link[=xor]{xor()}} in
@@ -167,23 +167,23 @@ Default \code{method='unique'} returns the sorted unique set complement, see \co
 \verb{abs(sum(x ties) - sum(y ties))}.
 
 \item \code{merge_intersect()}: returns the intersection of two sorted sets x and y
-Default \code{method='unique'} returns the sorted unique intersect, see \code{\link[=intersect]{intersect()}};
+Default \code{method='unique'} returns the sorted unique intersect, see \code{\link[base:intersect]{base::intersect()}};
 \code{method='exact'} returns the intersect with the minimum number of ties in either set;
 
 \item \code{merge_setequal()}: returns \code{TRUE} for equal sorted sets and \code{FALSE} otherwise
-Default \code{method='unique'} compares the sets after removing ties, see \code{\link[=setequal]{setequal()}};
+Default \code{method='unique'} compares the sets after removing ties, see \code{\link[base:setequal]{base::setequal()}};
 \code{method='exact'} compares the sets without removing ties;
 
 \item \code{merge_rangein()}: returns logical existence of range rx in sorted set y, see
-\code{\link[=merge_in]{merge_in()}}
+\code{merge_in()}
 
 \item \code{merge_rangenotin()}: returns logical in-existence of range rx in sorted set y, see
-\code{\link[=merge_notin]{merge_notin()}}
+\code{merge_notin()}
 
 \item \code{merge_rangesect()}: returns the intersection of range rx and sorted set y, see
-\code{\link[=merge_intersect]{merge_intersect()}}
+\code{merge_intersect()}
 
-\item \code{merge_rangediff()}: returns range rx minus sorted set y, see \code{\link[=merge_setdiff]{merge_setdiff()}}
+\item \code{merge_rangediff()}: returns range rx minus sorted set y, see \code{merge_setdiff()}
 
 \item \code{merge_first()}: quickly returns the first element of a sorted set x (or \code{NA} if
 x is empty), hence \code{x[1]} or \code{merge_rev(x)[1]}
@@ -210,7 +210,7 @@ sorted set y (or \code{NA} if all rx are in y), hence \code{merge_last(merge_ran
 merge_rev(1:9)
 
 merge_match(1:7, 3:9)
-#' merge_match(merge_rev(1:7), 3:9)
+# merge_match(merge_rev(1:7), 3:9)
 merge_match(merge_rev(1:7), 3:9, revx=TRUE)
 merge_match(merge_rev(1:7), 3:9, revy=TRUE)
 merge_match(merge_rev(1:7), merge_rev(3:9))

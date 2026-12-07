@@ -47,7 +47,7 @@ return a call instead of the evaluated sequence.
 
 }
 \seealso{
-\code{\link{:}}, \code{\link[=seq]{seq()}}, \code{\link[=sequence]{sequence()}}
+\code{\link[base:colon]{:}}, \code{\link[base:seq]{base::seq()}}, \code{\link[=sequence]{sequence()}}
 }
 \author{
 Angelo Canty, Jens Oehlschlägel

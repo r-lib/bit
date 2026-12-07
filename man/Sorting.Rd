@@ -59,14 +59,14 @@ keyorder(x, i, ...)
 keysortorder(x, i, ...)
 }
 \arguments{
-\item{x}{a vector to be sorted by \code{\link[=ramsort]{ramsort()}} and
-\code{\link[=ramsortorder]{ramsortorder()}}, i.e. the output of \code{\link[=sort]{sort()}}}
+\item{x}{a vector to be sorted by \code{ramsort()} and
+\code{ramsortorder()}, i.e. the output of \code{\link[=sort]{sort()}}}
 
 \item{...}{further arguments to the sorting methods}
 
-\item{i}{integer positions to be modified by \code{\link[=ramorder]{ramorder()}} and
-\code{\link[=ramsortorder]{ramsortorder()}}, default is 1:n, in this case the output is
-similar to \code{\link[=order]{order()}}}
+\item{i}{integer positions to be modified by \code{ramorder()} and
+\code{ramsortorder()}, default is 1:n, in this case the output is
+similar to \code{\link[base:order]{base::order()}}}
 }
 \value{
 These functions return the number of \code{NAs} found or assumed
@@ -124,7 +124,7 @@ of the input data 'x' and 'i' if you need non-modified versions.
 }
 
 \seealso{
-\code{\link[=sort]{sort()}} and \code{\link[=order]{order()}} in base R, \code{\link[=bitsort]{bitsort()}} for faster integer sorting
+\code{\link[=sort]{sort()}} and \code{\link[base:order]{base::order()}} in base R, \code{\link[=bitsort]{bitsort()}} for faster integer sorting
 }
 \author{
 Jens Oehlschlägel

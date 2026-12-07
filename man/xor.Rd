@@ -89,53 +89,53 @@ implemented using C's bitwise operators. Boolean operations on \code{\link[=bitw
 vectors are even faster, if they represent very skewed selections.
 
 The \code{xor} function has been made generic and \code{xor.logical} has
-been implemented much faster than R's standard \code{\link[=xor]{xor()}}.
+been implemented much faster than R's standard \code{\link[base:xor]{base::xor()}}.
 This was possible because actually boolean function \code{xor} and
 comparison operator \code{!=} do the same (even with NAs), and \code{!=} is
 much faster than the multiple calls in \code{(x | y) & !(x & y)}
 }
 \section{Methods (by class)}{
 \itemize{
-\item \code{xor(default)}: default method for \code{\link[=xor]{xor()}}
+\item \code{xor(default)}: default method for \code{xor()}
 
-\item \code{xor(logical)}: \code{\link[=logical]{logical()}} method for \code{\link[=xor]{xor()}}
+\item \code{xor(logical)}: \code{\link[=logical]{logical()}} method for \code{xor()}
 
-\item \code{xor(bit)}: \code{\link[=bit]{bit()}} method for \code{\link[=xor]{xor()}}
+\item \code{xor(bit)}: \code{\link[=bit]{bit()}} method for \code{xor()}
 
-\item \code{xor(bitwhich)}: \code{\link[=bitwhich]{bitwhich()}} method for \code{\link[=xor]{xor()}}
+\item \code{xor(bitwhich)}: \code{\link[=bitwhich]{bitwhich()}} method for \code{xor()}
 
-\item \code{xor(booltype)}: \code{\link[=booltype]{booltype()}} method for \code{\link[=xor]{xor()}}
+\item \code{xor(booltype)}: \code{\link[=booltype]{booltype()}} method for \code{xor()}
 
 }}
 \section{Functions}{
 \itemize{
-\item \code{`!`(bit)}: \code{\link[=bit]{bit()}} method for \code{\link[=Logic]{!}}
+\item \code{`!`(bit)}: \code{\link[=bit]{bit()}} method for \code{\link[base:Logic]{!}}
 
-\item \code{ & }: \code{\link[=bit]{bit()}} method for \code{\link[=Logic]{&}}
+\item \code{ & }: \code{\link[=bit]{bit()}} method for \code{\link[base:Logic]{&}}
 
-\item \code{ | }: \code{\link[=bit]{bit()}} method for \code{\link[=Logic]{|}}
+\item \code{ | }: \code{\link[=bit]{bit()}} method for \code{\link[base:Logic]{|}}
 
-\item \code{ == }: \code{\link[=bit]{bit()}} method for \code{\link[=Comparison]{==}}
+\item \code{ == }: \code{\link[=bit]{bit()}} method for \code{\link[base:Comparison]{==}}
 
-\item \code{ != }: \code{\link[=bit]{bit()}} method for \code{\link[=Comparison]{!=}}
+\item \code{ != }: \code{\link[=bit]{bit()}} method for \code{\link[base:Comparison]{!=}}
 
-\item \code{`!`(bitwhich)}: \code{\link[=bitwhich]{bitwhich()}} method for \code{\link[=Logic]{!}}
+\item \code{`!`(bitwhich)}: \code{\link[=bitwhich]{bitwhich()}} method for \code{\link[base:Logic]{!}}
 
-\item \code{ & }: \code{\link[=bitwhich]{bitwhich()}} method for \code{\link[=Logic]{&}}
+\item \code{ & }: \code{\link[=bitwhich]{bitwhich()}} method for \code{\link[base:Logic]{&}}
 
-\item \code{ | }: \code{\link[=bitwhich]{bitwhich()}} method for \code{\link[=Logic]{|}}
+\item \code{ | }: \code{\link[=bitwhich]{bitwhich()}} method for \code{\link[base:Logic]{|}}
 
-\item \code{ == }: \code{\link[=bitwhich]{bitwhich()}} method for \code{\link[=Comparison]{==}}
+\item \code{ == }: \code{\link[=bitwhich]{bitwhich()}} method for \code{\link[base:Comparison]{==}}
 
-\item \code{ != }: \code{\link[=bitwhich]{bitwhich()}} method for \code{\link[=Comparison]{!=}}
+\item \code{ != }: \code{\link[=bitwhich]{bitwhich()}} method for \code{\link[base:Comparison]{!=}}
 
-\item \code{ & }: \code{\link[=booltype]{booltype()}} method for \code{\link[=Logic]{&}}
+\item \code{ & }: \code{\link[=booltype]{booltype()}} method for \code{\link[base:Logic]{&}}
 
-\item \code{ | }: \code{\link[=booltype]{booltype()}} method for \code{\link[=Logic]{|}}
+\item \code{ | }: \code{\link[=booltype]{booltype()}} method for \code{\link[base:Logic]{|}}
 
-\item \code{ == }: \code{\link[=booltype]{booltype()}} method for \code{\link[=Comparison]{==}}
+\item \code{ == }: \code{\link[=booltype]{booltype()}} method for \code{\link[base:Comparison]{==}}
 
-\item \code{ != }: \code{\link[=booltype]{booltype()}} method for \code{\link[=Comparison]{!=}}
+\item \code{ != }: \code{\link[=booltype]{booltype()}} method for \code{\link[base:Comparison]{!=}}
 
 }}
 \examples{
@@ -152,7 +152,7 @@ much faster than the multiple calls in \code{(x | y) & !(x & y)}
 
 }
 \seealso{
-\code{\link[=booltypes]{booltypes()}}, \code{\link{Logic}}
+\code{\link[=booltypes]{booltypes()}}, \code{\link[base:Logic]{Logic}}
 }
 \author{
 Jens Oehlschlägel
