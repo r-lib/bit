@@ -80,9 +80,9 @@ patrick::with_parameters_test_that(
       permutation = list(x = sample.int(100L)),
       uniform_draws = list(x = sample.int(100L, 100L, TRUE)),
       heavy_duplicates = list(x = sample.int(10L, 100L, TRUE)),
-      na_start = list(x = c(rep(NA_integer_, 4L), rep(1L, 4L))),
-      na_middle = list(x = c(rep(1L, 4L), rep(NA_integer_, 4L), rep(2L, 4L))),
-      na_end = list(x = c(rep(1L, 4L), rep(NA_integer_, 4L))),
+      na_start = list(x = rep(c(NA_integer_, 1L), each = 4L)),
+      na_middle = list(x = rep(c(1L, NA_integer_, 2L), each = 4L)),
+      na_end = list(x = rep(c(1L, NA_integer_), each = 4L)),
       na_end_increasing = list(x = c(1:4, rep(NA_integer_, 4L))),
       all_na = list(x = rep(NA_integer_, 8L))
     )
