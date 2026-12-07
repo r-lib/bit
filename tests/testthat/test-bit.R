@@ -850,17 +850,17 @@ test_that("length<-.bit, length<-.bitwhich, c(), rev(), and rep() cover edge cas
   b_rep5 <- rep(as.bit(c(TRUE, TRUE, TRUE)), length.out = 5L)
   expect_identical(b_rep5, as.bit(rep(TRUE, 5L)))
   length(b_rep5) <- 8L
-  expect_identical(as.logical(b_rep5), c(rep(TRUE, 5L), rep(FALSE, 3L)))
+  expect_identical(as.logical(b_rep5), rep(c(TRUE, FALSE), c(5L, 3L)))
 
   b_rep35 <- rep(as.bit(c(TRUE, TRUE, TRUE)), length.out = 35L)
   expect_identical(b_rep35, as.bit(rep(TRUE, 35L)))
   length(b_rep35) <- 40L
-  expect_identical(as.logical(b_rep35), c(rep(TRUE, 35L), rep(FALSE, 5L)))
+  expect_identical(as.logical(b_rep35), rep(c(TRUE, FALSE), c(35L, 5L)))
 
   b_rep70 <- rep(!bit(64L), length.out = 70L)
   expect_identical(b_rep70, !bit(70L))
   length(b_rep70) <- 96L
-  expect_identical(as.logical(b_rep70), c(rep(TRUE, 70L), rep(FALSE, 26L)))
+  expect_identical(as.logical(b_rep70), rep(c(TRUE, FALSE), c(70L, 26L)))
 
   b_rep32 <- rep(as.bit(c(TRUE, FALSE, TRUE)), length.out = 32L)
   expect_identical(b_rep32, as.bit(rep_len(c(TRUE, FALSE, TRUE), 32L)))
