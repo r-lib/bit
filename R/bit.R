@@ -821,7 +821,6 @@ c.booltype <- function(...) {
 #' @export
 c.bit <- function(...) {
   l <- list(...)
-  nl <- length(l)
   nold <- lengths(l)
   nnew <- sum(nold)
   ncum <- cumsum(nold)
