@@ -5,8 +5,9 @@
 # Provided 'as is', use at your own risk
 */
 
+#include <limits.h>
 #include <stdbool.h>
-#include <stdlib.h> // abs
+#include <stdint.h>
 #include <string.h> // strcmp
 
 #include <R.h>
@@ -65,16 +66,38 @@ static inline int vec_append_unique(const int *a, int n, int i, bool rev, int *c
 
 // Iterator helpers for inclusive integer ranges ra[0]..ra[1]
 
-static inline int range_init(const int *ra, bool rev) {
-  return rev ? ra[1] : ra[0];
+static inline const int *validate_range(SEXP rangex_) {
+  if (TYPEOF(rangex_) != INTSXP || LENGTH(rangex_) < 2) {
+    error("rx must be an integer range of length >= 2");
+  }
+  const int *rx = INTEGER_RO(rangex_);
+  if (rx[0] == NA_INTEGER || rx[1] == NA_INTEGER) {
+    error("rx must not contain NA");
+  }
+  if (rx[0] > rx[1]) {
+    error("rx[1] must be <= rx[2]");
+  }
+  return rx;
 }
 
-static inline bool range_still(int i, const int *ra, bool rev) {
-  return rev ? i >= ra[0] : i <= ra[1];
+static inline int range_length(const int *rx) {
+  int64_t len = (int64_t) rx[1] - (int64_t) rx[0] + 1;
+  if (len > INT_MAX) {
+    error("range length exceeds INT_MAX");
+  }
+  return (int) len;
 }
 
-static inline int range_val(int i, bool rev) {
-  return rev ? -i : i;
+static inline int64_t range_init(const int *ra, bool rev) {
+  return rev ? (int64_t) ra[1] : (int64_t) ra[0];
+}
+
+static inline bool range_still(int64_t i, const int *ra, bool rev) {
+  return rev ? i >= (int64_t) ra[0] : i <= (int64_t) ra[1];
+}
+
+static inline int range_val(int64_t i, bool rev) {
+  return rev ? (int) -i : (int) i;
 }
 
 // Unary merge helpers
@@ -416,7 +439,8 @@ MERGE_ALWAYS_INLINE int merge_symdiff_unique_impl(
 static inline int merge_firstin_impl(
     const int *ra, const int *b, int nb,
     bool rev_a, bool rev_b) {
-  int ia = range_init(ra, rev_a), ib = vec_init(nb, rev_b);
+  int64_t ia = range_init(ra, rev_a);
+  int ib = vec_init(nb, rev_b);
   int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
   while (range_still(ia, ra, rev_a) && vec_still(ib, nb, rev_b)) {
     int va = range_val(ia, rev_a), vb = vec_val(b, ib, rev_b);
@@ -434,7 +458,8 @@ static inline int merge_firstin_impl(
 static inline int merge_firstnotin_impl(
     const int *ra, const int *b, int nb,
     bool rev_a, bool rev_b) {
-  int ia = range_init(ra, rev_a), ib = vec_init(nb, rev_b);
+  int64_t ia = range_init(ra, rev_a);
+  int ib = vec_init(nb, rev_b);
   int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
   while (range_still(ia, ra, rev_a) && vec_still(ib, nb, rev_b)) {
     int va = range_val(ia, rev_a), vb = vec_val(b, ib, rev_b);
@@ -454,7 +479,8 @@ static inline int merge_firstnotin_impl(
 static inline int merge_rangesect_impl(
     const int *ra, const int *b, int nb, int *c,
     bool rev_a, bool rev_b) {
-  int ia = range_init(ra, rev_a), ib = vec_init(nb, rev_b), ic = 0;
+  int64_t ia = range_init(ra, rev_a);
+  int ib = vec_init(nb, rev_b), ic = 0;
   int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
   while (range_still(ia, ra, rev_a) && vec_still(ib, nb, rev_b)) {
     int va = range_val(ia, rev_a), vb = vec_val(b, ib, rev_b);
@@ -474,7 +500,8 @@ static inline int merge_rangesect_impl(
 static inline int merge_rangediff_impl(
     const int *ra, const int *b, int nb, int *c,
     bool rev_a, bool rev_b) {
-  int ia = range_init(ra, rev_a), ib = vec_init(nb, rev_b), ic = 0;
+  int64_t ia = range_init(ra, rev_a);
+  int ib = vec_init(nb, rev_b), ic = 0;
   int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
   while (range_still(ia, ra, rev_a) && vec_still(ib, nb, rev_b)) {
     int va = range_val(ia, rev_a), vb = vec_val(b, ib, rev_b);
@@ -498,7 +525,8 @@ static inline int merge_rangediff_impl(
 static inline void merge_range_membership_impl(
     const int *ra, const int *b, int nb, int *c,
     bool rev_a, bool rev_b, bool invert) {
-  int ia = range_init(ra, rev_a), ib = vec_init(nb, rev_b), ic = 0;
+  int64_t ia = range_init(ra, rev_a);
+  int ib = vec_init(nb, rev_b), ic = 0;
   int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
   int hit = invert ? FALSE : TRUE;
   int miss = invert ? TRUE : FALSE;
@@ -890,7 +918,7 @@ SEXP R_merge_last(SEXP x_, SEXP revx_) {
 }
 
 SEXP R_merge_firstin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
-  const int *rx = INTEGER_RO(rangex_);
+  const int *rx = validate_range(rangex_);
   const int *y = INTEGER_RO(y_);
   int ny = LENGTH(y_);
   bool revx = asLogical(revx_);
@@ -907,7 +935,8 @@ SEXP R_merge_firstin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
 }
 
 SEXP R_merge_lastin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
-  int rx[2] = {-INTEGER_RO(rangex_)[1], -INTEGER_RO(rangex_)[0]};
+  const int *orig = validate_range(rangex_);
+  int rx[2] = {-orig[1], -orig[0]};
   const int *y = INTEGER_RO(y_);
   int ny = LENGTH(y_);
   bool revx = asLogical(revx_);
@@ -924,7 +953,7 @@ SEXP R_merge_lastin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
 }
 
 SEXP R_merge_firstnotin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
-  const int *rx = INTEGER_RO(rangex_);
+  const int *rx = validate_range(rangex_);
   const int *y = INTEGER_RO(y_);
   int ny = LENGTH(y_);
   bool revx = asLogical(revx_);
@@ -941,7 +970,8 @@ SEXP R_merge_firstnotin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
 }
 
 SEXP R_merge_lastnotin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
-  int rx[2] = {-INTEGER_RO(rangex_)[1], -INTEGER_RO(rangex_)[0]};
+  const int *orig = validate_range(rangex_);
+  int rx[2] = {-orig[1], -orig[0]};
   const int *y = INTEGER_RO(y_);
   int ny = LENGTH(y_);
   bool revx = asLogical(revx_);
@@ -958,10 +988,10 @@ SEXP R_merge_lastnotin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
 }
 
 SEXP R_merge_rangesect(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
-  const int *rx = INTEGER_RO(rangex_);
+  const int *rx = validate_range(rangex_);
+  int nx = range_length(rx);
   const int *y = INTEGER_RO(y_);
   int ny = LENGTH(y_);
-  int nx = abs(rx[1] - rx[0]) + 1;
   bool revx = asLogical(revx_);
   bool revy = asLogical(revy_);
   SEXP ret_ = PROTECT(allocVector(INTSXP, nx));
@@ -982,10 +1012,10 @@ SEXP R_merge_rangesect(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
 }
 
 SEXP R_merge_rangediff(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
-  const int *rx = INTEGER_RO(rangex_);
+  const int *rx = validate_range(rangex_);
+  int nx = range_length(rx);
   const int *y = INTEGER_RO(y_);
   int ny = LENGTH(y_);
-  int nx = abs(rx[1] - rx[0]) + 1;
   bool revx = asLogical(revx_);
   bool revy = asLogical(revy_);
   SEXP ret_ = PROTECT(allocVector(INTSXP, nx));
@@ -1006,10 +1036,10 @@ SEXP R_merge_rangediff(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
 }
 
 SEXP R_merge_rangein(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
-  const int *rx = INTEGER_RO(rangex_);
+  const int *rx = validate_range(rangex_);
+  int nx = range_length(rx);
   const int *y = INTEGER_RO(y_);
   int ny = LENGTH(y_);
-  int nx = abs(rx[1] - rx[0]) + 1;
   bool revx = asLogical(revx_);
   bool revy = asLogical(revy_);
   SEXP ret_ = PROTECT(allocVector(LGLSXP, nx));
@@ -1030,10 +1060,10 @@ SEXP R_merge_rangein(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
 }
 
 SEXP R_merge_rangenotin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
-  const int *rx = INTEGER_RO(rangex_);
+  const int *rx = validate_range(rangex_);
+  int nx = range_length(rx);
   const int *y = INTEGER_RO(y_);
   int ny = LENGTH(y_);
-  int nx = abs(rx[1] - rx[0]) + 1;
   bool revx = asLogical(revx_);
   bool revy = asLogical(revy_);
   SEXP ret_ = PROTECT(allocVector(LGLSXP, nx));

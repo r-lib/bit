@@ -470,6 +470,12 @@ test_that("bit_rangediff() handles long ranges, reversals, and sparse inputs", {
   # Sparse values spanning a wide range
   expect_identical(bit_rangediff(c(1L, 200L), c(10L, 50L)), setdiff(1:200, c(10L, 50L)))
   expect_identical(bit_rangediff(c(200L, 1L), c(10L, 50L)), setdiff(200:1, c(10L, 50L)))
+
+  imax <- .Machine$integer.max
+  expect_error(bit_rangediff(c(-imax, imax), 1L), "range length exceeds")
+  expect_error(bit_rangediff(c(NA_integer_, 5L), 1L), "rx must not contain NA")
+  expect_error(bit_rangediff(c(1L, NA_integer_), 1L), "rx must not contain NA")
+  expect_identical(bit_rangediff(c(imax - 200L, imax), imax), (imax - 200L):(imax - 1L))
 })
 
 patrick::with_parameters_test_that(

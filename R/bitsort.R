@@ -776,13 +776,17 @@ bit_rangediff <- function(rx, y, revx=FALSE, revy=FALSE) {
     stopifnot(length(rx) == 2)
     rx <- as.integer(rx)
   }
+  if (is.na(rx[1L]) || is.na(rx[2L]))
+    stop("rx must not contain NA")
   if (rx[1] > rx[2])
     ox <- as.double(rev(rx))
   else
     ox <- as.double(rx)
   n <- ox[2] - ox[1] + 1L
+  if (n > .Machine$integer.max)
+    stop("range length exceeds .Machine$integer.max")
   d <- length(y) / n
-  if (n > .Machine$integer.max || d < 1 / 64) {
+  if (d < 1 / 64) {
     ox <- as.integer(ox)
     y <- .Call(C_R_int_quicksort2, copy_vector(y), c(ox, 0L), na.last=NA)
     ret <- merge_rangediff(ox, y, revx=revx, revy=revy)
