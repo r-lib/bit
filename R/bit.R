@@ -1779,6 +1779,7 @@ xor.booltype <- function(x, y) {
 #'
 #' Fast aggregation functions for [booltype()] vectors, namely [all()], [any()],
 #'   [anyNA()], [min()], [max()], [range()], [sum()] and [summary()].
+# TODO(#139): simplify once summary.bitwhich() (#134), summary.which(), and *.ri() support range=
 #' Most boolean summaries (except `anyNA`, because the generic does not allow it) have an
 #'   optional `range` argument to restrict the range of evaluation for `bit`, `bitwhich`,
 #'   and `which` objects; note that `summary.bitwhich` and `summary.which` ignore `range`,
