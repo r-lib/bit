@@ -10,7 +10,7 @@ bitwhich_representation(x)
 \item{x}{a \code{\link[=bitwhich]{bitwhich()}} object}
 }
 \value{
-a scalar, one of \code{logical()}, \code{FALSE}, \code{TRUE}, \code{-1} or \code{1}
+one of \code{logical(0)}, \code{FALSE}, \code{TRUE}, \code{-1L}, or \code{1L}
 }
 \description{
 Diagnose representation of bitwhich

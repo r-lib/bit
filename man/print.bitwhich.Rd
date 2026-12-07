@@ -9,11 +9,14 @@
 \arguments{
 \item{x}{a \code{\link[=bitwhich]{bitwhich()}} object}
 
-\item{...}{ignored}
+\item{...}{passed to \code{\link[=print]{print()}}}
 }
 \value{
 \code{x}, invisibly
 }
 \description{
 Print method for bitwhich
+}
+\examples{
+print(bitwhich(120, c(1, 3, 120)))
 }

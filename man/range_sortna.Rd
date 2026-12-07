@@ -20,7 +20,7 @@ four elements:
 \enumerate{
 \item min integer
 \item max integer
-\item number of NAs
+\item number of NAs in the returned vector (\code{0L} when \code{na.last = NA})
 \item 0 for sorted vector and 1 for \code{\link[=is.unsorted]{is.unsorted()}}
 }
 }

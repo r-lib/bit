@@ -34,8 +34,9 @@
 #'  - `intrle` returns an object of class [rle()] or NULL, if rle-compression is not
 #'    efficient (compression factor <3 or `length(x) < 3`).
 #'  - `intisasc` returns one of `FALSE, NA, TRUE`
-#'  - `intisdesc` returns one of `FALSE, TRUE` (if the input contains NAs, the output is
-#'    undefined)
+#'  - `intisdesc` returns one of `FALSE`, `NA`, `TRUE` depending on `na.method` (with the
+#'    default `na.method = "none"`, `NA` is treated as the smallest integer and only
+#'    `FALSE` or `TRUE` is returned)
 #' @author Jens Oehlschlägel
 #' @seealso [ff::hi()], [rle()], [is.unsorted()],
 #' [ff::is.sorted.default()]
@@ -99,8 +100,8 @@ intisdesc <- function(x, na.method=c("none", "break", "skip")[1]) {
 
 #' Hybrid Index, rle-pack utilities
 #'
-#' Basic utilities for rle packing and unpacking and appropriate methods for
-#' [rev()] and [unique()].
+#' Basic utilities for rle packing (`rlepack`) and unpacking (`rleunpack`), with
+#' methods for [rev()], [unique()], and [anyDuplicated()].
 #'
 #'
 #' @param x in 'rlepack' an integer vector, in the other functions an object of
@@ -108,11 +109,16 @@ intisdesc <- function(x, na.method=c("none", "break", "skip")[1]) {
 #' @param pack FALSE to suppress packing
 #' @param incomparables just to keep R CMD CHECK quiet (not used)
 #' @param ... just to keep R CMD CHECK quiet (not used)
-#' @return A list with components:
-#'  - first: the first element of the packed sequence
-#'  - dat: either an object of class [rle()] or the complete input vector `x` if
-#'    rle-packing is not efficient
-#'  - last: the last element of the packed sequence
+#' @return
+#'  - `rlepack`, `rev.rlepack`, and `unique.rlepack` return an object of class `"rlepack"`,
+#'    a list with components:
+#'    - `first`: the first element of the packed sequence
+#'    - `dat`: either an object of class [rle()] or the complete input vector `x` if
+#'      rle-packing is not efficient
+#'    - `last`: the last element of the packed sequence
+#'  - `rleunpack` returns the unpacked integer vector
+#'  - `anyDuplicated.rlepack` returns an integer scalar giving the 1-based position of the
+#'    first duplicate (or `0L` if there are no duplicates)
 #'
 #' @author Jens Oehlschlägel
 #' @seealso [ff::hi()], [intrle()], [rle()], [rev()], [unique()]
@@ -197,8 +203,8 @@ unique.rlepack <- function(x, incomparables = FALSE, ...) {
 }
 
 
-# beware: only for sorted input identical with unique()
-# beware: returns TRUE/FALSE, not position of first duplicate
+# beware: only for sorted input identical with anyDuplicated()
+# returns 1-based position of first duplicate, or 0L if none
 #' @rdname rlepack
 #' @export
 anyDuplicated.rlepack <- function(x, incomparables = FALSE, ...) {

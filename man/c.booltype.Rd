@@ -16,7 +16,8 @@
 \item{...}{\code{\link[=booltype]{booltype()}} vectors}
 }
 \value{
-a vector with the lowest input \code{\link[=booltype]{booltype()}} (but not lower than \code{\link[=logical]{logical()}})
+a vector with the lowest input \code{\link[=booltype]{booltype()}}, clamped between \code{\link[=logical]{logical()}} and
+\code{\link[=bitwhich]{bitwhich()}} (never \code{which} or \code{ri})
 }
 \description{
 Creating new boolean vectors by concatenating boolean vectors

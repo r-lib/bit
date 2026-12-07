@@ -24,8 +24,8 @@ some features, e.g. length.
 \details{
 \code{clone} is generic.  \code{clone.default} handles ram objects.
 Further methods are provided in package 'ff'.
-\code{still.identical} returns TRUE if the two atomic arguments still
-point to the same memory.
+See \code{\link[=still.identical]{still.identical()}} to test whether two atomic objects still point to the same
+memory.
 }
 \section{Methods (by class)}{
 \itemize{

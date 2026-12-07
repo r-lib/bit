@@ -26,8 +26,8 @@ chunks(
 
 \item{along.with}{take the length from the length of this argument.}
 
-\item{overlap}{number of values to overlap (will lower the starting value of
-the sequence, the first range becomes smaller}
+\item{overlap}{number of values to overlap (lowers the starting value of chunks
+after the first, leaving the first chunk unchanged)}
 
 \item{method}{default 'bbatch' will try to balance the chunk size, see
 \code{\link[=bbatch]{bbatch()}}, 'seq' will create chunks like \code{\link[base:seq]{seq()}}}
