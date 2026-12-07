@@ -2175,6 +2175,10 @@ SEXP R_bit_recycle(SEXP b_, SEXP r_){
       bit_shiftcopy(b, b, nr, dr);
       nr += dr;
     }
+    k = nb % BITS;
+    if (k) {
+      b[nb / BITS] &= bit_low_mask(k);
+    }
   }
   return(b_);
 }
