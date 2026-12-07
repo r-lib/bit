@@ -1177,6 +1177,19 @@ test_that("[[, [[<-, [, in.bitwhich, ri(), and long bit indexing work", {
   expect_identical(in.bitwhich(1:3, integer()), c(FALSE, FALSE, FALSE))
   expect_identical(in.bitwhich(integer(), integer()), logical())
 
+  # Unsorted x and NA/OOB masking across bitwhich representations (#116)
+  expect_identical(in.bitwhich(c(3L, 1L), bitwhich(5L, c(1L, 3L))), c(TRUE, TRUE))
+  expect_identical(
+    in.bitwhich(c(1L, NA_integer_, 3L), bitwhich(5L, c(1L, 3L))),
+    c(TRUE, FALSE, TRUE)
+  )
+  expect_true(in.bitwhich(1L, c(3L, 1L)))
+  expect_identical(
+    in.bitwhich(c(NA_integer_, 0L, 100L), bitwhich(5L, -3L)),
+    c(FALSE, FALSE, FALSE)
+  )
+
+
   # [[.bitwhich and [[<-.bitwhich
   w <- bitwhich(5L, c(1L, 3L))
   expect_error(w[[1:2]], "subscript length not 1")
@@ -1276,6 +1289,25 @@ test_that("[[, [[<-, [, in.bitwhich, ri(), and long bit indexing work", {
   l_big[-1L] <- TRUE
   expect_identical(as.logical(b_big), l_big)
 })
+
+patrick::with_parameters_test_that(
+  "in.bitwhich() matches match() across bitwhich representations (#116):",
+  {
+    x_sorted <- c(NA_integer_, -2L, 0L, 1L, 3L, 5L, 6L)
+    x_unsorted <- c(6L, 3L, NA_integer_, 1L, 0L, -2L, 5L, 3L)
+    ref_pos <- which(as.logical(bw))
+    expect_identical(in.bitwhich(x_sorted, bw), !is.na(match(x_sorted, ref_pos)))
+    expect_identical(in.bitwhich(x_unsorted, bw), !is.na(match(x_unsorted, ref_pos)))
+    expect_identical(in.bitwhich(integer(), bw), logical())
+  },
+  .cases = patrick::cases(
+    pos = list(bw = bitwhich(5L, c(1L, 3L))),
+    neg = list(bw = bitwhich(5L, -3L)),
+    all_true = list(bw = bitwhich(5L, TRUE)),
+    all_false = list(bw = bitwhich(5L, FALSE)),
+    empty = list(bw = bitwhich(0L))
+  )
+)
 
 patrick::with_parameters_test_that(
   "any.bit() respects range bounds when TRUE bits sit outside range (#86):",

@@ -2335,7 +2335,7 @@ extract_bit_by_index <- function(x, i, nx) {
     # check for positive or NA mixed with negative
     if (r[2L] > 0L || r[3L] > 0L)
       stop("only 0's may be mixed with negative subscripts")
-    isasc <- intisasc(i, "none") # NAs checked already, early terminate on FALSE
+    isasc <- intisasc(i, na.method = "none") # NAs checked already, early terminate on FALSE
     if (!isasc) {
       if ((length(i) / (r[2L] - r[1L])) < 0.05)
         i <- sort.int(i, method="quick")
@@ -2458,11 +2458,10 @@ replace_bit_by_index <- function(x, i, value, nx, nv) {
 #' @export
 in.bitwhich <- function(x, table, is.unsorted=NULL) {
   x <- as.integer(x)
-  if (is.null(is.unsorted))
-    is.unsorted <- !is.bitwhich(table)
+  is_bw <- is.bitwhich(table)
   if (is.logical(table)) {
     if (length(table) && table) {
-      1L <= x & x <= length(table)
+      !is.na(x) & 1L <= x & x <= length(table)
     } else {
       rep(FALSE, length(x))
     }
@@ -2470,19 +2469,22 @@ in.bitwhich <- function(x, table, is.unsorted=NULL) {
     rep(FALSE, length(x))
   } else {
     y <- bitwhich_representation(table)
-    if (length(x) > 1L && is.unsorted) {
-      if (y[1] > 0L)
-        !is.na(match(x, table))
-      else
-        is.na(match(-x, table))
-
-    } else {
-      # nolint next: unnecessary_nesting_linter. Good parallelism.
-      if (y[1] > 0L)
-        merge_in(x, table)
-      else
-        merge_notin(x, table, revy=TRUE)
+    if (is.null(is.unsorted)) {
+      is.unsorted <- !is_bw
     }
+    use_match <- is.unsorted || (length(x) > 1L && !intisasc(x, na.method = "none"))
+    if (use_match) {
+      tbl <- if (is_bw) unclass(table) else table
+      ret <- if (y[1L] > 0L) !is.na(match(x, tbl)) else is.na(match(-x, tbl))
+    } else if (y[1L] > 0L) {
+      ret <- merge_in(x, table)
+    } else {
+      ret <- merge_notin(x, table, revy=TRUE)
+    }
+    if (is_bw && y[1L] < 0L) {
+      ret <- ret & !is.na(x) & 1L <= x & x <= length(table)
+    }
+    ret
   }
 }
 
