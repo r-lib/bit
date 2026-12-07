@@ -1241,9 +1241,7 @@ as.which.bit <- function(x, range=NULL, ...) {
     s <- sum(x)
     range <- c(1L, maxindex)
   } else {
-    range <- as.integer(range[1:2])
-    if (anyNA(range) || range[1] < 1L || range[2] > maxindex || range[1] > range[2])
-      stop("illegal range")
+    range <- bit_range(range, maxindex)
     s <- sum(x, range=range)
   }
   n <- range[2] - range[1] + 1L
@@ -1369,13 +1367,7 @@ as.bitwhich.logical <- function(x, poslength=NULL, ...) {
 as.bitwhich.bit <- function(x, range=NULL, poslength=NULL, ...) {
   maxindex <- length(x)
   if (!maxindex) return(bitwhich())
-  if (is.null(range)) {
-    range <- c(1L, maxindex)
-  } else {
-    range <- as.integer(range[1:2])
-    if (anyNA(range) || range[1L] < 1L || range[2L] > maxindex || range[1L] > range[2L])
-      stop("illegal range")
-  }
+  range <- bit_range(range, maxindex)
   range_len <- range[2L] - range[1L] + 1L
   if (is.null(poslength)) {
     poslength <- sum(x, range=range, na.rm=TRUE)
@@ -1847,30 +1839,27 @@ xor.booltype <- function(x, y) {
 #'   summary.booltype(l)
 NULL
 
+bit_range <- function(range, maxindex) {
+  if (is.null(range)) {
+    return(c(1L, maxindex))
+  }
+  range <- as.integer(range[1:2])
+  if (anyNA(range) || range[1L] < 1L || range[2L] > maxindex || range[1L] > range[2L]) {
+    stop("illegal range")
+  }
+  range
+}
+
 #' @rdname Summaries
 #' @export
 all.bit <- function(x, range=NULL, ...) {
-  if (is.null(range)) {
-    range <- c(1L, length(x))
-  } else {
-    range <- as.integer(range[1:2])
-    if (anyNA(range) || range[1] < 1L || range[2] > length(x) || range[1] > range[2])
-      stop("illegal range")
-  }
-  .Call(C_R_bit_all, x, range)
+  .Call(C_R_bit_all, x, bit_range(range, length(x)))
 }
 
 #' @rdname Summaries
 #' @export
 any.bit <- function(x, range=NULL, ...) {
-  if (is.null(range)) {
-    range <- c(1L, length(x))
-  } else {
-    range <- as.integer(range[1:2])
-    if (anyNA(range) || range[1] < 1L || range[2] > length(x) || range[1] > range[2])
-      stop("illegal range")
-  }
-  .Call(C_R_bit_any, x, range)
+  .Call(C_R_bit_any, x, bit_range(range, length(x)))
 }
 
 #' @rdname Summaries
@@ -1880,53 +1869,28 @@ anyNA.bit <- function(x, recursive = FALSE) FALSE
 #' @rdname Summaries
 #' @export
 sum.bit <- function(x, range=NULL, ...) {
-  if (is.null(range)) {
-    range <- c(1L, length(x))
-  } else {
-    range <- as.integer(range[1:2])
-    if (anyNA(range) || range[1] < 1L || range[2] > length(x) || range[1] > range[2])
-      stop("illegal range")
-  }
-  if (length(x) == 0L) return(0L)
+  n <- length(x)
+  range <- bit_range(range, n)
+  if (n == 0L) return(0L)
   .Call(C_R_bit_sum, x, range)
 }
 
 #' @rdname Summaries
 #' @export
 min.bit <- function(x, range=NULL, ...) {
-  if (is.null(range)) {
-    range <- c(1L, length(x))
-  } else {
-    range <- as.integer(range[1:2])
-    if (anyNA(range) || range[1] < 1L || range[2] > length(x) || range[1] > range[2])
-      stop("illegal range")
-  }
-  .Call(C_R_bit_min, x, range)
+  .Call(C_R_bit_min, x, bit_range(range, length(x)))
 }
 
 #' @rdname Summaries
 #' @export
 max.bit <- function(x, range=NULL, ...) {
-  if (is.null(range)) {
-    range <- c(1L, length(x))
-  } else {
-    range <- as.integer(range[1:2])
-    if (anyNA(range) || range[1] < 1L || range[2] > length(x) || range[1] > range[2])
-      stop("illegal range")
-  }
-  .Call(C_R_bit_max, x, range)
+  .Call(C_R_bit_max, x, bit_range(range, length(x)))
 }
 
 #' @rdname Summaries
 #' @export
 range.bit <- function(x, range=NULL, ...) {
-  if (is.null(range)) {
-    range <- c(1L, length(x))
-  } else {
-    range <- as.integer(range[1:2])
-    if (anyNA(range) || range[1] < 1L || range[2] > length(x) || range[1] > range[2])
-      stop("illegal range")
-  }
+  range <- bit_range(range, length(x))
   ret <- integer(2)
   ret[1] <- .Call(C_R_bit_min, x, range)
   if (is.na(ret[1]))
@@ -1939,14 +1903,13 @@ range.bit <- function(x, range=NULL, ...) {
 #' @rdname Summaries
 #' @export
 summary.bit <- function(object, range=NULL, ...) {
+  n <- length(object)
   if (is.null(range)) {
     s <- sum(object)
     r <- range(object)
-    range <- c(1L, length(object))
+    range <- c(1L, n)
   } else {
-    range <- as.integer(range[1:2])
-    if (anyNA(range) || range[1] < 1L || range[2] > length(object) || range[1] > range[2])
-      stop("illegal range")
+    range <- bit_range(range, n)
     s <- sum(object, range=range)
     r <- range(object, range=range)
   }
