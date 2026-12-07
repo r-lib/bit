@@ -15,7 +15,6 @@ library(bit)
 .ff.is.available = requireNamespace("ff", quietly=TRUE) && packageVersion("ff") >= "4.0.0"
 if (.ff.is.available) library(ff)
 #tools::buildVignette("vignettes/bit-demo.Rmd")
-#devtools::build_vignettes()
 ```
 
 ---
@@ -44,7 +43,7 @@ b1[10:30] <- TRUE
 summary(b1)
 ```
 
-Create a another boolean vector with TRUE in some different positions
+Create another boolean vector with TRUE in some different positions
 
 ```{r}
 b2 <- bit(n)
@@ -58,7 +57,7 @@ fast boolean operations
 b1 & b2
 ```
 
-fast boolean operations
+fast boolean summaries
 
 ```{r}
 summary(b1 & b2)
@@ -112,13 +111,13 @@ as.which(b1, range=c(1, 1000))
 for filtered chunked looping
 
 ```{r}
-lapply(chunk(from=1, to=n, length=10), function(i) as.which(b1, range=i))
+lapply(chunks(from=1, to=n, length.out=10), function(i) as.which(b1, range=i))
 ```
 
 over large ff vectors
 
 ```{r, eval=.ff.is.available}
-options(ffbatchbytes=1024^3)
+old_opts <- options(ffbatchbytes=1024^3)
 x <- ff(vmode="single", length=n)
 x[1:1000] <- runif(1000)
 lapply(chunk(x, length.out = 10), function(i) sum(x[as.hi(b1, range=i)]))
@@ -127,8 +126,9 @@ lapply(chunk(x, length.out = 10), function(i) sum(x[as.hi(b1, range=i)]))
 and wrap-up
 
 ```{r, eval=.ff.is.available}
+options(old_opts)
 delete(x)
 rm(x, b1, b2, w1, w2, n)
 ```
 
-for more info check the usage vignette
+For more details, see `vignette("bit-usage")` and `vignette("bit-performance")`.

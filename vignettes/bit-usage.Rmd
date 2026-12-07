@@ -34,14 +34,13 @@ library(bit)
 .ff.is.available = requireNamespace("ff", quietly=TRUE) && packageVersion("ff") >= "4.0.0"
 if (.ff.is.available) library(ff)
 # rmarkdown::render("vignettes/bit-usage.Rmd")
-# devtools::build_vignettes()
 ```
 
 ---
 
 ## Boolean data types
 
-R's `logical` vectors cost 32 bit per element in order to code three states `FALSE`, `TRUE` and `NA`. By contrast `bit` vectors cost only 1 bit per element and support only the two Boolean states `FALSE` and `TRUE`. Internally `bit` are stored as `integer`. `bitwhich` vectors manage very skewed Boolean data as a set of sorted unique integers denoting either *included* or *excluded* positions, whatever costs less memory. Internally `bitwhich` are stored as `integer` *or* as `logical` for the extreme cases *all included* (`TRUE`), *all excluded* (`FALSE`) or *zero length* (`logical()`). Function `bitwhich_representation` allows to distinguish these five cases without the copying-cost of `unclass(bitwhich)`. All three Boolean types `logical`, `bit`, and `bitwhich` are unified in a super-class `booltype` and have `is.booltype(x) == TRUE`. Classes `which` and `ri` can be somewhat considered as a fourth and fifth even more special Boolean types (for skewed data with mostly `FALSE` that represents the sorted positions of the few `TRUE`, and as a consecutive series of the latter), and hence have `booltype` `4` and `5` but coerce differently to `integer` and `double` and hence are not `is.booltype`.
+R's `logical` vectors cost 32 bit per element in order to code three states `FALSE`, `TRUE` and `NA`. By contrast `bit` vectors cost only 1 bit per element and support only the two Boolean states `FALSE` and `TRUE`. Internally `bit` are stored as `integer`. `bitwhich` vectors manage very skewed Boolean data as a set of sorted unique integers denoting either *included* or *excluded* positions, whatever costs less memory. Internally `bitwhich` are stored as `integer` *or* as `logical` for the extreme cases *all included* (`TRUE`), *all excluded* (`FALSE`) or *zero length* (`logical()`). Function `bitwhich_representation` allows to distinguish these five cases without the copying-cost of `unclass(bitwhich)`. All five Boolean types `logical`, `bit`, `bitwhich`, `which`, and `ri` have `is.booltype(x) == TRUE`. Among these, `logical`, `bit`, and `bitwhich` are general-purpose Boolean vectors (ranks 2, 3, and 4 in `booltypes`, after `nobool` at rank 1), whereas `which` and `ri` are even more specialized representations (ranks 5 and 6 in `booltypes`, storing sorted positions of the few `TRUE`s or a single contiguous range of `TRUE`s) that coerce differently to `integer` and `double`.
 
 ### Available classes
 
@@ -65,7 +64,7 @@ Note the following features
 - aggregation functions support a `range` argument for *chunked processing*
 - sorted positive subscripts marked as class `which` are processed faster than 'just positive subscripts', and unlike the result of the function `which`, class `which` retains the length of the Boolean vector as attribute `maxindex`, but its `length` is the number of positive positions
 - `ri` range indices are allowed as subscripts which supports *chunked looping* over in-memory `bit` or `bitwhich` vectors not unlike *chunked looping* over on-disk `ff` objects.
-- binary Boolean operations will promote differing data type to the data type implying fewer assumptions, i.e. `logical` wins over `bit`, `bit` wins over `bitwhich` and `which` wins over `bitwhich`.
+- binary Boolean operations will promote differing data types to the data type implying fewer assumptions, i.e. `logical` wins over `bit`, `bit` wins over `bitwhich`, and `bitwhich` wins over `which` and `ri`.
 
 Note the following warnings
 
@@ -258,10 +257,10 @@ Furthermore positions are retained in this set
 which integer double
 ```
 
-although the length of the Boolean vector is lost when coercing from `which` to `integer` or `double`, therefore coercing to them is not reversible. Let's first create all six types and compare their sizes:
+although the length of the Boolean vector is lost when coercing from `which` to `integer` or `double`, therefore coercing to them is not reversible. Let's first create all seven types and compare their sizes:
 
 ```{r}
-r <- ri(1, 2^16, 2^20) # sample(2^20, replace=TRUE, prob=c(.125, 875))
+r <- ri(1, 2^16, 2^20)
 all.as <- list(
   double = as.double,
   integer= as.integer,
@@ -302,12 +301,12 @@ The functions `booltype` and `is.booltype` diagnose the Boolean type as follows
 ```{r}
 data.frame(
   booltype=sapply(all.types, booltype),
-  is.boolean=sapply(all.types, is.booltype),
+  is.booltype=sapply(all.types, is.booltype),
   row.names=names(all.types)
 )
 ```
 
-Class `which` and `ri` are currently not `is.boolean` (no subscript, assignment and Boolean operators), but since it is even more specialized than `bitwhich` (assuming skew towards `TRUE`), we have ranked it as the most specialized `booltype`.
+Classes `which` and `ri` have `is.booltype(x) == TRUE` (and participate in binary Boolean operators via `booltype` dispatch, promoting to `bitwhich` or lower, though they do not directly support vector subscripting or assignment). Because they are even more specialized than `bitwhich` (representing positive positions or a single contiguous range of `TRUE`s), they are ranked as the most specialized `booltype`s.
 
 ---
 
@@ -350,7 +349,7 @@ l <- logical(6)
 b <- bit(6)
 c(l, b)
 ```
-because `c.logical` treats the six bits as a single value. The following expressions work
+because R's default `c()` treats the underlying integer storage of `bit` as a single integer value. The following expressions work
 
 ```{r}
 c(b, l)
@@ -453,32 +452,32 @@ sapply(chunk(x, by=3e5), function(i) summary(x[as.hi(b, range=i)]))
 
 ## Fast methods for `integer` set operations
 
-R implements *set methods* using *hash tables*, namely `match`, `%in%`, `unique`, `duplicated`, `union`, `intersect`, `setdiff`, `setequal`. Hashing is a powerful method, but it is costly in terms of random access and memory consumption. For integers package 'bit' implements faster set methods using *bit vectors* (which can be an order of magnitude faster and saves up to factor 64 on temporary memory) and *merging* (which is about two orders of magnitude faster, needs no temporary memory but requires sorted input). While many set methods return *unique* sets, the `merge_*` methods can optionally preserve ties, the `range_*` methods below allow to specify one of the sets as a *range*.
+R implements *set methods* using *hash tables*, namely `match`, `%in%`, `unique`, `duplicated`, `union`, `intersect`, `setdiff`, `setequal`. Hashing is a powerful method, but it is costly in terms of random access and memory consumption. For integers package 'bit' implements faster set methods using *bit vectors* (which can be an order of magnitude faster and saves up to factor 64 on temporary memory) and *merging* (which is about two orders of magnitude faster, needs no temporary memory but requires sorted input). While many set methods return *unique* sets, the `merge_*` methods can optionally preserve ties, and the `merge_range*` methods below allow to specify one of the sets as a *range*.
 
-|R hashing        | bit vectors       |merging           |range merging     |rlepack           |
-|:----------------|:------------------|:-----------------|:-----------------|:-----------------|
-|`match`          |                   |`merge_match`     |||
-|`%in%`           |`bit_in`           |`merge_in`        |`merge_rangein`||
-|`!(%in%)`        |`!bit_in`          |`merge_notin`     |`merge_rangenotin`||
-|`duplicated`     |`bit_duplicated`   ||||
-|`unique`         |`bit_unique`       |`merge_unique`    ||`unique(rlepack)`|
-|`union`          |`bit_union`        |`merge_union`     |||
-|`intersect`      |`bit_intersect`    |`merge_intersect` |`merge_rangesect`||
-|`setdiff`        |`bit_setdiff`      |`merge_setdiff`   |`merge_rangediff`||
-|`(a:b)[-i]`      |`bit_rangediff`    |`merge_rangediff` |`merge_rangediff`||
-|                 |`bit_symdiff`      |`merge_symdiff`   |||
-|`setequal`       |`bit_setequal`     |`merge_setequal`  |||
-|`anyDuplicated`  |`bit_anyDuplicated`|  ||`anyDuplicated(rlepack)`||
-|`sum(duplicated)`|`bit_sumDuplicated`|  |||
+|R hashing        | bit vectors       |merging              |range merging      |rlepack                 |
+|:----------------|:------------------|:--------------------|:------------------|:-----------------------|
+|`match`          |                   |`merge_match`        |                   |                        |
+|`%in%`           |`bit_in`           |`merge_in`           |`merge_rangein`    |                        |
+|`!(%in%)`        |`!bit_in`          |`merge_notin`        |`merge_rangenotin` |                        |
+|`duplicated`     |`bit_duplicated`   |`merge_duplicated`   |                   |                        |
+|`unique`         |`bit_unique`       |`merge_unique`       |                   |`unique(rlepack)`       |
+|`union`          |`bit_union`        |`merge_union`        |                   |                        |
+|`intersect`      |`bit_intersect`    |`merge_intersect`    |`merge_rangesect`  |                        |
+|`setdiff`        |`bit_setdiff`      |`merge_setdiff`      |`merge_rangediff`  |                        |
+|`(a:b)[-i]`      |`bit_rangediff`    |                     |`merge_rangediff`  |                        |
+|`symdiff`        |`bit_symdiff`      |`merge_symdiff`      |                   |                        |
+|`setequal`       |`bit_setequal`     |`merge_setequal`     |                   |                        |
+|`anyDuplicated`  |`bit_anyDuplicated`|`merge_anyDuplicated`|                   |`anyDuplicated(rlepack)`|
+|`sum(duplicated)`|`bit_sumDuplicated`|`merge_sumDuplicated`|                   |                        |
 
 Furthermore there are very fast methods for sorting integers (unique or keeping ties), reversals that simultaneously change the sign to preserve ascending order and methods for finding min or max in sorted vectors or within ranges of sorted vectors.
 
-|R              | bit vectors     |merging                  |range merging      |
-|:--------------|:----------------|:------------------------|:------------------|
-|`sort(unique)` |`bit_sort_unique`|                         ||
-|`sort`         |`bit_sort`       |                         ||
-|`rev`          |`rev(bit)`       |`reverse_vector`         ||
-|`-rev`         |                 |`copy_vector(revx=TRUE)` ||
+|R              | bit vectors     |merging          |range merging      |
+|:--------------|:----------------|:----------------|:------------------|
+|`sort(unique)` |`bit_sort_unique`|                 |                   |
+|`sort`         |`bit_sort`       |                 |                   |
+|`rev`          |`rev(bit)`       |`reverse_vector` |                   |
+|`-rev`         |                 |`merge_rev`      |                   |
 |`min`          |`min(bit)`       |`merge_first`            |`merge_firstin`   |
 |`max`          |`max(bit)`       |`merge_last`             |`merge_lastin`    |
 |               |`min(!bit)`      |                         |`merge_firstnotin`|
@@ -504,7 +503,7 @@ bit_in(x, y)
 bit_in(x, y, retFUN=as.logical)
 ```
 
-The `bit_in` function combines a bit vector optimization with reverse look-up, i.e. if the range of `x` is smaller than the range of `table`, we build the bit vector on `x` instead of the `table`.
+The `bit_in` function combines a bit vector optimization with reverse look-up, i.e. if the length of `x` is smaller than the length of `table`, we build the bit vector on `x` instead of the `table`.
 
 ---
 
@@ -626,9 +625,9 @@ For the meaning of the `na.rm` parameter see `bit_duplicated`. Function `bit_sum
 
 ```{r}
 x <- c(NA, NA, 1L, 1L, 2L, 3L)
-sum(duplicated(x))      # full hash work, returns FALSE or TRUE
-sum(bit_duplicated(x))  # full bit work, returns FALSE or TRUE
-bit_sumDuplicated(x)    # early termination of bit work, returns 0 or position of first duplicated
+sum(duplicated(x))      # full hash work, returns number of duplicates
+sum(bit_duplicated(x))  # full bit work, returns number of duplicates
+bit_sumDuplicated(x)    # single-pass bit work, returns number of duplicates
 ```
 ---
 
@@ -636,7 +635,7 @@ bit_sumDuplicated(x)    # early termination of bit work, returns 0 or position o
 
 A bit vector cannot replace a hash table for all possible kind of tasks (when it comes to counting values or to their positions), but on the other hand a bit vector allows something impossible with a hash table: *sorting* keys (without payload). Sorting a large subset of unique integers in [1, N] using a bit vector has been described in *"Programming pearls -- cracking the oyster"* by Jon Bentley (where 'uniqueness' is not an input condition but an output feature). This is easily generalized to sorting a large subset of integers in a range [min, max]. A first scan over the data determines the range of the keys, arranges `NA`s according to the usual `na.last=` argument and checks for presortedness (see `range_sortna`), then the range is projected to a bit vector of size `max-min+1`, all keys are registered causing random access and a final scan over the bit vector sequentially writes out the sorted keys. This is a *synthetical sort* because unlike a *comparison sort* the elements are not moved towards their ordered positions, instead they are *synthesized* from the bit-representation.
 
-For `N` consecutive permuted integers this is by an order of magnitude faster than *quicksort*. For a *density* $d=N/(max-min) \ge 1$ this sort beats quicksort, but for $d << 1$ the bit vector becomes too large relative to `N` and hence quicksort is faster. `bit_sort_unique` implements a hybrid algorithm automatically choosing the faster of both, hence for integers the following gives identical results
+For `N` consecutive permuted integers this is by an order of magnitude faster than *quicksort*. For a *density* $d=N/(max-min+1) \ge 1$ this sort beats quicksort, but for $d << 1$ the bit vector becomes too large relative to `N` and hence quicksort is faster. `bit_sort_unique` implements a hybrid algorithm automatically choosing the faster of both, hence for integers the following gives identical results
 
 ```{r}
 x <- sample.int(9, 9, TRUE)
@@ -664,7 +663,7 @@ sort(x)
 bit_sort(x)
 ```
 
-Both, `bit_sort_unique` and `bit_sort` can sort *decreasing*, however, currently this requires an extra pass over the data in `bit_sort` and in the quicksort fallback of `bit_sort_unique`. So far, `bit_sort` does not leverage *radix sort* for very large `N`.
+`bit_sort_unique` can also sort *decreasing* (requiring an extra reversal pass in its quicksort fallback), whereas `bit_sort` currently only supports `decreasing = FALSE`. So far, `bit_sort` does not leverage *radix sort* for very large `N`.
 
 ---
 
@@ -672,13 +671,13 @@ Both, `bit_sort_unique` and `bit_sort` can sort *decreasing*, however, currently
 
 Efficient handling of sorted sets is backbone of class `bitwhich`. The `merge_*` and `merge_range*` integer functions expect sorted input (non-decreasing sets or increasing ranges) and return sorted sets (some return Boolean vectors or scalars). Exploiting the sortedness makes them even faster than the `bit_` functions. Many of them have `revx` or `revy` arguments, which reverse the scanning direction of an input vector *and* the  interpreted *sign* of its elements, hence we can change signs of input vectors in an order-preserving way and without any extra pass over the data. By default these functions return *unique* sets which have each element not more than once. However, the *binary* `merge_*` functions have a `method="exact"` which in both sets treats consecutive occurrences of the same value as different. With `method="exact"` for example `merge_setdiff` behaves as if counting the values in the first set and subtracting the respective counts of the second set (and capping the lower end at zero). Assuming positive integers and equal `tabulate(, nbins=)` with `method="exact"` the following is identical:
 
-|merging then counting            |counting then combining             |
-|:--------------------------------|:-----------------------------------|
-|`tabulate(merge_union(x, y))`    |`pmax(tabulate(x), tabulate(y))`    |
-|`tabulate(merge_intersect(x, y))`|`pmin(tabulate(x), tabulate(y))`    |
-|`tabulate(merge_setdiff(x, y))`  |`pmax(tabulate(x) - tabulate(y), 0)`|
-|`tabulate(merge_symdiff(x, y))`  |` abs(tabulate(x) - tabulate(y))`   |
-|`tabulate(merge_setequal(x, y))` |` all(tabulate(x) == tabulate(y))`    |
+|merging then counting                             |counting then combining             |
+|:-------------------------------------------------|:-----------------------------------|
+|`tabulate(merge_union(x, y, method="exact"))`     |`pmax(tabulate(x), tabulate(y))`    |
+|`tabulate(merge_intersect(x, y, method="exact"))` |`pmin(tabulate(x), tabulate(y))`    |
+|`tabulate(merge_setdiff(x, y, method="exact"))`   |`pmax(tabulate(x) - tabulate(y), 0)`|
+|`tabulate(merge_symdiff(x, y, method="exact"))`   |`abs(tabulate(x) - tabulate(y))`    |
+|`merge_setequal(x, y, method="exact")`            |`all(tabulate(x) == tabulate(y))`   |
 
 
 Note further that `method="exact"` delivers *unique* output if the input is unique, and in this case works faster than `method="unique"`.
@@ -757,7 +756,7 @@ y = as.integer(c(0, 1, 2, 2, 3, 3, 3))
 match(x, y)
 merge_match(x, y)
 ```
-and unlike R's `%in%` operator the following functions are directly implemented, not on top of merge, and hence save extra passes over the data:
+and unlike R's `%in%` operator the following functions are directly implemented, not on top of `match`, and hence save extra passes over the data:
 
 ```{r}
 x %in% y
