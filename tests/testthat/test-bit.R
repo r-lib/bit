@@ -1636,11 +1636,11 @@ local({
     )
     expect_identical(
       c(bitwhich(10L, TRUE), bitwhich(2L, FALSE)),
-      as.bitwhich(c(rep(TRUE, 10L), rep(FALSE, 2L)))
+      as.bitwhich(rep(c(TRUE, FALSE), c(10L, 2L)))
     )
     expect_identical(
       c(bitwhich(2L, FALSE), bitwhich(10L, TRUE)),
-      as.bitwhich(c(rep(FALSE, 2L), rep(TRUE, 10L)))
+      as.bitwhich(rep(c(FALSE, TRUE), c(2L, 10L)))
     )
     expect_identical(
       c(bitwhich(5e7L, 5L), bitwhich(5e7L, 5L)),
