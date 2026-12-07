@@ -38,6 +38,8 @@
 
 1. `as.which()` on `bit` vectors avoids signed integer overflow undefined behavior at index `.Machine$integer.max`, #127.
 
+1. `length<-.bitwhich()` returns `x` unchanged when the new length equals `length(x)` instead of failing with `object 'a' not found`, #118.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
