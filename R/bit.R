@@ -2335,7 +2335,7 @@ extract_bit_by_index <- function(x, i, nx) {
     # check for positive or NA mixed with negative
     if (r[2L] > 0L || r[3L] > 0L)
       stop("only 0's may be mixed with negative subscripts")
-    isasc <- intisasc(i, "none") # NAs checked already, early terminate on FALSE
+    isasc <- intisasc(i, na.method = "none") # NAs checked already, early terminate on FALSE
     if (!isasc) {
       if ((length(i) / (r[2L] - r[1L])) < 0.05)
         i <- sort.int(i, method="quick")
@@ -2472,7 +2472,7 @@ in.bitwhich <- function(x, table, is.unsorted=NULL) {
     if (is.null(is.unsorted)) {
       is.unsorted <- !is_bw
     }
-    use_match <- is.unsorted || (length(x) > 1L && !intisasc(x, "none"))
+    use_match <- is.unsorted || (length(x) > 1L && !intisasc(x, na.method = "none"))
     if (use_match) {
       tbl <- if (is_bw) unclass(table) else table
       ret <- if (y[1L] > 0L) !is.na(match(x, tbl)) else is.na(match(-x, tbl))
