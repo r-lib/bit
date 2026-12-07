@@ -5,7 +5,7 @@
 
 # nocov start
 # nolint next: coalesce_linter. obv ;-)
-if (!exists("%||%", "package:base")) `%||%` <- function(x, y) if (is.null(x)) y else x
+if (!exists("%||%", "package:base")) `%||%` = function(x, y) if (is.null(x)) y else x
 
 if (getRversion() < "4.0.0") {
   # On R < 4.0.0, rep_len() does not fall back to rep() S3 dispatch.
