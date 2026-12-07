@@ -50,6 +50,8 @@
 
 1. `in.bitwhich()` now returns correct results for unsorted `x` and returns `FALSE` for `NA` and out-of-range indices across all `bitwhich` representations, #116.
 
+1. `rep()` on zero-length `bit` or `bitwhich` vectors with positive `length.out` now returns an all-`FALSE` vector instead of hanging indefinitely, #105.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
