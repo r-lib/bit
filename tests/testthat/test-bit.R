@@ -1483,7 +1483,7 @@ patrick::with_parameters_test_that(
     b <- !bit(old_n)
     length(b) <- new_n
     length(b) <- old_n
-    expect_identical(as.logical(b), c(rep(TRUE, new_n), rep(FALSE, old_n - new_n)))
+    expect_identical(as.logical(b), rep(c(TRUE, FALSE), c(new_n, old_n - new_n)))
   },
   .cases = do.call(
     rbind,
