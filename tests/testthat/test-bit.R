@@ -710,6 +710,29 @@ test_that("print(), str(), and as.character() work for bit, bitwhich, ri, physic
   expect_identical(virtual(x), list(bar = 2L))
 })
 
+patrick::with_parameters_test_that(
+  "print() methods return x invisibly:",
+  {
+    res <- NULL
+    capture.output({
+      res <- withVisible(print(x))
+    })
+    expect_identical(res, list(value = x, visible = FALSE))
+  },
+  .cases = patrick::cases(
+    bit_empty = list(x = bit(0L)),
+    bit_short = list(x = bit(5L)),
+    bit_long = list(x = bit(20L)),
+    bitwhich_empty = list(x = bitwhich(0L)),
+    bitwhich_false = list(x = bitwhich(5L, FALSE)),
+    bitwhich_short = list(x = bitwhich(5L, 1:2)),
+    bitwhich_long = list(x = bitwhich(20L, 1:2)),
+    ri = list(x = ri(1L, 5L, 10L)),
+    physical = list(x = attr(bit(4L), "physical")),
+    virtual = list(x = attr(bit(4L), "virtual"))
+  )
+)
+
 test_that("booltype(), is.booltype(), as.ri(), maxindex(), and poslength() work across types", {
   expect_identical(booltype(1L), setNames(booltypes[["nobool"]], "integer"))
   expect_identical(booltype(1), setNames(booltypes[["nobool"]], "double"))

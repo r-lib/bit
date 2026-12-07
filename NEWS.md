@@ -30,6 +30,8 @@
 
 1. `bit()`, `length<-.bit`, and `rep.bit()` now reject negative, `NA`, and non-scalar lengths instead of segfaulting for lengths between -31 and -1, #103.
 
+1. `print()` methods for `bit`, `bitwhich`, `physical`, and `virtual` objects now consistently return `x` invisibly (matching `print.ri()` and base R's `print()` convention).
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).

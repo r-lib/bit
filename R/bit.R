@@ -57,7 +57,7 @@ bit <- function(length=0L) {
 #'
 #' @param x a bit vector
 #' @param ... passed to print
-#' @return a character vector showing first and last elements of the bit vector
+#' @return `x`, invisibly
 #' @examples
 #' print(bit(120))
 #' @export
@@ -73,6 +73,7 @@ print.bit <- function(x, ...) {
     names(y) <- 1:n
     print(y, quote=FALSE, ...)
   }
+  invisible(x)
 }
 
 #' Coerce bit to character
@@ -355,6 +356,7 @@ bitwhich_representation <- function(x) .Call(C_R_bitwhich_representation, x)
 #'
 #' @param x a [bitwhich()] object
 #' @param ... ignored
+#' @return `x`, invisibly
 #' @export
 print.bitwhich <- function(x, ...) {
   n <- length(x)
@@ -371,6 +373,7 @@ print.bitwhich <- function(x, ...) {
     names(y) <- 1:n
     print(y, quote=FALSE, ...)
   }
+  invisible(x)
 }
 
 
@@ -2930,14 +2933,14 @@ print.physical <- function(x, ...) {
   cat(
     "(hidden, use physical(x) to access the physical attributes and vmode(x) for accessing vmode)\n"
   )
-  invisible()
+  invisible(x)
 }
 
 #' @rdname PhysVirt
 #' @export
 print.virtual <- function(x, ...) {
   cat("(hidden, use virtual(x) to access the virtual attributes)\n")
-  invisible()
+  invisible(x)
 }
 
 # not exported - just here to avoid cross calling the dll from ff

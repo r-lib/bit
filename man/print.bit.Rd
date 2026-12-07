@@ -12,7 +12,7 @@
 \item{...}{passed to print}
 }
 \value{
-a character vector showing first and last elements of the bit vector
+\code{x}, invisibly
 }
 \description{
 Print method for bit
