@@ -1853,13 +1853,15 @@ bit_range <- function(range, maxindex) {
 #' @rdname Summaries
 #' @export
 all.bit <- function(x, range=NULL, ...) {
-  .Call(C_R_bit_all, x, bit_range(range, length(x)))
+  range <- bit_range(range, length(x))
+  .Call(C_R_bit_all, x, range)
 }
 
 #' @rdname Summaries
 #' @export
 any.bit <- function(x, range=NULL, ...) {
-  .Call(C_R_bit_any, x, bit_range(range, length(x)))
+  range <- bit_range(range, length(x))
+  .Call(C_R_bit_any, x, range)
 }
 
 #' @rdname Summaries
@@ -1870,21 +1872,23 @@ anyNA.bit <- function(x, recursive = FALSE) FALSE
 #' @export
 sum.bit <- function(x, range=NULL, ...) {
   n <- length(x)
-  range <- bit_range(range, n)
   if (n == 0L) return(0L)
+  range <- bit_range(range, n)
   .Call(C_R_bit_sum, x, range)
 }
 
 #' @rdname Summaries
 #' @export
 min.bit <- function(x, range=NULL, ...) {
-  .Call(C_R_bit_min, x, bit_range(range, length(x)))
+  range <- bit_range(range, length(x))
+  .Call(C_R_bit_min, x, range)
 }
 
 #' @rdname Summaries
 #' @export
 max.bit <- function(x, range=NULL, ...) {
-  .Call(C_R_bit_max, x, bit_range(range, length(x)))
+  range <- bit_range(range, length(x))
+  .Call(C_R_bit_max, x, range)
 }
 
 #' @rdname Summaries
