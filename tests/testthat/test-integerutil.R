@@ -66,6 +66,12 @@ test_that("copy_vector() copies, strips attributes, optionally reverses/negates,
   expect_error(copy_vector("a"), "non-implemented type in copy_vector")
   expect_error(copy_vector(1 + 1i), "non-implemented type in copy_vector")
   expect_error(copy_vector(as.raw(1L)), "non-implemented type in copy_vector")
+
+  expect_identical(copy_vector(1:3, revx = 1L), c(-3L, -2L, -1L))
+  expect_identical(copy_vector(1:3, revx = 0L), 1:3)
+  expect_error(copy_vector(1:3, revx = NA), "revx must be scalar FALSE or TRUE")
+  expect_error(copy_vector(1:3, revx = logical()), "revx must be scalar FALSE or TRUE")
+  expect_error(copy_vector(1:3, revx = c(TRUE, FALSE)), "revx must be scalar FALSE or TRUE")
 })
 
 test_that("reverse_vector() reverses supported atomic types and validates inputs", {

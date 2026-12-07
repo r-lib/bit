@@ -40,6 +40,8 @@
 
 1. `length<-.bitwhich()` returns `x` unchanged when the new length equals `length(x)` instead of failing with `object 'a' not found`, #118.
 
+1. Logical flags (`revx`, `revy`, `decreasing`, `has.dup`) in `copy_vector()`, `merge_*()`, `bit_sort()`, `bit_sort_unique()`, and `bit_rangediff()` now reject `NA` and non-scalar values instead of silently treating `NA` as `TRUE`, #131.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).

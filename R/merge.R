@@ -94,7 +94,9 @@ merge_match <- function(x, y, revx=FALSE, revy=FALSE, nomatch = NA_integer_) {
     stop("x must be integer (or ordered factor)")
   if (!(is.integer(y) || is.ordered(y)))
     stop("y must be integer (or ordered factor)")
-  .Call(C_R_merge_match, x, y, as.logical(revx), as.logical(revy), nomatch=as.integer(nomatch))
+  revx <- check_scalar_bool(revx, "revx")
+  revy <- check_scalar_bool(revy, "revy")
+  .Call(C_R_merge_match, x, y, revx, revy, nomatch=as.integer(nomatch))
 }
 
 #' @describeIn merge_rev returns logical existence of sorted set x in sorted set y, see
@@ -105,7 +107,9 @@ merge_in <- function(x, y, revx=FALSE, revy=FALSE) {
     stop("x must be integer (or ordered factor)")
   if (!(is.integer(y) || is.ordered(y)))
     stop("y must be integer (or ordered factor)")
-  .Call(C_R_merge_in, x, y, as.logical(revx), as.logical(revy))
+  revx <- check_scalar_bool(revx, "revx")
+  revy <- check_scalar_bool(revy, "revy")
+  .Call(C_R_merge_in, x, y, revx, revy)
 }
 
 #' @describeIn merge_rev returns logical in-existence of sorted set x in sorted set y, see
@@ -116,7 +120,9 @@ merge_notin <- function(x, y, revx=FALSE, revy=FALSE) {
     stop("x must be integer (or ordered factor)")
   if (!(is.integer(y) || is.ordered(y)))
     stop("y must be integer (or ordered factor)")
-  .Call(C_R_merge_notin, x, y, as.logical(revx), as.logical(revy))
+  revx <- check_scalar_bool(revx, "revx")
+  revy <- check_scalar_bool(revy, "revy")
+  .Call(C_R_merge_notin, x, y, revx, revy)
 }
 
 #' @describeIn merge_rev returns the duplicated status of a sorted set x, see
@@ -125,7 +131,8 @@ merge_notin <- function(x, y, revx=FALSE, revy=FALSE) {
 merge_duplicated <- function(x, revx=FALSE) {
   if (!(is.integer(x) || is.ordered(x)))
     stop("x must be integer (or ordered factor)")
-  .Call(C_R_merge_duplicated, x, as.logical(revx))
+  revx <- check_scalar_bool(revx, "revx")
+  .Call(C_R_merge_duplicated, x, revx)
 }
 
 #' @describeIn merge_rev returns the anyDuplicated status of a sorted set x, see
@@ -134,7 +141,8 @@ merge_duplicated <- function(x, revx=FALSE) {
 merge_anyDuplicated <- function(x, revx=FALSE) {
   if (!(is.integer(x) || is.ordered(x)))
     stop("x must be integer (or ordered factor)")
-  .Call(C_R_merge_anyDuplicated, x, as.logical(revx))
+  revx <- check_scalar_bool(revx, "revx")
+  .Call(C_R_merge_anyDuplicated, x, revx)
 }
 
 #' @describeIn merge_rev returns the sumDuplicated status of a sorted set x, see
@@ -143,14 +151,16 @@ merge_anyDuplicated <- function(x, revx=FALSE) {
 merge_sumDuplicated <- function(x, revx=FALSE) {
   if (!(is.integer(x) || is.ordered(x)))
     stop("x must be integer (or ordered factor)")
-  .Call(C_R_merge_sumDuplicated, x, as.logical(revx))
+  revx <- check_scalar_bool(revx, "revx")
+  .Call(C_R_merge_sumDuplicated, x, revx)
 }
 #' @describeIn merge_rev returns unique elements of sorted set x, see [unique()]
 #' @export
 merge_unique <- function(x, revx=FALSE) {
   if (!(is.integer(x) || is.ordered(x)))
     stop("x must be integer (or ordered factor)")
-  .Call(C_R_merge_unique, x, as.logical(revx))
+  revx <- check_scalar_bool(revx, "revx")
+  .Call(C_R_merge_unique, x, revx)
 }
 
 #' @describeIn merge_rev returns union of two sorted sets.
@@ -165,7 +175,9 @@ merge_union <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "exact"
     stop("x must be integer (or ordered factor)")
   if (!(is.integer(y) || is.ordered(y)))
     stop("y must be integer (or ordered factor)")
-  .Call(C_R_merge_union, x, y, as.logical(revx), as.logical(revy), method)
+  revx <- check_scalar_bool(revx, "revx")
+  revy <- check_scalar_bool(revy, "revy")
+  .Call(C_R_merge_union, x, y, revx, revy, method)
 }
 
 #' @describeIn merge_rev returns sorted set x minus sorted set y
@@ -177,7 +189,9 @@ merge_setdiff <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "exac
     stop("x must be integer (or ordered factor)")
   if (!(is.integer(y) || is.ordered(y)))
     stop("y must be integer (or ordered factor)")
-  .Call(C_R_merge_setdiff, x, y, as.logical(revx), as.logical(revy), method)
+  revx <- check_scalar_bool(revx, "revx")
+  revy <- check_scalar_bool(revy, "revy")
+  .Call(C_R_merge_setdiff, x, y, revx, revy, method)
 }
 
 #' @describeIn merge_rev returns those elements that are in sorted set `x` [xor()] in
@@ -191,7 +205,9 @@ merge_symdiff <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "exac
     stop("x must be integer (or ordered factor)")
   if (!(is.integer(y) || is.ordered(y)))
     stop("y must be integer (or ordered factor)")
-  .Call(C_R_merge_symdiff, x, y, as.logical(revx), as.logical(revy), method)
+  revx <- check_scalar_bool(revx, "revx")
+  revy <- check_scalar_bool(revy, "revy")
+  .Call(C_R_merge_symdiff, x, y, revx, revy, method)
 }
 
 #' @describeIn merge_rev returns the intersection of two sorted sets x and y
@@ -203,7 +219,9 @@ merge_intersect <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "ex
     stop("x must be integer (or ordered factor)")
   if (!(is.integer(y) || is.ordered(y)))
     stop("y must be integer (or ordered factor)")
-  .Call(C_R_merge_intersect, x, y, as.logical(revx), as.logical(revy), method)
+  revx <- check_scalar_bool(revx, "revx")
+  revy <- check_scalar_bool(revy, "revy")
+  .Call(C_R_merge_intersect, x, y, revx, revy, method)
 }
 
 #' @describeIn merge_rev returns `TRUE` for equal sorted sets and `FALSE` otherwise
@@ -215,7 +233,9 @@ merge_setequal <- function(x, y, revx=FALSE, revy=FALSE, method=c("unique", "exa
     stop("x must be integer (or ordered factor)")
   if (!(is.integer(y) || is.ordered(y)))
     stop("y must be integer (or ordered factor)")
-  .Call(C_R_merge_setequal, x, y, as.logical(revx), as.logical(revy), method)
+  revx <- check_scalar_bool(revx, "revx")
+  revy <- check_scalar_bool(revy, "revy")
+  .Call(C_R_merge_setequal, x, y, revx, revy, method)
 }
 
 #' @describeIn merge_rev returns logical existence of range rx in sorted set y, see
@@ -228,7 +248,9 @@ merge_rangein <- function(rx, y, revx=FALSE, revy=FALSE) {
   }
   if (!(is.integer(y) || is.ordered(y)))
     stop("y must be integer (or ordered factor)")
-  .Call(C_R_merge_rangein, rx, y, as.logical(revx), as.logical(revy))
+  revx <- check_scalar_bool(revx, "revx")
+  revy <- check_scalar_bool(revy, "revy")
+  .Call(C_R_merge_rangein, rx, y, revx, revy)
 }
 
 #' @describeIn merge_rev returns logical in-existence of range rx in sorted set y, see
@@ -241,7 +263,9 @@ merge_rangenotin <- function(rx, y, revx=FALSE, revy=FALSE) {
   }
   if (!(is.integer(y) || is.ordered(y)))
     stop("y must be integer (or ordered factor)")
-  .Call(C_R_merge_rangenotin, rx, y, as.logical(revx), as.logical(revy))
+  revx <- check_scalar_bool(revx, "revx")
+  revy <- check_scalar_bool(revy, "revy")
+  .Call(C_R_merge_rangenotin, rx, y, revx, revy)
 }
 
 #' @describeIn merge_rev returns the intersection of range rx and sorted set y, see
@@ -254,7 +278,9 @@ merge_rangesect <- function(rx, y, revx=FALSE, revy=FALSE) {
   }
   if (!(is.integer(y) || is.ordered(y)))
     stop("y must be integer (or ordered factor)")
-  .Call(C_R_merge_rangesect, rx, y, as.logical(revx), as.logical(revy))
+  revx <- check_scalar_bool(revx, "revx")
+  revy <- check_scalar_bool(revy, "revy")
+  .Call(C_R_merge_rangesect, rx, y, revx, revy)
 }
 
 #' @describeIn merge_rev returns range rx minus sorted set y, see `merge_setdiff()`
@@ -266,7 +292,9 @@ merge_rangediff <- function(rx, y, revx=FALSE, revy=FALSE) {
   }
   if (!(is.integer(y) || is.ordered(y)))
     stop("y must be integer (or ordered factor)")
-  .Call(C_R_merge_rangediff, rx, y, as.logical(revx), as.logical(revy))
+  revx <- check_scalar_bool(revx, "revx")
+  revy <- check_scalar_bool(revy, "revy")
+  .Call(C_R_merge_rangediff, rx, y, revx, revy)
 }
 
 #' @describeIn merge_rev quickly returns the first element of a sorted set x (or `NA` if
@@ -275,7 +303,8 @@ merge_rangediff <- function(rx, y, revx=FALSE, revy=FALSE) {
 merge_first <- function(x, revx=FALSE) {
   if (!(is.integer(x) || is.ordered(x)))
     stop("x must be integer (or ordered factor)")
-  .Call(C_R_merge_first, x, as.logical(revx))
+  revx <- check_scalar_bool(revx, "revx")
+  .Call(C_R_merge_first, x, revx)
 }
 #' @describeIn merge_rev quickly returns the last element of a sorted set x, (or `NA` if
 #'   x is empty), hence `x[n]` or `merge_rev(x)[n]`
@@ -283,7 +312,8 @@ merge_first <- function(x, revx=FALSE) {
 merge_last <- function(x, revx=FALSE) {
   if (!(is.integer(x) || is.ordered(x)))
     stop("x must be integer (or ordered factor)")
-  .Call(C_R_merge_last, x, as.logical(revx))
+  revx <- check_scalar_bool(revx, "revx")
+  .Call(C_R_merge_last, x, revx)
 }
 
 #' @describeIn merge_rev quickly returns the first common element of a range rx and a
@@ -297,7 +327,9 @@ merge_firstin <- function(rx, y, revx=FALSE, revy=FALSE) {
   }
   if (!(is.integer(y) || is.ordered(y)))
     stop("y must be integer (or ordered factor)")
-  .Call(C_R_merge_firstin, rx, y, as.logical(revx), as.logical(revy))
+  revx <- check_scalar_bool(revx, "revx")
+  revy <- check_scalar_bool(revy, "revy")
+  .Call(C_R_merge_firstin, rx, y, revx, revy)
 }
 #' @describeIn merge_rev quickly returns the last common element of a range rx and a
 #'   sorted set y, (or `NA` if the intersection is empty), hence
@@ -310,7 +342,9 @@ merge_lastin <- function(rx, y, revx=FALSE, revy=FALSE) {
   }
   if (!(is.integer(y) || is.ordered(y)))
     stop("y must be integer (or ordered factor)")
-  .Call(C_R_merge_lastin, rx, y, as.logical(revx), as.logical(revy))
+  revx <- check_scalar_bool(revx, "revx")
+  revy <- check_scalar_bool(revy, "revy")
+  .Call(C_R_merge_lastin, rx, y, revx, revy)
 }
 #' @describeIn merge_rev quickly returns the first element of a range rx which is not in a
 #'   sorted set y (or `NA` if all rx are in y), hence `merge_first(merge_rangediff(rx, y))`
@@ -322,7 +356,9 @@ merge_firstnotin <- function(rx, y, revx=FALSE, revy=FALSE) {
   }
   if (!(is.integer(y) || is.ordered(y)))
     stop("y must be integer (or ordered factor)")
-  .Call(C_R_merge_firstnotin, rx, y, as.logical(revx), as.logical(revy))
+  revx <- check_scalar_bool(revx, "revx")
+  revy <- check_scalar_bool(revy, "revy")
+  .Call(C_R_merge_firstnotin, rx, y, revx, revy)
 }
 #' @describeIn merge_rev quickly returns the last element of a range rx which is not in a
 #'   sorted set y (or `NA` if all rx are in y), hence `merge_last(merge_rangediff(rx, y))`
@@ -334,7 +370,9 @@ merge_lastnotin <- function(rx, y, revx=FALSE, revy=FALSE) {
   }
   if (!(is.integer(y) || is.ordered(y)))
     stop("y must be integer (or ordered factor)")
-  .Call(C_R_merge_lastnotin, rx, y, as.logical(revx), as.logical(revy))
+  revx <- check_scalar_bool(revx, "revx")
+  revy <- check_scalar_bool(revy, "revy")
+  .Call(C_R_merge_lastnotin, rx, y, revx, revy)
 }
 
 
