@@ -11,6 +11,9 @@
 
 \item{...}{ignored}
 }
+\value{
+\code{x}, invisibly
+}
 \description{
 Print method for bitwhich
 }
