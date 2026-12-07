@@ -34,6 +34,8 @@
 
 1. `[[<-` on `bitwhich` vectors now properly extends the vector with either `TRUE` or `FALSE` without erroring or corrupting subsequent `as.bit()` calls, #102.
 
+1. `as.bitwhich()` on `bit` vectors no longer returns uninitialized memory when `range` is supplied or crashes when `poslength` is inconsistent, #107.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).

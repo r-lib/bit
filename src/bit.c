@@ -2225,25 +2225,27 @@ SEXP R_bit_set_integer(SEXP b_, SEXP l_, SEXP range_){
 }
 
 
-SEXP R_bit_which(SEXP b_, SEXP s_, SEXP range_, SEXP negative_){
-  const bitint *b = (const bitint*) INTEGER_RO(b_);
+SEXP R_bit_which(SEXP b_, SEXP s_, SEXP range_, SEXP negative_) {
+  const bitint *b = (const bitint *) INTEGER_RO(b_);
   const int *range = INTEGER_RO(range_);
   int s = asInteger(s_);
-  SEXP ret_;
-  int *ret;
-  if (asLogical(negative_)){
-    // negative return
-    PROTECT( ret_ = allocVector(INTSXP,s) );
-    ret = INTEGER(ret_);
-    bit_which_negative(b, ret, range[0], range[1]);
-  }else{
-    // positive return
-    PROTECT( ret_ = allocVector(INTSXP,s) );
-    ret = INTEGER(ret_);
-    bit_which_positive(b, ret, range[0], range[1], 0);
+  int neg = asLogical(negative_);
+  int npos = bit_sum(b, range[0], range[1]);
+  int expected = neg ? (range[1] - range[0] + 1) - npos : npos;
+  if (s != expected) {
+    Rf_error("wrong poslength");
+  }
+  SEXP ret_ = PROTECT(allocVector(INTSXP, s));
+  if (s > 0) {
+    int *ret = INTEGER(ret_);
+    if (neg) {
+      bit_which_negative(b, ret, range[0], range[1]);
+    } else {
+      bit_which_positive(b, ret, range[0], range[1], 0);
+    }
   }
   UNPROTECT(1);
-  return(ret_);
+  return ret_;
 }
 
 
