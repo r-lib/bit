@@ -46,6 +46,8 @@
 
 1. `c()` on zero-length `bit` or `bitwhich` vectors no longer segfaults, #96.
 
+1. `bitwhich_representation()` and `in.bitwhich()` no longer segfault on zero-length integer inputs, #106.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).

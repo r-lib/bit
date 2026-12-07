@@ -2466,6 +2466,8 @@ in.bitwhich <- function(x, table, is.unsorted=NULL) {
     } else {
       rep(FALSE, length(x))
     }
+  } else if (length(table) == 0L) {
+    rep(FALSE, length(x))
   } else {
     y <- bitwhich_representation(table)
     if (length(x) > 1L && is.unsorted) {
