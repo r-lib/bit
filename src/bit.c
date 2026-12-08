@@ -2232,12 +2232,8 @@ SEXP R_bit_set_integer(SEXP b_, SEXP l_, SEXP range_){
 }
 
 SEXP R_bit_mask_tail(SEXP b_, SEXP dn_) {
-  int n = LENGTH(b_);
-  int dn = asInteger(dn_);
-  if (n > 0 && dn > 0 && dn < BITS) {
-    bitint *b = (bitint *) INTEGER(b_);
-    b[n - 1] &= bit_low_mask(dn);
-  }
+  bitint *b = (bitint *) INTEGER(b_);
+  b[LENGTH(b_) - 1] &= bit_low_mask(asInteger(dn_));
   return b_;
 }
 

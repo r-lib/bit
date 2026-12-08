@@ -17,7 +17,7 @@ SEXP R_bit_get_integer(SEXP b_, SEXP l_, SEXP range_);
 SEXP R_bit_get_logical(SEXP b_, SEXP l_, SEXP range_);
 SEXP R_bit_in_table(SEXP b_, SEXP i_, SEXP t_, SEXP range_na_, SEXP ret_);
 SEXP R_bit_intersect(SEXP b_, SEXP x_, SEXP y_, SEXP range_na_);
-// Alters b_ in place: clears unused high bits (>= dn) in the last word (1 <= dn < 32).
+// Alters non-empty b_ in place: clears unused high bits (>= dn) in the last word (1 <= dn < 32).
 SEXP R_bit_mask_tail(SEXP b_, SEXP dn_);
 SEXP R_bit_max(SEXP b_, SEXP range_);
 SEXP R_bit_min(SEXP b_, SEXP range_);
