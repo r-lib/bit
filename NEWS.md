@@ -78,6 +78,8 @@
 
 1. Binary logical operators (`&`, `|`, `==`, `!=`, `xor`) on matching `bit` or `bitwhich` operands are substantially faster.
 
+1. Extracting indices from `bit` vectors (including `as.which()`, `as.bitwhich()`, `bit_sort()`, `bit_sort_unique()`, `bit_rangediff()`, and `ff::as.hi()`) is substantially faster, especially on sparse vectors.
+
 # bit 4.6.0
 
 ## BUG FIXES
