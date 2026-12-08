@@ -562,9 +562,13 @@ test_that("bitsort functions reject NA and non-scalar boolean flags (#131)", {
 })
 
 test_that("countsort() guards against range overflow without signed UB (#125)", {
-  expect_error(countsort(c(2147483647L, 0L)), "range too large")
-  expect_error(countsort(c(0L, -2147483647L)), "range too large")
-  expect_error(countsort(c(2147483647L, -2147483647L)), "range too large")
+  expect_error(countsort(c(2147483647L, 0L)), "range too large for countsort", fixed = TRUE)
+  expect_error(countsort(c(0L, -2147483647L)), "range too large for countsort", fixed = TRUE)
+  expect_error(
+    countsort(c(2147483647L, -2147483647L)),
+    "range too large for countsort",
+    fixed = TRUE
+  )
   expect_identical(countsort(c(2147483647L, 2147483646L)), c(2147483646L, 2147483647L))
   expect_identical(countsort(c(-2147483646L, -2147483647L)), c(-2147483647L, -2147483646L))
 })

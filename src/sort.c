@@ -138,7 +138,7 @@ SEXP R_int_countsort(SEXP x_, SEXP range_, SEXP na_last_) {
   int r1 = range[1];
   int n_na = range[2];
   int64_t nrange = (int64_t) r1 - (int64_t) r0 + 1;
-  if (nrange <= 0 || nrange > INT_MAX)
+  if (nrange > INT_MAX)
     error("range too large for countsort");
   int na_last = asLogical(na_last_);
   int *count = (int *) R_alloc((size_t) nrange, sizeof(int));
