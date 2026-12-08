@@ -66,6 +66,8 @@
 
 1. `setattr()`, `getsetattr()`, and `setattributes()` now raise clear errors on empty, `NA`, non-character, or unnamed attribute specifications, #129.
 
+1. `vecseq()` handles `y = NULL`, empty inputs, `NA`s, `.Machine$integer.max` endpoints, and overflowing output lengths without segfaulting, #99.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).

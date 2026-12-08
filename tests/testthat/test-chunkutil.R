@@ -129,3 +129,28 @@ test_that("vecseq() handles recycling, single-arg, descending, and concat/eval m
     list(quote(1:3), quote(11:12))
   )
 })
+
+test_that("vecseq() handles explicit y = NULL, empty, NA, INT_MAX, and overflowing lengths", {
+  expect_identical(vecseq(c(3L, 4L), y = NULL), c(1:3, 1:4))
+  expect_identical(vecseq(integer()), integer())
+  expect_identical(vecseq(integer(), 1:3), integer())
+  expect_identical(vecseq(1:3, integer()), integer())
+
+  int_max <- .Machine$integer.max
+  expect_identical(vecseq(int_max - 1L, int_max), c(int_max - 1L, int_max))
+  expect_identical(vecseq(-int_max + 1L, -int_max), c(-int_max + 1L, -int_max))
+
+  expect_error(vecseq(c(1L, NA_integer_), c(2L, 3L)), "NA/NaN argument", fixed = TRUE)
+  expect_error(vecseq(c(1L, 2L), c(NA_integer_, 3L)), "NA/NaN argument", fixed = TRUE)
+  expect_error(vecseq(c(1L, NA_integer_), y = NULL), "NA/NaN argument", fixed = TRUE)
+  expect_error(
+    vecseq(c(-int_max, 1L), c(int_max, 3L)),
+    "result would be too long a vector",
+    fixed = TRUE
+  )
+  expect_error(
+    vecseq(c(1L, 1L), c(int_max, 2L)),
+    "result would be too long a vector",
+    fixed = TRUE
+  )
+})

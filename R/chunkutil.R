@@ -378,21 +378,25 @@ chunk.default <- function(x = NULL, ..., RECORDBYTES = NULL, BATCHBYTES = NULL) 
 #'
 #' @export
 vecseq <- function(x, y=NULL, concat=TRUE, eval=TRUE) {
-  if (missing(y)) {
+  if (is.null(y)) {
     y <- x
     x <- 1L
   }
   if (concat) {
     if (eval) {
-      # pure R version was: eval(parse(text=paste("c(", paste(x, y, sep=":", collapse=", "), ")")))
-      # now calling C-code
+      x <- as.integer(x)
+      y <- as.integer(y)
       nx <- length(x)
       ny <- length(y)
+      if (nx == 0L || ny == 0L)
+        return(integer())
+      if (anyNA(x) || anyNA(y))
+        stop("NA/NaN argument")
       if (nx < ny)
-        x <- rep_len(as.integer(x), ny)
+        x <- rep_len(x, ny)
       if (ny < nx)
-        y <- rep_len(as.integer(y), nx)
-      .Call(C_R_bit_vecseq, as.integer(x),  as.integer(y))
+        y <- rep_len(y, nx)
+      .Call(C_R_bit_vecseq, x, y)
     } else {
       str2lang(paste0("c(", toString(paste(x, y, sep=":")), ")"))
     }
