@@ -864,16 +864,15 @@ c.bitwhich <- function(...) {
 }
 
 c_bitwhich_indices <- function(l, lens, pos_counts, offsets, positive) {
-  k <- length(l)
-  parts <- vector("list", k)
   if (positive) {
-    for (i in seq_len(k)) {
-      n <- lens[i]
-      p <- pos_counts[i]
-      if (n == 0L || p == 0L)
-        next
-      off <- offsets[i]
-      w <- l[[i]]
+    active <- which(lens > 0L & pos_counts > 0L)
+    parts <- vector("list", length(active))
+    for (i in seq_along(active)) {
+      src <- active[i]
+      n <- lens[src]
+      p <- pos_counts[src]
+      off <- offsets[src]
+      w <- l[[src]]
       if (p == n) {
         parts[[i]] <- seq.int(off + 1L, off + n)
       } else if (bitwhich_representation(w) > 0L) {
@@ -882,22 +881,22 @@ c_bitwhich_indices <- function(l, lens, pos_counts, offsets, positive) {
         parts[[i]] <- merge_rangediff(c(1L, n), w, revx = FALSE, revy = TRUE) + off
       }
     }
-  } else {
-    for (i in seq_len(k)) {
-      src <- k - i + 1L
-      n <- lens[src]
-      p <- pos_counts[src]
-      if (n == 0L || p == n)
-        next
-      off <- offsets[src]
-      w <- l[[src]]
-      if (p == 0L) {
-        parts[[i]] <- seq.int(-(off + n), -(off + 1L))
-      } else if (bitwhich_representation(w) < 0L) {
-        parts[[i]] <- copy_vector(w) - off
-      } else {
-        parts[[i]] <- merge_rangediff(c(1L, n), w, revx = TRUE, revy = TRUE) - off
-      }
+    return(unlist(parts, use.names = FALSE))
+  }
+  active <- rev(which(lens > 0L & pos_counts < lens))
+  parts <- vector("list", length(active))
+  for (i in seq_along(active)) {
+    src <- active[i]
+    n <- lens[src]
+    p <- pos_counts[src]
+    off <- offsets[src]
+    w <- l[[src]]
+    if (p == 0L) {
+      parts[[i]] <- seq.int(-(off + n), -(off + 1L))
+    } else if (bitwhich_representation(w) < 0L) {
+      parts[[i]] <- copy_vector(w) - off
+    } else {
+      parts[[i]] <- merge_rangediff(c(1L, n), w, revx = TRUE, revy = TRUE) - off
     }
   }
   unlist(parts, use.names = FALSE)
@@ -2769,7 +2768,7 @@ extract_bitwhich_negative <- function(x, i, nx, min_i) {
     if (length(i) == 0L)
       return(as.logical(x))
   }
-  if (!intisasc(i, "none"))
+  if (!intisasc(i, na.method = "none"))
     i <- sort.int(i, method = "radix")
   excl <- merge_unique(i)
   out_len <- nx - length(excl)
