@@ -123,6 +123,7 @@
 #'
 #' @export
 getsetattr <- function(x, which, value) {
+  check_attr_name(which)
   ret <- copy_vector(attr(x, which))
   .Call(C_R_bit_set_attr, x, which, value)
   ret
@@ -131,6 +132,7 @@ getsetattr <- function(x, which, value) {
 #' @rdname getsetattr
 #' @export
 setattr <- function(x, which, value) {
+  check_attr_name(which)
   .Call(C_R_bit_set_attr, x, which, value)
   invisible()
 }
@@ -138,11 +140,24 @@ setattr <- function(x, which, value) {
 #' @rdname getsetattr
 #' @export
 setattributes <- function(x, attributes) {
+  if (is.null(attributes))
+    return(invisible())
+  if (!is.list(attributes))
+    stop("'attributes' must be a named list")
+  if (!length(attributes))
+    return(invisible())
   nam <- names(attributes)
+  if (is.null(nam) || anyNA(nam) || !all(nzchar(nam)))
+    stop("'attributes' must be a named list with non-empty, non-NA names")
   for (i in seq_along(attributes)) {
     .Call(C_R_bit_set_attr, x, nam[[i]], attributes[[i]])
   }
   invisible()
+}
+
+check_attr_name <- function(which) {
+  if (!is.character(which) || length(which) != 1L || is.na(which) || !nzchar(which))
+    stop("'which' must be a single non-NA, non-empty character string")
 }
 
 #' Attribute removal

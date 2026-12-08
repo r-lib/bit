@@ -64,6 +64,8 @@
 
 1. `min()`, `max()`, `range()`, and `summary()` on `bitwhich` vectors now respect `range`, #134.
 
+1. `setattr()`, `getsetattr()`, and `setattributes()` now raise clear errors on empty, `NA`, non-character, or unnamed attribute specifications, #129.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
