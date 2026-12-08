@@ -2231,7 +2231,6 @@ SEXP R_bit_set_integer(SEXP b_, SEXP l_, SEXP range_){
   return(b_);
 }
 
-// alters b_ in place: clears unused high bits (>= dn) in the last word (1 <= dn < BITS)
 SEXP R_bit_mask_tail(SEXP b_, SEXP dn_) {
   int n = LENGTH(b_);
   int dn = asInteger(dn_);
