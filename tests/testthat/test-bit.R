@@ -944,7 +944,7 @@ test_that("coercion methods cover bit, bitwhich, which, ri, and error paths", {
   expect_no_warning(b_dbl <- as.bit(dbl))
   expect_identical(
     as.logical(b_dbl),
-    c(FALSE, FALSE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, FALSE)
+    rep(c(FALSE, TRUE, FALSE), c(2L, 8L, 2L))
   )
   expect_identical(as.logical(b_dbl), as.logical(as.bitwhich(dbl)))
   expect_identical(as.bit(double()), bit(0L))
