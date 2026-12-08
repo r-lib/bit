@@ -1593,7 +1593,31 @@ local({
     expect_true(any(bw_neg, range = c(1L, n_big)))
     expect_false(any(bw_neg, range = c(5L, 5L)))
 
-    expect_error(sum(bw_pos, range = c(5L, 1L)), "rx[1] must be <= rx[2]", fixed = TRUE)
-    expect_error(sum(bw_neg, range = c(NA_integer_, 5L)), "rx must not contain NA", fixed = TRUE)
+    expect_error(sum(bitwhich(0L), range = c(1L, 1L)), "illegal range", fixed = TRUE)
+    w_na <- as.which(c(2L, 5L))
+    expect_identical(getS3method("sum", "which")(w_na, range = c(1L, 100L)), 2L)
+    expect_error(
+      getS3method("sum", "which")(w_na, range = c(5L, 1L)),
+      "illegal range",
+      fixed = TRUE
+    )
   })
+
+  patrick::with_parameters_test_that(
+    "bitwhich summaries reject illegal range:",
+    {
+      fun <- match.fun(fn)
+      bw <- as.bitwhich(bw_patterns[[pat]])
+      expect_error(fun(bw, range = c(0L, 5L)), "illegal range", fixed = TRUE)
+      expect_error(fun(bw, range = c(1L, 11L)), "illegal range", fixed = TRUE)
+      expect_error(fun(bw, range = c(5L, 1L)), "illegal range", fixed = TRUE)
+      expect_error(fun(bw, range = c(NA_integer_, 5L)), "illegal range", fixed = TRUE)
+      expect_error(fun(bw, range = c(1L, NA_integer_)), "illegal range", fixed = TRUE)
+    },
+    .cases = expand.grid(
+      fn = c("all", "any", "sum", "min", "max", "range", "summary"),
+      pat = names(bw_patterns),
+      stringsAsFactors = FALSE
+    )
+  )
 })

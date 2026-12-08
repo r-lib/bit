@@ -30,6 +30,7 @@ SEXP R_merge_rangenotin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_);
 SEXP R_merge_rangesect(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_);
 // Counts elements of y_ in the inclusive range rangex_.
 // Preconditions assumed to be handled by the caller:
+//   - rangex_ is a non-NA INTSXP of length >= 2 with rangex_[0] <= rangex_[1].
 //   - y_ is a strictly increasing non-NA INTSXP (reversed/negated when revy_ is TRUE).
 //   - revy_ is a scalar non-NA logical.
 SEXP R_merge_rangesum(SEXP rangex_, SEXP y_, SEXP revy_);

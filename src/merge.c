@@ -1078,7 +1078,7 @@ SEXP R_merge_rangesect(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
 }
 
 SEXP R_merge_rangesum(SEXP rangex_, SEXP y_, SEXP revy_) {
-  const int *rx = validate_range(rangex_);
+  const int *rx = INTEGER_RO(rangex_);
   const int *y = INTEGER_RO(y_);
   int ny = LENGTH(y_);
   bool revy = asLogical(revy_);
