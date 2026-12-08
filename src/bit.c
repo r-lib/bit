@@ -2224,9 +2224,8 @@ SEXP R_bit_set_logical(SEXP b_, SEXP l_, SEXP range_){
   return(b_);
 }
 
-// alters b_ in place only when unshared
+// alters b_
 SEXP R_bit_set_integer(SEXP b_, SEXP l_, SEXP range_){
-  PROTECT(b_ = bit_maybe_duplicate(b_));
   bitint *b = (bitint*) INTEGER(b_);
   const int *l = INTEGER_RO(l_);
   const int *range = INTEGER_RO(range_);
@@ -2235,7 +2234,6 @@ SEXP R_bit_set_integer(SEXP b_, SEXP l_, SEXP range_){
     bit_set_one(b, l[0], range[0], range[1]);
   else 
     bit_set(b, l, range[0], range[1]);
-  UNPROTECT(1);
   return(b_);
 }
 

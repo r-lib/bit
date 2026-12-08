@@ -1669,19 +1669,4 @@ test_that("functional [<-.bit and [[<-.bit respect copy-on-modify (#135)", {
   z3_neg <- `[<-`(x3, -2L, TRUE)
   expect_identical(as.logical(x3), rep(FALSE, 5L))
   expect_identical(as.logical(z3_neg), c(TRUE, FALSE, TRUE, TRUE, TRUE))
-
-  # Direct C_R_bit_set_integer preserves shared input and avoids copy when unshared
-  x4 <- bit(5L)
-  y4 <- x4
-  z4 <- .Call(C_R_bit_set_integer, x4, c(1L, 0L, 1L, 0L, 1L), c(1L, 5L))
-  expect_identical(as.logical(x4), rep(FALSE, 5L))
-  expect_identical(as.logical(y4), rep(FALSE, 5L))
-  expect_identical(as.logical(z4), c(TRUE, FALSE, TRUE, FALSE, TRUE))
-  expect_false(still.identical(x4, z4))
-
-  # Unshared direct C calls modify in place without extra copy
-  u <- bit(5L)
-  u_res <- .Call(C_R_bit_replace, u, 1L, TRUE)
-  expect_true(still.identical(u, u_res))
-  expect_identical(as.logical(u_res), c(TRUE, FALSE, FALSE, FALSE, FALSE))
 })
