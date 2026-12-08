@@ -742,7 +742,7 @@ SEXP R_merge_union(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
         n = revy ? merge_union_unique_impl(x, nx, y, ny, ret, false, true)
                  : merge_union_unique_impl(x, nx, y, ny, ret, false, false);
       }
-    } else if (strcmp(method, "exact") == 0) {
+    } else { // "exact"
       if (revx) {
         n = revy ? merge_union_exact_impl(x, nx, y, ny, ret, true, true)
                  : merge_union_exact_impl(x, nx, y, ny, ret, true, false);
@@ -750,8 +750,6 @@ SEXP R_merge_union(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
         n = revy ? merge_union_exact_impl(x, nx, y, ny, ret, false, true)
                  : merge_union_exact_impl(x, nx, y, ny, ret, false, false);
       }
-    } else {
-      error("illegal method"); // # nocov
     }
     if (n < nx + ny) {
       ret_ = Rf_lengthgets(ret_, n); // no REPROTECT needed as long as we leave function immediately
@@ -780,7 +778,7 @@ SEXP R_merge_setdiff(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
       n = revy ? merge_setdiff_unique_impl(x, nx, y, ny, ret, false, true)
                : merge_setdiff_unique_impl(x, nx, y, ny, ret, false, false);
     }
-  } else if (strcmp(method, "exact") == 0) {
+  } else { // "exact"
     if (revx) {
       n = revy ? merge_setdiff_exact_impl(x, nx, y, ny, ret, true, true)
                : merge_setdiff_exact_impl(x, nx, y, ny, ret, true, false);
@@ -788,8 +786,6 @@ SEXP R_merge_setdiff(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
       n = revy ? merge_setdiff_exact_impl(x, nx, y, ny, ret, false, true)
                : merge_setdiff_exact_impl(x, nx, y, ny, ret, false, false);
     }
-  } else {
-    error("illegal method"); // # nocov
   }
   if (n < nx) {
     ret_ = Rf_lengthgets(ret_, n); // no REPROTECT needed as long as we leave function immediately
@@ -815,7 +811,7 @@ SEXP R_merge_setequal(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
       res = revy ? merge_setequal_unique_impl(x, nx, y, ny, false, true)
                  : merge_setequal_unique_impl(x, nx, y, ny, false, false);
     }
-  } else if (strcmp(method, "exact") == 0) {
+  } else { // "exact"
     if (revx) {
       res = revy ? merge_setequal_exact_impl(x, nx, y, ny, true, true)
                  : merge_setequal_exact_impl(x, nx, y, ny, true, false);
@@ -823,8 +819,6 @@ SEXP R_merge_setequal(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
       res = revy ? merge_setequal_exact_impl(x, nx, y, ny, false, true)
                  : merge_setequal_exact_impl(x, nx, y, ny, false, false);
     }
-  } else {
-    error("illegal method"); // # nocov
   }
   return ScalarLogical(res);
 }
@@ -850,7 +844,7 @@ SEXP R_merge_intersect(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
       n = revy ? merge_intersect_unique_impl(x, nx, y, ny, ret, false, true)
                : merge_intersect_unique_impl(x, nx, y, ny, ret, false, false);
     }
-  } else if (strcmp(method, "exact") == 0) {
+  } else { // "exact"
     if (revx) {
       n = revy ? merge_intersect_exact_impl(x, nx, y, ny, ret, true, true)
                : merge_intersect_exact_impl(x, nx, y, ny, ret, true, false);
@@ -858,8 +852,6 @@ SEXP R_merge_intersect(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
       n = revy ? merge_intersect_exact_impl(x, nx, y, ny, ret, false, true)
                : merge_intersect_exact_impl(x, nx, y, ny, ret, false, false);
     }
-  } else {
-    error("illegal method"); // # nocov
   }
   if (n < nmin) {
     ret_ = Rf_lengthgets(ret_, n); // no REPROTECT needed as long as we leave function immediately
@@ -887,7 +879,7 @@ SEXP R_merge_symdiff(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
       n = revy ? merge_symdiff_unique_impl(x, nx, y, ny, ret, false, true)
                : merge_symdiff_unique_impl(x, nx, y, ny, ret, false, false);
     }
-  } else if (strcmp(method, "exact") == 0) {
+  } else { // "exact"
     if (revx) {
       n = revy ? merge_symdiff_exact_impl(x, nx, y, ny, ret, true, true)
                : merge_symdiff_exact_impl(x, nx, y, ny, ret, true, false);
@@ -895,8 +887,6 @@ SEXP R_merge_symdiff(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
       n = revy ? merge_symdiff_exact_impl(x, nx, y, ny, ret, false, true)
                : merge_symdiff_exact_impl(x, nx, y, ny, ret, false, false);
     }
-  } else {
-    error("illegal method"); // # nocov
   }
   if (n < nx + ny) {
     ret_ = Rf_lengthgets(ret_, n); // no REPROTECT needed as long as we leave function immediately
