@@ -393,7 +393,7 @@ vecseq <- function(x, y=NULL, concat=TRUE, eval=TRUE) {
       nx <- length(x)
       ny <- length(y)
       if (nx == 0L || ny == 0L)
-        return(integer(0L))
+        return(integer())
       if (nx < ny)
         x <- rep_len(x, ny)
       if (ny < nx)
