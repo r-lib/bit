@@ -2036,46 +2036,6 @@ summary.bitwhich <- function(object, range=NULL, ...) {
   c(`FALSE`=n - p, `TRUE`=p, Min.=r[1L], Max.=r[2L])
 }
 
-which_check_range <- function(x, range) {
-  range <- as.integer(range[1:2])
-  n <- attr(x, "maxindex")
-  if (range[1L] < 1L || (!is.na(n) && range[2L] > n))
-    stop("illegal range")
-  range
-}
-
-which_range_bounds <- function(x, lo, hi) {
-  x <- unclass(x)
-  n <- length(x)
-  if (n == 0L || lo > hi || x[n] < lo || x[1L] > hi)
-    return(c(0L, -1L))
-  if (x[1L] >= lo) {
-    i1 <- 1L
-  } else {
-    l <- 1L
-    r <- n
-    while (l < r) {
-      m <- l + (r - l) %/% 2L
-      if (x[m] < lo) l <- m + 1L else r <- m
-    }
-    i1 <- l
-  }
-  if (x[i1] > hi)
-    return(c(0L, -1L))
-  if (x[n] <= hi) {
-    i2 <- n
-  } else {
-    l <- i1
-    r <- n
-    while (l < r) {
-      m <- l + (r - l + 1L) %/% 2L
-      if (x[m] <= hi) l <- m else r <- m - 1L
-    }
-    i2 <- l
-  }
-  c(i1, i2)
-}
-
 #' @rdname Summaries
 #' @export
 all.which <- function(x, range=NULL, ...) {
@@ -2107,31 +2067,23 @@ sum.which <- function(x, range=NULL, ...) {
 #' @rdname Summaries
 #' @export
 min.which <- function(x, range=NULL, ...) {
-  if (is.null(range))
-    return(merge_first(x))
-  range <- which_check_range(x, range)
-  b <- which_range_bounds(x, range[1L], range[2L])
-  if (b[1L] > 0L) unclass(x)[b[1L]] else NA_integer_
+  if (is.null(range)) return(merge_first(x))
+  range <- bit_range(range, attr(x, "maxindex"))
+  merge_firstin(range, x)
 }
 
 #' @rdname Summaries
 #' @export
 max.which <- function(x, range=NULL, ...) {
-  if (is.null(range))
-    return(merge_last(x))
-  range <- which_check_range(x, range)
-  b <- which_range_bounds(x, range[1L], range[2L])
-  if (b[1L] > 0L) unclass(x)[b[2L]] else NA_integer_
+  if (is.null(range)) return(merge_last(x))
+  range <- bit_range(range, attr(x, "maxindex"))
+  merge_lastin(range, x)
 }
 
 #' @rdname Summaries
 #' @export
 range.which <- function(x, range=NULL, ...) {
-  if (is.null(range))
-    return(c(merge_first(x), merge_last(x)))
-  range <- which_check_range(x, range)
-  b <- which_range_bounds(x, range[1L], range[2L])
-  if (b[1L] > 0L) unclass(x)[b] else c(NA_integer_, NA_integer_)
+  c(min(x, range=range, ...), max(x, range=range, ...))
 }
 
 #' @rdname Summaries
@@ -2139,16 +2091,13 @@ range.which <- function(x, range=NULL, ...) {
 summary.which <- function(object, range=NULL, ...) {
   if (is.null(range)) {
     n <- as.integer(attr(object, "maxindex"))
-    s <- length(object)
-    r <- c(merge_first(object), merge_last(object))
-    return(c(`FALSE` = n - s, `TRUE` = s, Min. = r[1L], Max. = r[2L]))
+  } else {
+    range <- bit_range(range, attr(object, "maxindex"))
+    n <- range[2L] - range[1L] + 1L
   }
-  range <- which_check_range(object, range)
-  b <- which_range_bounds(object, range[1L], range[2L])
-  s <- b[2L] - b[1L] + 1L
-  r <- if (b[1L] > 0L) unclass(object)[b] else c(NA_integer_, NA_integer_)
-  n_rng <- if (range[1L] <= range[2L]) range[2L] - range[1L] + 1L else 0L
-  c(`FALSE` = n_rng - s, `TRUE` = s, Min. = r[1L], Max. = r[2L])
+  p <- sum(object, range=range)
+  r <- range(object, range=range)
+  c(`FALSE`=n - p, `TRUE`=p, Min.=r[1L], Max.=r[2L])
 }
 
 #' @rdname Summaries

@@ -1146,23 +1146,29 @@ patrick::with_parameters_test_that(
   )
 )
 
-test_that("which summaries handle empty, illegal, and huge sparse ranges", {
-  l <- c(FALSE, TRUE, FALSE, FALSE, TRUE, TRUE, FALSE, TRUE, FALSE, FALSE)
-  w <- as.which(l)
+patrick::with_parameters_test_that(
+  "which summaries reject illegal range:",
+  {
+    w <- as.which(c(FALSE, TRUE, FALSE, FALSE, TRUE, TRUE, FALSE, TRUE, FALSE, FALSE))
+    fun <- match.fun(fn)
+    expect_error(fun(w, range = c(0L, 5L)), "illegal range", fixed = TRUE)
+    expect_error(fun(w, range = c(1L, 11L)), "illegal range", fixed = TRUE)
+    expect_error(fun(w, range = c(4L, 3L)), "illegal range", fixed = TRUE)
+    expect_error(fun(w, range = c(NA_integer_, 5L)), "illegal range", fixed = TRUE)
+    expect_error(fun(w, range = c(1L, NA_integer_)), "illegal range", fixed = TRUE)
+  },
+  fn = c("all", "any", "sum", "min", "max", "range", "summary")
+)
 
-  # Empty range (lo > hi) and illegal ranges
-  expect_true(all(w, range = c(4L, 3L)))
-  expect_false(any(w, range = c(4L, 3L)))
-  expect_identical(sum(w, range = c(4L, 3L)), 0L)
-  expect_identical(min(w, range = c(4L, 3L)), NA_integer_)
-  expect_identical(max(w, range = c(4L, 3L)), NA_integer_)
-  expect_identical(range(w, range = c(4L, 3L)), c(NA_integer_, NA_integer_))
+test_that("which summaries handle NA maxindex and huge sparse ranges", {
+  w_na <- as.which(c(2L, 5L))
+  expect_identical(sum(w_na, range = c(1L, 100L)), 2L)
+  expect_identical(range(w_na, range = c(1L, 100L)), c(2L, 5L))
   expect_identical(
-    summary(w, range = c(4L, 3L)),
-    c(`FALSE` = 0L, `TRUE` = 0L, Min. = NA_integer_, Max. = NA_integer_)
+    summary(w_na),
+    c(`FALSE` = NA_integer_, `TRUE` = 2L, Min. = 2L, Max. = 5L)
   )
-  expect_error(sum(w, range = c(0L, 5L)), "illegal range", fixed = TRUE)
-  expect_error(sum(w, range = c(1L, 11L)), "illegal range", fixed = TRUE)
+  expect_error(sum(w_na, range = c(5L, 2L)), "illegal range", fixed = TRUE)
 
   # Very large sparse maxindex works without materializing dense bit(1e8)
   w_huge <- as.which(c(5L, 100L, 50000000L), maxindex = 100000000L)
