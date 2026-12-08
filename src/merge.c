@@ -789,7 +789,7 @@ SEXP R_merge_setdiff(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
                : merge_setdiff_exact_impl(x, nx, y, ny, ret, false, false);
     }
   } else {
-    error("illegal method");
+    error("illegal method"); // # nocov
   }
   if (n < nx) {
     ret_ = Rf_lengthgets(ret_, n); // no REPROTECT needed as long as we leave function immediately
@@ -824,7 +824,7 @@ SEXP R_merge_setequal(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
                  : merge_setequal_exact_impl(x, nx, y, ny, false, false);
     }
   } else {
-    error("illegal method");
+    error("illegal method"); // # nocov
   }
   return ScalarLogical(res);
 }
@@ -859,7 +859,7 @@ SEXP R_merge_intersect(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
                : merge_intersect_exact_impl(x, nx, y, ny, ret, false, false);
     }
   } else {
-    error("illegal method");
+    error("illegal method"); // # nocov
   }
   if (n < nmin) {
     ret_ = Rf_lengthgets(ret_, n); // no REPROTECT needed as long as we leave function immediately
@@ -896,7 +896,7 @@ SEXP R_merge_symdiff(SEXP x_, SEXP y_, SEXP revx_, SEXP revy_, SEXP method_) {
                : merge_symdiff_exact_impl(x, nx, y, ny, ret, false, false);
     }
   } else {
-    error("illegal method");
+    error("illegal method"); // # nocov
   }
   if (n < nx + ny) {
     ret_ = Rf_lengthgets(ret_, n); // no REPROTECT needed as long as we leave function immediately
