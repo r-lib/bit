@@ -1577,12 +1577,12 @@ test_that("[.bit validates logical NA and non-scalar logical subscripts (#123)",
   w <- as.bitwhich(b)
 
   # Consistent with [.bitwhich and Extract docs: only scalar TRUE/FALSE or length-0 allowed
-  expect_error(b[NA], "only scalar TRUE or FALSE allowed")
-  expect_error(w[NA], "only scalar TRUE or FALSE allowed")
-  expect_error(b[c(FALSE, FALSE)], "only scalar TRUE or FALSE allowed")
-  expect_error(w[c(FALSE, FALSE)], "only scalar TRUE or FALSE allowed")
-  expect_error(b[c(FALSE, NA)], "only scalar TRUE or FALSE allowed")
-  expect_error(b[c(TRUE, TRUE)], "only scalar TRUE or FALSE allowed")
+  expect_error(b[NA], "only scalar TRUE or FALSE allowed", fixed = TRUE)
+  expect_error(w[NA], "only scalar TRUE or FALSE allowed", fixed = TRUE)
+  expect_error(b[c(FALSE, FALSE)], "only scalar TRUE or FALSE allowed", fixed = TRUE)
+  expect_error(w[c(FALSE, FALSE)], "only scalar TRUE or FALSE allowed", fixed = TRUE)
+  expect_error(b[c(FALSE, NA)], "only scalar TRUE or FALSE allowed", fixed = TRUE)
+  expect_error(b[c(TRUE, TRUE)], "only scalar TRUE or FALSE allowed", fixed = TRUE)
 
   # Valid scalar logical and empty subscripts still work cleanly
   expect_identical(unattr(b[TRUE]), as.logical(b))
