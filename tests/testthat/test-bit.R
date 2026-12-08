@@ -1525,3 +1525,80 @@ test_that("length<-.bit clears sign bit and avoids INT_MAX overflow (#126)", {
   length(b) <- .Machine$integer.max
   expect_false(b[[.Machine$integer.max]])
 })
+
+test_that("word-level memset handles 0-length bit vectors", {
+  b0 <- bit(0L)
+  b0[] <- TRUE
+  expect_identical(as.logical(b0), logical())
+  b0[] <- FALSE
+  expect_identical(as.logical(b0), logical())
+})
+
+patrick::with_parameters_test_that(
+  "word-level memset in bit_set_one handles range edge cases:",
+  {
+    l <- rep(FALSE, 128L)
+    b <- bit(128L)
+    b[ri(rng[1L], rng[2L], 128L)] <- TRUE
+    l[rng[1L]:rng[2L]] <- TRUE
+    expect_identical(as.logical(b), l)
+
+    b[ri(rng[1L], rng[2L], 128L)] <- FALSE
+    l[rng[1L]:rng[2L]] <- FALSE
+    expect_identical(as.logical(b), l)
+
+    b[] <- TRUE
+    l[] <- TRUE
+    b[ri(rng[1L], rng[2L], 128L)] <- NA
+    l[rng[1L]:rng[2L]] <- FALSE
+    expect_identical(as.logical(b), l)
+  },
+  .cases = patrick::cases(
+    r1_1 = list(rng = c(1L, 1L)),
+    r32_32 = list(rng = c(32L, 32L)),
+    r5_20 = list(rng = c(5L, 20L)),
+    r1_32 = list(rng = c(1L, 32L)),
+    r33_64 = list(rng = c(33L, 64L)),
+    r1_64 = list(rng = c(1L, 64L)),
+    r30_35 = list(rng = c(30L, 35L)),
+    r32_65 = list(rng = c(32L, 65L)),
+    r1_96 = list(rng = c(1L, 96L)),
+    r5_120 = list(rng = c(5L, 120L)),
+    r1_128 = list(rng = c(1L, 128L))
+  )
+)
+
+patrick::with_parameters_test_that(
+  "word-level memset in bit_replace_but_sorted_one handles edge cases:",
+  {
+    idx <- switch(
+      idx_kind,
+      neg1 = -1L,
+      neg2_1 = c(-2L, -1L),
+      neg1_35 = c(-1L, -35L),
+      neg_n = -n,
+      neg_n_1 = -(n - 1L)
+    )
+    idx_valid <- idx[abs(idx) <= n]
+    l <- rep(FALSE, n)
+    b <- bit(n)
+    b[idx_valid] <- TRUE
+    l[idx_valid] <- TRUE
+    expect_identical(as.logical(b), l)
+
+    b[idx_valid] <- FALSE
+    l[idx_valid] <- FALSE
+    expect_identical(as.logical(b), l)
+
+    b[] <- TRUE
+    l[] <- TRUE
+    b[idx_valid] <- NA
+    l[idx_valid] <- FALSE
+    expect_identical(as.logical(b), l)
+  },
+  .cases = expand.grid(
+    n = c(32L, 40L, 64L, 96L, 100L),
+    idx_kind = c("neg1", "neg2_1", "neg1_35", "neg_n", "neg_n_1"),
+    stringsAsFactors = FALSE
+  )
+)
