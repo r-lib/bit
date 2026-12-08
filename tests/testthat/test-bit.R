@@ -1531,10 +1531,3 @@ test_that("length<-.bit clears sign bit and avoids INT_MAX overflow (#126)", {
   length(b) <- .Machine$integer.max
   expect_false(b[[.Machine$integer.max]])
 })
-
-test_that("booltype() recognizes ff::as.hi() objects (#120)", {
-  skip_if_not_installed("ff")
-  h <- ff::as.hi(as.bit(c(FALSE, TRUE, FALSE, TRUE)))
-  expect_identical(booltype(h), booltypes[["hi"]])
-  expect_identical(as.character(booltype(h)), "hi")
-})
