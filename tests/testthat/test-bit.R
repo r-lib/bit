@@ -1706,7 +1706,7 @@ test_that("[<-.bitwhich updates maxindex, ignores OOB neg indices, and validates
   expect_length(x4, 5L)
 
   x5 <- bitwhich(5L, FALSE)
-  expect_error(x5[-10L] <- logical(0L), "replacement has length zero")
+  expect_error(x5[-10L] <- logical(), "replacement has length zero", fixed = TRUE)
 
   x0 <- bitwhich(0L)
   x0[-10L] <- TRUE
@@ -1715,22 +1715,27 @@ test_that("[<-.bitwhich updates maxindex, ignores OOB neg indices, and validates
   # bitwhich_integer_fixed() bounds and NA checks
   expect_error(
     bitwhich(10L, c(1L, 2L, 50L), poslength = 3L),
-    "index value outside 1..maxindex"
+    "index value outside 1..maxindex",
+    fixed = TRUE
   )
   expect_error(
     bitwhich(10L, c(-50L, -2L), poslength = 8L),
-    "index value outside -maxindex..-1"
+    "index value outside -maxindex..-1",
+    fixed = TRUE
   )
   expect_error(
     bitwhich(10L, c(1L, NA_integer_), poslength = 2L),
-    "NA positions not allowed"
+    "NA positions not allowed",
+    fixed = TRUE
   )
   expect_error(
     bitwhich(10L, c(0L, 2L), poslength = 2L),
-    "index value outside 1..maxindex"
+    "index value outside 1..maxindex",
+    fixed = TRUE
   )
   expect_error(
     bitwhich(10L, c(-2L, 1L), poslength = 8L),
-    "index value outside -maxindex..-1"
+    "index value outside -maxindex..-1",
+    fixed = TRUE
   )
 })
