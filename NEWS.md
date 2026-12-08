@@ -80,6 +80,8 @@
 
 1. Extracting indices from `bit` vectors (including `as.which()`, `as.bitwhich()`, `bit_sort()`, `bit_sort_unique()`, `bit_rangediff()`, and `ff::as.hi()`) is substantially faster, especially on sparse vectors.
 
+1. `bit_sort_unique()` and `bit_rangediff()` are faster and reduce peak memory allocation on dense inputs.
+
 # bit 4.6.0
 
 ## BUG FIXES
