@@ -1077,16 +1077,13 @@ SEXP R_merge_rangesect(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
               : merge_rangesect_sexp(lo, hi, y, ny, false);
 }
 
-SEXP R_merge_rangesum(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
+SEXP R_merge_rangesum(SEXP rangex_, SEXP y_, SEXP revy_) {
   const int *rx = validate_range(rangex_);
   const int *y = INTEGER_RO(y_);
   int ny = LENGTH(y_);
-  bool revx = asLogical(revx_);
   bool revy = asLogical(revy_);
-  int lo = revx ? -rx[1] : rx[0];
-  int hi = revx ? -rx[0] : rx[1];
-  int n = revy ? merge_rangesum_impl(lo, hi, y, ny, true)
-               : merge_rangesum_impl(lo, hi, y, ny, false);
+  int n = revy ? merge_rangesum_impl(rx[0], rx[1], y, ny, true)
+               : merge_rangesum_impl(rx[0], rx[1], y, ny, false);
   return ScalarInteger(n);
 }
 
