@@ -1939,9 +1939,9 @@ all.bitwhich <- function(x, range=NULL, ...) {
     else
       FALSE
   } else if (y < 0) {
-    .Call(C_R_merge_rangesum, range, x, FALSE, TRUE) == 0L
+    .Call(C_R_merge_rangesum, range, x, TRUE) == 0L
   } else {
-    .Call(C_R_merge_rangesum, range, x, FALSE, FALSE) ==
+    .Call(C_R_merge_rangesum, range, x, FALSE) ==
       (as.double(range[[2L]]) - as.double(range[[1L]]) + 1)
   }
 }
@@ -1958,10 +1958,10 @@ any.bitwhich <- function(x, range=NULL, ...) {
     else
       FALSE
   } else if (y < 0) {
-    .Call(C_R_merge_rangesum, range, x, FALSE, TRUE) <
+    .Call(C_R_merge_rangesum, range, x, TRUE) <
       (as.double(range[[2L]]) - as.double(range[[1L]]) + 1)
   } else {
-    .Call(C_R_merge_rangesum, range, x, FALSE, FALSE) > 0L
+    .Call(C_R_merge_rangesum, range, x, FALSE) > 0L
   }
 }
 
@@ -1981,9 +1981,9 @@ sum.bitwhich <- function(x, range=NULL, ...) {
     else
       0L
   } else if (y < 0) {
-    (range[[2L]] - range[[1L]] + 1L) - .Call(C_R_merge_rangesum, range, x, FALSE, TRUE)
+    (range[[2L]] - range[[1L]] + 1L) - .Call(C_R_merge_rangesum, range, x, TRUE)
   } else {
-    .Call(C_R_merge_rangesum, range, x, FALSE, FALSE)
+    .Call(C_R_merge_rangesum, range, x, FALSE)
   }
 }
 
@@ -2048,7 +2048,7 @@ summary.bitwhich <- function(object, range=NULL, ...) {
 all.which <- function(x, range=NULL, ...) {
   if (is.null(range)) return(length(x) == attr(x, "maxindex"))
   range <- as_merge_range(range)
-  .Call(C_R_merge_rangesum, range, x, FALSE, FALSE) ==
+  .Call(C_R_merge_rangesum, range, x, FALSE) ==
     (as.double(range[[2L]]) - as.double(range[[1L]]) + 1)
 }
 
@@ -2057,7 +2057,7 @@ all.which <- function(x, range=NULL, ...) {
 any.which <- function(x, range=NULL, ...) {
   if (is.null(range)) return(length(x) > 0L)
   range <- as_merge_range(range)
-  .Call(C_R_merge_rangesum, range, x, FALSE, FALSE) > 0L
+  .Call(C_R_merge_rangesum, range, x, FALSE) > 0L
 }
 
 #' @rdname Summaries
@@ -2067,12 +2067,9 @@ anyNA.which <- function(x, recursive = FALSE) FALSE
 #' @rdname Summaries
 #' @export
 sum.which <- function(x, range=NULL, ...) {
-  if (is.null(range)) {
-    length(x)
-  } else {
-    range <- as_merge_range(range)
-    .Call(C_R_merge_rangesum, range, x, FALSE, FALSE)
-  }
+  if (is.null(range)) return(length(x))
+  range <- as_merge_range(range)
+  .Call(C_R_merge_rangesum, range, x, FALSE)
 }
 
 #' @rdname Summaries
