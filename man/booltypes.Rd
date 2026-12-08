@@ -10,7 +10,7 @@ booltypes
 The \code{\link[base:ordered]{base::ordered()}} factor \code{booltypes} ranks the boolean types.
 }
 \details{
-There are currently six boolean types, \code{booltypes} is an \code{\link[base:ordered]{base::ordered()}} vector with the
+There are currently seven boolean types, \code{booltypes} is an \code{\link[base:ordered]{base::ordered()}} vector with the
 following ordinal \code{\link[=levels]{levels()}}:
 \itemize{
 \item nobool: non-boolean type
@@ -18,6 +18,7 @@ following ordinal \code{\link[=levels]{levels()}}:
 \item \code{\link[=bit]{bit()}}: for representing dense boolean data
 \item \code{\link[=bitwhich]{bitwhich()}}: for representing sparse (skewed) boolean data
 \item \code{\link[=as.which]{which}}: for representing sparse boolean data with few \code{TRUE}
+\item \code{\link[ff:hi]{hi}}: hybrid-indexing, implemented in package \code{\link[ff:ff]{ff}}
 \item \code{\link[=ri]{ri()}}: range-indexing, for representing sparse boolean data with a single range of
 \code{TRUE}
 }
@@ -25,8 +26,7 @@ following ordinal \code{\link[=levels]{levels()}}:
 \code{booltypes} has a \code{\link[=names]{names()}} attribute such that elements can be selected by name.
 }
 \note{
-do not rely on the internal integer codes of these levels, we might add-in
-\code{\link[ff:hi]{hi}} later
+do not rely on the internal integer codes of these levels
 }
 \seealso{
 \code{\link[=booltype]{booltype()}}, \code{\link[=is.booltype]{is.booltype()}}, \code{\link[=as.booltype]{as.booltype()}}
