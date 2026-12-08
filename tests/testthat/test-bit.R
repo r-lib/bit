@@ -1500,7 +1500,6 @@ test_that("length<-.bit clears sign bit and avoids INT_MAX overflow (#126)", {
 
   skip_on_cran()
   skip_if(.Machine$sizeof.pointer < 8L)
-  withr::defer(gc())
   b <- bit(.Machine$integer.max)
   b[.Machine$integer.max - 1L] <- TRUE
   b[.Machine$integer.max] <- TRUE
@@ -1509,5 +1508,4 @@ test_that("length<-.bit clears sign bit and avoids INT_MAX overflow (#126)", {
   expect_true(b[[.Machine$integer.max - 1L]])
   length(b) <- .Machine$integer.max
   expect_false(b[[.Machine$integer.max]])
-  rm(b)
 })
