@@ -836,10 +836,70 @@ c.bit <- function(...) {
 #' @rdname c.booltype
 #' @export
 c.bitwhich <- function(...) {
-  if (...length() == 1L)
-    ...elt(1L)
-  else
-    as.bitwhich(do.call("c", lapply(list(...), as.bit)))
+  n_args <- ...length()
+  if (n_args == 0L)
+    return(bitwhich(0L))
+  if (n_args == 1L)
+    return(as.bitwhich(...elt(1L)))
+
+  l <- lapply(list(...), as.bitwhich)
+  lens <- lengths(l)
+  total_len_dbl <- sum(as.double(lens))
+  if (total_len_dbl > .Machine$integer.max)
+    stop("concatenated bitwhich length exceeds integer max")
+  total_len <- as.integer(total_len_dbl)
+  if (total_len == 0L)
+    return(bitwhich(0L))
+
+  pos_counts <- vapply(l, attr, integer(1L), "poslength", exact = TRUE)
+  total_pos <- sum(pos_counts)
+  if (total_pos == 0L)
+    return(bitwhich(total_len, FALSE, poslength = 0L))
+  if (total_pos == total_len)
+    return(bitwhich(total_len, TRUE, poslength = total_len))
+
+  offsets <- c(0L, cumsum(lens)[-length(lens)])
+  idx <- c_bitwhich_indices(l, lens, pos_counts, offsets, positive = total_pos <= total_len %/% 2L)
+  make_bitwhich(idx, total_len, total_pos)
+}
+
+c_bitwhich_indices <- function(l, lens, pos_counts, offsets, positive) {
+  if (positive) {
+    active <- which(lens > 0L & pos_counts > 0L)
+    parts <- vector("list", length(active))
+    for (i in seq_along(active)) {
+      src <- active[i]
+      n <- lens[src]
+      p <- pos_counts[src]
+      off <- offsets[src]
+      w <- l[[src]]
+      if (p == n) {
+        parts[[i]] <- seq.int(off + 1L, off + n)
+      } else if (bitwhich_representation(w) > 0L) {
+        parts[[i]] <- copy_vector(w) + off
+      } else {
+        parts[[i]] <- merge_rangediff(c(1L, n), w, revx = FALSE, revy = TRUE) + off
+      }
+    }
+    return(unlist(parts, use.names = FALSE))
+  }
+  active <- rev(which(lens > 0L & pos_counts < lens))
+  parts <- vector("list", length(active))
+  for (i in seq_along(active)) {
+    src <- active[i]
+    n <- lens[src]
+    p <- pos_counts[src]
+    off <- offsets[src]
+    w <- l[[src]]
+    if (p == 0L) {
+      parts[[i]] <- seq.int(-(off + n), -(off + 1L))
+    } else if (bitwhich_representation(w) < 0L) {
+      parts[[i]] <- copy_vector(w) - off
+    } else {
+      parts[[i]] <- merge_rangediff(c(1L, n), w, revx = TRUE, revy = TRUE) - off
+    }
+  }
+  unlist(parts, use.names = FALSE)
 }
 
 
@@ -938,7 +998,78 @@ rep.bit <- function(x, times = 1L, length.out = NA, ...) {
 #' @rdname rep.booltype
 #' @export
 rep.bitwhich <- function(x, times = 1L, length.out = NA, ...) {
-  as.bitwhich(rep(as.bit(x), times=times, length.out=as.integer(length.out), ...))
+  if (length(times) > 1L)
+    stop("only scalar times supported")
+  if (length(length.out) != 1L)
+    stop("invalid 'length.out' argument")
+  nx <- length(x)
+  if (is.na(length.out)) {
+    times <- as.integer(times)
+    if (length(times) != 1L || is.na(times) || times < 0L)
+      stop("invalid 'times' argument")
+    out_len_dbl <- as.double(nx) * as.double(times)
+    if (out_len_dbl > .Machine$integer.max)
+      stop("replicated bitwhich length exceeds integer max")
+    out_len <- as.integer(out_len_dbl)
+  } else {
+    out_len <- as.integer(length.out)
+    if (is.na(out_len) || out_len < 0L)
+      stop("invalid 'length.out' argument")
+  }
+  if (out_len == 0L)
+    return(bitwhich(0L))
+  if (nx == 0L)
+    return(bitwhich(out_len, FALSE, poslength = 0L))
+
+  rep_x <- bitwhich_representation(x)
+  if (is.logical(rep_x))
+    return(bitwhich(out_len, rep_x))
+
+  rep_bitwhich_indices(x, nx, out_len, rep_x > 0L)
+}
+
+rep_bitwhich_indices <- function(x, nx, out_len, positive) {
+  n_full <- out_len %/% nx
+  rem <- out_len %% nx
+  u <- copy_vector(x)
+  nu <- length(u)
+  if (positive) {
+    u_tail <- if (rem > 0L) u[u <= rem] else integer()
+    out_pos <- n_full * nu + length(u_tail)
+    if (out_pos == 0L)
+      return(bitwhich(out_len, FALSE, poslength = 0L))
+    if (out_pos == out_len)
+      return(bitwhich(out_len, TRUE, poslength = out_len))
+    full_idx <- if (n_full > 0L) {
+      offsets <- (seq_len(n_full) - 1L) * nx
+      rep(u, times = n_full) + rep(offsets, each = nu)
+    } else {
+      integer()
+    }
+    tail_idx <- if (length(u_tail)) u_tail + n_full * nx else integer()
+    idx <- c(full_idx, tail_idx)
+    if (out_pos > out_len %/% 2L)
+      idx <- merge_rangediff(c(1L, out_len), idx, revx = TRUE, revy = TRUE)
+    return(make_bitwhich(idx, out_len, out_pos))
+  }
+  u_tail <- if (rem > 0L) u[u >= -rem] else integer()
+  out_neg <- n_full * nu + length(u_tail)
+  out_pos <- out_len - out_neg
+  if (out_pos == 0L)
+    return(bitwhich(out_len, FALSE, poslength = 0L))
+  if (out_pos == out_len)
+    return(bitwhich(out_len, TRUE, poslength = out_len))
+  tail_idx <- if (length(u_tail)) u_tail - n_full * nx else integer()
+  full_idx <- if (n_full > 0L) {
+    offsets <- rev(seq_len(n_full) - 1L) * nx
+    rep(u, times = n_full) - rep(offsets, each = nu)
+  } else {
+    integer()
+  }
+  idx <- c(tail_idx, full_idx)
+  if (out_pos <= out_len %/% 2L)
+    idx <- merge_rangediff(c(1L, out_len), idx, revx = FALSE, revy = TRUE)
+  make_bitwhich(idx, out_len, out_pos)
 }
 
 #' @describeIn as.bit method to coerce to [bit()] (zero length) from [`NULL`][NULL]
@@ -2600,22 +2731,63 @@ in.bitwhich <- function(x, table, is.unsorted=NULL) {
           }
         }
       } else {
-        i <- range_nanozero(as.integer(i))
-        r <- getsetattr(i, "range_na", NULL)
-        n <- length(i)
-        if (r[3] == n) { # if allNA
-          ret <- rep(NA, n)
-        } else {
-          if (r[1] < 0L && r[2] > 0L)
-            stop("only 0's may be mixed with negative subscripts")
-          ret <- as.bit(x)[i]
-        }
+        ret <- extract_bitwhich_by_index(x, i, nx)
       }
     } else {
       stop("subscript must be integer (or double) or ri or bitwhich or TRUE or FALSE or missing")
     }
   }
   setattr(ret, "vmode", "boolean")
+  ret
+}
+
+extract_bitwhich_by_index <- function(x, i, nx) {
+  i <- range_nanozero(as.integer(i))
+  r <- getsetattr(i, "range_na", NULL)
+  n <- length(i)
+  if (r[3L] == n)
+    return(rep(NA, n))
+  if (r[1L] < 0L) {
+    if (r[2L] > 0L || r[3L] > 0L)
+      stop("only 0's may be mixed with negative subscripts")
+    return(extract_bitwhich_negative(x, i, nx, r[1L]))
+  }
+  if (nx == 0L)
+    return(rep(NA, n))
+  ret <- if (is.logical(x)) rep(copy_vector(x), n) else in.bitwhich(i, x)
+  if (r[3L] > 0L || r[2L] > nx)
+    ret[is.na(i) | i > nx] <- NA
+  ret
+}
+
+extract_bitwhich_negative <- function(x, i, nx, min_i) {
+  if (nx == 0L)
+    return(logical())
+  if (min_i < -nx) {
+    i <- i[i >= -nx]
+    if (length(i) == 0L)
+      return(as.logical(x))
+  }
+  if (!intisasc(i, na.method = "none"))
+    i <- sort.int(i, method = "radix")
+  excl <- merge_unique(i)
+  out_len <- nx - length(excl)
+  if (out_len == 0L)
+    return(logical())
+  if (is.logical(x))
+    return(rep(copy_vector(x), out_len))
+  pos_excl <- merge_rev(excl)
+  if (bitwhich_representation(x) > 0L) {
+    ret <- logical(out_len)
+    keep <- merge_setdiff(x, excl, revy = TRUE, method = "exact")
+    if (length(keep))
+      ret[keep - findInterval(keep, pos_excl)] <- TRUE
+    return(ret)
+  }
+  ret <- rep(TRUE, out_len)
+  keep_false <- merge_setdiff(x, excl, revx = TRUE, revy = TRUE, method = "exact")
+  if (length(keep_false))
+    ret[keep_false - findInterval(keep_false, pos_excl)] <- FALSE
   ret
 }
 
