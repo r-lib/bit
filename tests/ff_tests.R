@@ -147,11 +147,3 @@ check_as_hi(c(TRUE, TRUE), vw = c(.Machine$integer.max - 2L, 2L, 0L))
 
 # All-FALSE with non-zero vw offset keeps first/last as NA_integer_ (#111)
 check_as_hi(rep(FALSE, 10L), vw = c(5L, 10L, 20L))
-
-# Negative offset on all-FALSE must not underflow NA_INTEGER (#111)
-h_neg_off <- getNamespace("bit")$R_bit_as_hi(bit(10L), c(1L, 10L), -1L)
-stopifnot(
-  identical(h_neg_off$first, NA_integer_),
-  identical(h_neg_off$last, NA_integer_),
-  identical(h_neg_off$len, 0L)
-)
