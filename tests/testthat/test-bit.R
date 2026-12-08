@@ -1161,8 +1161,8 @@ test_that("which summaries handle empty, illegal, and huge sparse ranges", {
     summary(w, range = c(4L, 3L)),
     c(`FALSE` = 0L, `TRUE` = 0L, Min. = NA_integer_, Max. = NA_integer_)
   )
-  expect_error(sum(w, range = c(0L, 5L)), "illegal range")
-  expect_error(sum(w, range = c(1L, 11L)), "illegal range")
+  expect_error(sum(w, range = c(0L, 5L)), "illegal range", fixed = TRUE)
+  expect_error(sum(w, range = c(1L, 11L)), "illegal range", fixed = TRUE)
 
   # Very large sparse maxindex works without materializing dense bit(1e8)
   w_huge <- as.which(c(5L, 100L, 50000000L), maxindex = 100000000L)
