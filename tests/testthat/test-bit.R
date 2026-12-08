@@ -1106,35 +1106,51 @@ patrick::with_parameters_test_that(
 )
 
 patrick::with_parameters_test_that(
-  "bitwhich summaries handle range across representations:",
+  "bitwhich summaries handle range across representations (#134):",
   {
     w <- as.bitwhich(l)
-    rng <- c(2L, 4L)
-    sub_l <- l[2:4]
+    b <- as.bit(l)
+    sub_l <- l[rng[1L]:rng[2L]]
     expect_identical(all(w, range = rng), all(sub_l))
     expect_identical(any(w, range = rng), any(sub_l))
     expect_identical(sum(w, range = rng), sum(sub_l))
-    if (is.integer(unclass(w))) {
-      expect_identical(
-        min(w, range = rng),
-        if (any(sub_l)) which(sub_l)[1L] + 1L else NA_integer_
-      )
-      expect_identical(
-        max(w, range = rng),
-        if (any(sub_l)) tail(which(sub_l), 1L) + 1L else NA_integer_
-      )
-    } else {
-      expect_identical(min(w, range = rng), if (all(l)) 1L else NA_integer_)
-      expect_identical(max(w, range = rng), if (all(l)) 5L else NA_integer_)
-    }
+    expect_identical(min(w, range = rng), min(b, range = rng))
+    expect_identical(max(w, range = rng), max(b, range = rng))
+    expect_identical(range(w, range = rng), range(b, range = rng))
+    expect_identical(summary(w, range = rng), summary(b, range = rng))
+    expect_identical(summary(w), summary(b))
+    # Also verify double range and ri() range
+    rng_dbl <- as.double(rng)
+    expect_identical(min(w, range = rng_dbl), min(b, range = rng_dbl))
+    expect_identical(max(w, range = rng_dbl), max(b, range = rng_dbl))
+    expect_identical(range(w, range = rng_dbl), range(b, range = rng_dbl))
+    expect_identical(summary(w, range = rng_dbl), summary(b, range = rng_dbl))
+    rng_ri <- ri(rng[1L], rng[2L], length(l))
+    expect_identical(min(w, range = rng_ri), min(b, range = rng_ri))
+    expect_identical(max(w, range = rng_ri), max(b, range = rng_ri))
+    expect_identical(range(w, range = rng_ri), range(b, range = rng_ri))
+    expect_identical(summary(w, range = rng_ri), summary(b, range = rng_ri))
   },
   .cases = patrick::cases(
-    all_false = list(l = c(FALSE, FALSE, FALSE, FALSE, FALSE)),
-    all_true = list(l = c(TRUE, TRUE, TRUE, TRUE, TRUE)),
-    sparse_pos = list(l = c(FALSE, TRUE, FALSE, FALSE, FALSE)),
-    sparse_neg = list(l = c(TRUE, TRUE, TRUE, FALSE, TRUE))
+    all_false = list(l = rep(FALSE, 5L), rng = c(2L, 4L)),
+    all_true = list(l = rep(TRUE, 5L), rng = c(2L, 4L)),
+    all_true_single = list(l = rep(TRUE, 10L), rng = c(5L, 5L)),
+    sparse_pos_hit = list(l = c(FALSE, TRUE, FALSE, FALSE, FALSE), rng = c(2L, 4L)),
+    sparse_pos_miss = list(l = c(TRUE, FALSE, FALSE, FALSE, TRUE), rng = c(2L, 4L)),
+    sparse_pos_multi = list(l = c(TRUE, FALSE, TRUE, FALSE), rng = c(1L, 2L)),
+    sparse_neg_hit = list(l = c(TRUE, TRUE, TRUE, FALSE, TRUE), rng = c(2L, 4L)),
+    sparse_neg_miss = list(l = c(TRUE, TRUE, FALSE, FALSE, FALSE, TRUE, TRUE), rng = c(3L, 5L))
   )
 )
+
+test_that("bitwhich min/max/range/summary handle empty bitwhich (#134)", {
+  w0 <- bitwhich(0L)
+  b0 <- bit(0L)
+  expect_identical(min(w0), min(b0))
+  expect_identical(max(w0), max(b0))
+  expect_identical(range(w0), range(b0))
+  expect_identical(summary(w0), summary(b0))
+})
 
 patrick::with_parameters_test_that(
   "anyNA.booltype() returns FALSE across booltype inputs:",
