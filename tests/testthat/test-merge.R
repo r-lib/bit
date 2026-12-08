@@ -400,7 +400,8 @@ patrick::with_parameters_test_that(
     x <- c(1L, 1L, 2L)
     y <- c(1L, 2L)
     expect_error(fun(1:2, 1:2, method = "bad"), "should be one of")
-    expect_error(fun(1:2, 1:2, method = character()), "must be of length 1")
+    # 'should be one of' shows up on R 3.6.0, at least
+    expect_error(fun(1:2, 1:2, method = character()), "must be of length 1|should be one of")
     expect_identical(fun(x, y, method = "u"), fun(x, y, method = "unique"))
     expect_identical(fun(x, y, method = "e"), fun(x, y, method = "exact"))
   },
