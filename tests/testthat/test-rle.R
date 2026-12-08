@@ -148,32 +148,38 @@ test_that("rleunpack() handles edge-case rle structures and validates inputs", {
   imax <- .Machine$integer.max
   expect_warning(
     res_pos <- rleunpack(make_pack(imax - 1L, c(1L, 1L), c(3L, 1L))),
-    "NAs produced by integer overflow"
+    "NAs produced by integer overflow",
+    fixed = TRUE
   )
   expect_identical(res_pos, c(imax - 1L, imax, NA_integer_, NA_integer_, NA_integer_))
 
   expect_warning(
     res_neg <- rleunpack(make_pack(-imax + 1L, -1L, 3L)),
-    "NAs produced by integer overflow"
+    "NAs produced by integer overflow",
+    fixed = TRUE
   )
   expect_identical(res_neg, c(-imax + 1L, -imax, NA_integer_, NA_integer_))
 
   # Error validation
   expect_error(
     rleunpack(make_pack(1L, 1L, c(1L, 2L))),
-    "lengths and values must have the same length"
+    "lengths and values must have the same length",
+    fixed = TRUE
   )
   expect_error(
     rleunpack(make_pack(1L, 1L, -1L)),
-    "lengths must be non-negative"
+    "lengths must be non-negative",
+    fixed = TRUE
   )
   expect_error(
     rleunpack(make_pack(1L, 1L, NA_integer_)),
-    "lengths must be non-negative"
+    "lengths must be non-negative",
+    fixed = TRUE
   )
   expect_error(
     rleunpack(make_pack(1L, c(0L, 0L), c(imax, 1L))),
-    "unpacked length exceeds maximum integer vector length"
+    "unpacked length exceeds maximum integer vector length",
+    fixed = TRUE
   )
 })
 
