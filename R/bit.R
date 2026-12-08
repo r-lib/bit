@@ -1982,25 +1982,17 @@ sum.bitwhich <- function(x, range=NULL, ...) {
 min.bitwhich <- function(x, range=NULL, ...) {
   y <- bitwhich_representation(x)
   if (is.logical(y)) {
-    if (length(y) && y) {
-      if (is.null(range)) 1L else as.integer(range[1L])
-    } else {
-      NA_integer_
-    }
-  } else if (is.null(range)) {
-    if (y < 0L) {
-      merge_firstnotin(c(1L, length(x)), x, revy=TRUE)
-    } else {
-      merge_first(x)
-    }
-  } else {
-    range <- as.integer(range[1:2])
-    if (y < 0L) {
-      merge_firstnotin(range, x, revy=TRUE)
-    } else {
-      merge_firstin(range, x)
-    }
+    if (!length(y) || !y)
+      return(NA_integer_)
+    return(as.integer(range[1L] %||% 1L))
   }
+  if (y < 0L) {
+    range <- as.integer(range[1:2] %||% c(1L, length(x)))
+    return(merge_firstnotin(range, x, revy=TRUE))
+  }
+  if (is.null(range))
+    return(merge_first(x))
+  merge_firstin(as.integer(range[1:2]), x)
 }
 
 #' @rdname Summaries
@@ -2008,25 +2000,17 @@ min.bitwhich <- function(x, range=NULL, ...) {
 max.bitwhich <- function(x, range=NULL, ...) {
   y <- bitwhich_representation(x)
   if (is.logical(y)) {
-    if (length(y) && y) {
-      if (is.null(range)) length(x) else as.integer(range[2L])
-    } else {
-      NA_integer_
-    }
-  } else if (is.null(range)) {
-    if (y < 0L) {
-      merge_lastnotin(c(1L, length(x)), x, revy=TRUE)
-    } else {
-      merge_last(x)
-    }
-  } else {
-    range <- as.integer(range[1:2])
-    if (y < 0L) {
-      merge_lastnotin(range, x, revy=TRUE)
-    } else {
-      merge_lastin(range, x)
-    }
+    if (!length(y) || !y)
+      return(NA_integer_)
+    return(as.integer(range[2L] %||% length(x)))
   }
+  if (y < 0L) {
+    range <- as.integer(range[1:2] %||% c(1L, length(x)))
+    return(merge_lastnotin(range, x, revy=TRUE))
+  }
+  if (is.null(range))
+    return(merge_last(x))
+  merge_lastin(as.integer(range[1:2]), x)
 }
 
 #' @rdname Summaries
