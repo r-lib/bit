@@ -2920,24 +2920,14 @@ SEXP R_bit_replace(SEXP b_, SEXP i_, SEXP l_){
   const int *l = LOGICAL_RO(l_);
   int ni = LENGTH(i_);
   int nl = LENGTH(l_);
-  if (ni > 0) {
-    if (i[0] < 0 && i[0] != NA_INTEGER) {
-      if (nl == 1) {
-        bit_replace_but_sorted_one(b, nb, i, ni, l[0]);
-      } else {
-        int n_excl = 0;
-        for (int k = 0; k < ni; k++) {
-          if (i[k] >= -nb && i[k] < 0 && (k == 0 || i[k] != i[k - 1]))
-            n_excl++;
-        }
-        if (nl >= nb - n_excl)
-          bit_replace_but_sorted(b, nb, i, ni, l);
-        else
-          bit_replace_but_sorted_recycle(b, nb, i, ni, l, nl);
-      }
-    } else {
-      if (nl == 1) bit_replace_unsorted_one(b, i, ni, l[0]);
-      else if (nl >= ni) bit_replace_unsorted(b, i, ni, l);
+  if (ni>0){
+    if(i[0]<0 && i[0] != NA_INTEGER){ 
+      if (nl==1) bit_replace_but_sorted_one(b, nb, i, ni, l[0]);
+      else if (nl>=(nb-ni)) bit_replace_but_sorted(b, nb, i, ni, l);
+      else bit_replace_but_sorted_recycle(b, nb, i, ni, l, nl);
+    }else{
+      if (nl==1) bit_replace_unsorted_one(b, i, ni, l[0]);
+      else if (nl>=ni) bit_replace_unsorted(b, i, ni, l);
       else bit_replace_unsorted_recycle(b, i, ni, l, nl);
     }
   }
