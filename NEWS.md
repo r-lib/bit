@@ -64,6 +64,8 @@
 
 1. `min()`, `max()`, `range()`, and `summary()` on `bitwhich` vectors now respect `range`, #134.
 
+1. `rev()` on `bit` vectors returns correct results when the length is a multiple of 32 (`>= 64`) and is substantially faster, #97.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).

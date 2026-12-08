@@ -115,45 +115,34 @@ if (target_j==target_j1){
 
 // { --- bit reversal ---
 
-// copy bits to reverse order
-static void bit_reverse(const bitint *s, bitint *t, int n){
-  int sk;
-  int sj;
-  bitint sw;
-  int nj,tj;
-  int nk,tk;
-  nj=tj=(n-1)/BITS;
-  nk=tk=(n-1)%BITS;
-  bitint tw = t[tj];
-  for (sj=0; sj<nj; sj++){
-    sw = s[sj];
-    for(sk=0; sk<BITS ;sk++,tk--){
-      //Rprintf("main: nj=%d nk=%d ni=%d   sj=%d sk=%d si=%d  tj=%d tk=%d ti=%d\n", nj, nk, (nj*BITS+nk), sj, sk, (sj*BITS+sk), tj, tk, (tj*BITS+tk));
-      // target maintenance at the beginning of the loop seems redundant, 
-      // but guarantees that target word t[--tj] exists
-      if (tk<0){  
-        t[tj] = tw;
-        tw = t[--tj];
-        tk = LASTBIT;
-      }
-      if (sw & bit_mask1(sk))
-        tw |= bit_mask1(tk);
-      else
-        tw &= bit_mask0(tk);
-    }
-  }
-  if (sj==nj){
-    sw = s[sj];
-    for(sk=0; sk <= nk ;sk++,tk--){
-      if (sw & bit_mask1(sk))
-        tw |= bit_mask1(tk);
-      else
-        tw &= bit_mask0(tk);
-    }
-  }
-  t[tj] = tw;
+// 32-bit SWAR (parallel) word bit-reversal
+static inline bitint bit_reverse_word(bitint x) {
+  x = ((x & 0x55555555u) << 1) | ((x >> 1) & 0x55555555u);
+  x = ((x & 0x33333333u) << 2) | ((x >> 2) & 0x33333333u);
+  x = ((x & 0x0F0F0F0Fu) << 4) | ((x >> 4) & 0x0F0F0F0Fu);
+  x = ((x & 0x00FF00FFu) << 8) | ((x >> 8) & 0x00FF00FFu);
+  return (x << 16) | (x >> 16);
 }
 
+// copy bits to reverse order using 32-bit SWAR word-level reversal (assumes n > 0)
+static void bit_reverse(const bitint *s, bitint *t, int n) {
+  int nwords = (n - 1) / BITS + 1;
+  int rem = n % BITS;
+  if (rem == 0) {
+    for (int j = 0; j < nwords; j++) {
+      t[nwords - 1 - j] = bit_reverse_word(s[j]);
+    }
+    return;
+  }
+  int shift = BITS - rem;
+  bitint curr = bit_reverse_word(s[nwords - 1]);
+  for (int j = 0; j < nwords - 1; j++) {
+    bitint next = bit_reverse_word(s[nwords - 2 - j]);
+    t[j] = (curr >> shift) | (next << rem);
+    curr = next;
+  }
+  t[nwords - 1] = curr >> shift;
+}
 
 // } --- bit reversal ---
 
