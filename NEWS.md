@@ -60,6 +60,8 @@
 
 1. `merge_setdiff()`, `merge_symdiff()`, `merge_intersect()`, and `merge_setequal()` now validate and partially match `method=`, as `merge_union()` already did, #128.
 
+1. `length<-` on `bit` vectors near `.Machine$integer.max` avoids integer overflow and properly clears truncated trailing bits, #126.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).

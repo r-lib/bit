@@ -17,6 +17,11 @@ SEXP R_bit_get_integer(SEXP b_, SEXP l_, SEXP range_);
 SEXP R_bit_get_logical(SEXP b_, SEXP l_, SEXP range_);
 SEXP R_bit_in_table(SEXP b_, SEXP i_, SEXP t_, SEXP range_na_, SEXP ret_);
 SEXP R_bit_intersect(SEXP b_, SEXP x_, SEXP y_, SEXP range_na_);
+// Clears unused high bits (>= dn) in the last word of b_ in place and returns b_.
+// Preconditions assumed to be handled by the caller:
+//   - b_ is an unshared, non-empty INTSXP.
+//   - dn_ is a scalar non-NA integer with 1 <= dn < 32.
+SEXP R_bit_mask_tail(SEXP b_, SEXP dn_);
 SEXP R_bit_max(SEXP b_, SEXP range_);
 SEXP R_bit_min(SEXP b_, SEXP range_);
 SEXP R_bit_not(SEXP b_);

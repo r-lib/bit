@@ -2231,6 +2231,12 @@ SEXP R_bit_set_integer(SEXP b_, SEXP l_, SEXP range_){
   return(b_);
 }
 
+SEXP R_bit_mask_tail(SEXP b_, SEXP dn_) {
+  bitint *b = (bitint *) INTEGER(b_);
+  b[LENGTH(b_) - 1] &= bit_low_mask(asInteger(dn_));
+  return b_;
+}
+
 
 SEXP R_bit_which(SEXP b_, SEXP s_, SEXP range_, SEXP negative_) {
   const bitint *b = (const bitint *) INTEGER_RO(b_);
