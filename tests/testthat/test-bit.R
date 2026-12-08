@@ -1485,12 +1485,9 @@ patrick::with_parameters_test_that(
     length(b) <- old_n
     expect_identical(as.logical(b), rep(c(TRUE, FALSE), c(new_n, old_n - new_n)))
   },
-  .cases = do.call(
-    rbind,
-    lapply(
-      c(32L, 64L),
-      function(old_n) data.frame(old_n = old_n, new_n = unique(c(1L, 30L, 31L, old_n - 1L)))
-    )
+  .cases = rbind(
+    data.frame(old_n = 32L, new_n = c(1L, 30L, 31L)),
+    data.frame(old_n = 64L, new_n = c(1L, 30L, 31L, 63L))
   )
 )
 
