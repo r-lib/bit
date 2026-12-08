@@ -629,7 +629,6 @@ patrick::with_parameters_test_that(
     expect_identical(merge_in(integer(), ry, revx = revx, revy = revy), logical())
     expect_identical(merge_notin(integer(), ry, revx = revx, revy = revy), logical())
     expect_identical(merge_match(integer(), ry, revx = revx, revy = revy), integer())
-
   },
   .cases = expand.grid(revx = c(FALSE, TRUE), revy = c(FALSE, TRUE))
 )
