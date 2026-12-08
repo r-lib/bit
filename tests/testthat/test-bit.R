@@ -572,6 +572,20 @@ test_that("bitwhich() validates arguments and edge cases", {
     c(TRUE, FALSE, TRUE, FALSE)
   )
   expect_identical(as.logical(bitwhich(4L, -4L, poslength = 3L)), c(TRUE, TRUE, TRUE, FALSE))
+
+  # Zero-only integer positions return all-FALSE bitwhich (#119)
+  expect_identical(bitwhich(10L, 0L), bitwhich(10L, FALSE))
+  expect_identical(bitwhich(10L, 0), bitwhich(10L, FALSE))
+  expect_identical(bitwhich(10L, c(0L, 0L)), bitwhich(10L, FALSE))
+  expect_identical(bitwhich(10L, 0L, is.unsorted = FALSE, has.dup = FALSE), bitwhich(10L, FALSE))
+  expect_identical(bitwhich(10L, 0L, poslength = 0L), bitwhich(10L, FALSE))
+  expect_identical(bitwhich(10L, c(0L, 3L)), bitwhich(10L, 3L))
+  expect_identical(bitwhich(10L, c(0L, -3L)), bitwhich(10L, -3L))
+  expect_error(
+    bitwhich(10L, c(0L, NA_integer_)),
+    "NA positions not allowed (neither positive nor negative)",
+    fixed = TRUE
+  )
 })
 
 test_that("[.bit handles bit/bitwhich subscripts, sparse negatives, and invalid inputs", {

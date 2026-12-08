@@ -279,6 +279,8 @@ bitwhich_integer_auto <- function(x, maxindex, is.unsorted, has.dup) {
   r <- getsetattr(ret, "range_na", NULL)
   if (r[3L] > 0L)
     stop("NA positions not allowed (neither positive nor negative)")
+  if (!length(ret))
+    return(make_bitwhich(copy_vector(FALSE), maxindex, 0L))
   if (r[1L] < 0L) {
     if (r[2L] > 0L)
       stop("mixed negative and positive subscripts not allowed")
