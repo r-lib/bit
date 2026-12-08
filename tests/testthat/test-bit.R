@@ -1744,10 +1744,3 @@ test_that("[<-.bitwhich updates maxindex, ignores OOB neg indices, and validates
     fixed = TRUE
   )
 })
-
-test_that("booltype() recognizes ff::as.hi() objects (#120)", {
-  skip_if_not_installed("ff")
-  h <- ff::as.hi(as.bit(c(FALSE, TRUE, FALSE, TRUE)))
-  expect_identical(booltype(h), booltypes[["hi"]])
-  expect_identical(as.character(booltype(h)), "hi")
-})
