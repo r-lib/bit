@@ -477,7 +477,6 @@ test_that("rev() methods work", {
   b64 <- as.bit(c(rep(FALSE, 63L), TRUE))
   expect_true(as.logical(rev(b64))[1L])
   expect_identical(rev(b64), as.bit(c(TRUE, rep(FALSE, 63L))))
-
 })
 
 patrick::with_parameters_test_that(
@@ -503,14 +502,16 @@ patrick::with_parameters_test_that(
     l_one[pos] <- TRUE
     expect_identical(rev(as.bit(l_one)), as.bit(rev(l_one)))
   },
-  .cases = do.call(
-    rbind,
-    lapply(
-      c(1L, 31L, 32L, 33L, 63L, 64L, 65L, 96L, 128L),
-      function(n) {
-        data.frame(n = n, pos = unique(c(1L, n, intersect(c(32L, 33L, 64L), seq_len(n)))))
-      }
-    )
+  .cases = rbind(
+    data.frame(n = 1L, pos = 1L),
+    data.frame(n = 31L, pos = c(1L, 31L)),
+    data.frame(n = 32L, pos = c(1L, 32L)),
+    data.frame(n = 33L, pos = c(1L, 32L, 33L)),
+    data.frame(n = 63L, pos = c(1L, 32L, 33L, 63L)),
+    data.frame(n = 64L, pos = c(1L, 32L, 33L, 64L)),
+    data.frame(n = 65L, pos = c(1L, 32L, 33L, 64L, 65L)),
+    data.frame(n = 96L, pos = c(1L, 32L, 33L, 64L, 96L)),
+    data.frame(n = 128L, pos = c(1L, 32L, 33L, 64L, 128L))
   )
 )
 

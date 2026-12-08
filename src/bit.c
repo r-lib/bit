@@ -124,9 +124,8 @@ static inline bitint bit_reverse_word(bitint x) {
   return (x << 16) | (x >> 16);
 }
 
-// copy bits to reverse order using 32-bit SWAR word-level reversal
+// copy bits to reverse order using 32-bit SWAR word-level reversal (assumes n > 0)
 static void bit_reverse(const bitint *s, bitint *t, int n) {
-  if (n <= 0) return;
   int nwords = (n - 1) / BITS + 1;
   int rem = n % BITS;
   if (rem == 0) {
