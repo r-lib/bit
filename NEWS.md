@@ -58,6 +58,8 @@
 
 1. `merge_rev()`, `copy_vector()`, `merge_*()`, and `bit_rangediff()` avoid signed integer overflow undefined behavior on `NA_integer_` inputs, #124.
 
+1. `merge_setdiff()`, `merge_symdiff()`, `merge_intersect()`, and `merge_setequal()` now validate and partially match `method=`, as `merge_union()` already did, #128.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).

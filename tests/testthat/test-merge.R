@@ -394,9 +394,18 @@ patrick::with_parameters_test_that(
 )
 
 patrick::with_parameters_test_that(
-  "binary merge_* functions validate method:",
-  expect_error(match.fun(fn)(1:2, 1:2, method = "bad"), "illegal method"),
-  fn = c("merge_setdiff", "merge_symdiff", "merge_intersect", "merge_setequal")
+  "binary merge_* functions validate and partially match method (#128):",
+  {
+    fun <- match.fun(fn)
+    x <- c(1L, 1L, 2L)
+    y <- c(1L, 2L)
+    expect_error(fun(1:2, 1:2, method = "bad"), "should be one of")
+    # 'should be one of' shows up on R 3.6.0, at least
+    expect_error(fun(1:2, 1:2, method = character()), "must be of length 1|should be one of")
+    expect_identical(fun(x, y, method = "u"), fun(x, y, method = "unique"))
+    expect_identical(fun(x, y, method = "e"), fun(x, y, method = "exact"))
+  },
+  fn = c("merge_union", "merge_setdiff", "merge_symdiff", "merge_intersect", "merge_setequal")
 )
 
 patrick::with_parameters_test_that(
