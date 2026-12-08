@@ -141,11 +141,11 @@ rlepack.integer <- function(x, pack = TRUE, ...) {
       r <- .Call(C_R_int_diffrle, x)
     else
       r <- NULL
-    out <- list(first = x[1L], dat = r %||% x, last = x[n])
-  } else if (n == 1L) {
-    out <- list(first = x[1L], dat = x, last = x[1L])
+    out = list(first=x[1], dat=r %||% x, last=x[n])
+  } else if (n == 1) {
+    out = list(first=x[1], dat=x, last=x[1])
   } else {
-    out <- list(first = NA_integer_, dat = x, last = NA_integer_)
+    out = list(first=NA_integer_, dat=x, last=NA_integer_)
   }
   class(out) <- "rlepack"
   out
@@ -158,16 +158,14 @@ rleunpack <- function(x) UseMethod("rleunpack")
 #' @rdname rlepack
 #' @export
 rleunpack.rlepack <- function(x) {
-  if (inherits(x$dat, "rle")) {
-    .Call(
-      C_R_int_rleunpack,
-      as.integer(x$first),
-      as.integer(x$dat$values),
-      as.integer(x$dat$lengths)
-    )
-  } else {
-    x$dat
-  }
+  if (!inherits(x$dat, "rle"))
+    return(x$dat)
+  .Call(
+    C_R_int_rleunpack,
+    as.integer(x$first),
+    as.integer(x$dat$values),
+    as.integer(x$dat$lengths)
+  )
 }
 
 

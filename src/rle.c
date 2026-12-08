@@ -241,11 +241,6 @@ SEXP R_int_rle(SEXP x_)
   return make_rle_sexp(val, len, c);
 }
 
-/* Single-pass first-difference RLE for rlepack.integer().
-   Returns an rle object of first differences, or NULL if packing is not
-   efficient (< 3x compression, length < 4) or if any NA / integer-diff
-   overflow prevents lossless diff-RLE encoding.
-*/
 SEXP R_int_diffrle(SEXP x_)
 {
   int n = LENGTH(x_);
