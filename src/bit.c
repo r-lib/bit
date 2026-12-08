@@ -1025,7 +1025,7 @@ static int *bit_sort(bitint *b, int nb, int offset, int ni, int *x, int*y, int d
   // if they are TRUE we have a duplicate and write the duplicate from front to back
   // (yes, overwriting values of x, but those can be recovered fro the bit vector)
   for (r=0,w=0;r<ni;r++){
-    ib = bit_check_index((int64_t) x[r] - (int64_t) offset, nb);
+    ib = x[r] - offset;
     j = ib/BITS;
     k = ib%BITS;
     if (b[j] & bit_mask1(k)){

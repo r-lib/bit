@@ -276,6 +276,19 @@ bit_sort <- function(x, decreasing = FALSE, na.last=NA, has.dup = TRUE) {
   ret
 }
 
+validate_range_na <- function(range_na) {
+  range_na <- as.integer(range_na)
+  if (length(range_na) != 3L)
+    stop("range_na must be an integer vector of length 3")
+  if (is.na(range_na[3L]) || range_na[3L] < 0L)
+    stop("range_na[3] must be a non-negative integer")
+  if (is.na(range_na[1L]) != is.na(range_na[2L]))
+    stop("range_na[1] and range_na[2] must both be NA or both be non-NA")
+  if (!is.na(range_na[1L]) && range_na[1L] > range_na[2L])
+    stop("range_na[1] must be <= range_na[2]")
+  range_na
+}
+
 
 #' bit sort unique
 #'
@@ -315,19 +328,6 @@ bit_sort <- function(x, decreasing = FALSE, na.last=NA, has.dup = TRUE) {
 #' system.time(sort(x))
 #' }
 #' @export
-validate_range_na <- function(range_na) {
-  range_na <- as.integer(range_na)
-  if (length(range_na) != 3L)
-    stop("range_na must be an integer vector of length 3")
-  if (is.na(range_na[3L]) || range_na[3L] < 0L)
-    stop("range_na[3] must be a non-negative integer")
-  if (is.na(range_na[1L]) != is.na(range_na[2L]))
-    stop("range_na[1] and range_na[2] must both be NA or both be non-NA")
-  if (!is.na(range_na[1L]) && range_na[1L] > range_na[2L])
-    stop("range_na[1] must be <= range_na[2]")
-  range_na
-}
-
 bit_sort_unique <- function(x, decreasing = FALSE, na.last=NA, has.dup=TRUE, range_na=NULL) {
   if (!(is.integer(x) || is.factor(x)))
     stop("x must be integer (or factor)")
