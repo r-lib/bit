@@ -144,8 +144,10 @@ setattributes <- function(x, attributes) {
     return(invisible())
   if (!is.list(attributes))
     stop("'attributes' must be a named list")
+  if (!length(attributes))
+    return(invisible())
   nam <- names(attributes)
-  if (length(attributes) && (is.null(nam) || anyNA(nam) || !all(nzchar(nam))))
+  if (is.null(nam) || anyNA(nam) || !all(nzchar(nam)))
     stop("'attributes' must be a named list with non-empty, non-NA names")
   for (i in seq_along(attributes)) {
     .Call(C_R_bit_set_attr, x, nam[[i]], attributes[[i]])
