@@ -384,16 +384,14 @@ vecseq <- function(x, y=NULL, concat=TRUE, eval=TRUE) {
   }
   if (concat) {
     if (eval) {
-      # pure R version was: eval(parse(text=paste("c(", paste(x, y, sep=":", collapse=", "), ")")))
-      # now calling C-code
       x <- as.integer(x)
       y <- as.integer(y)
-      if (anyNA(x) || anyNA(y))
-        stop("NA/NaN argument")
       nx <- length(x)
       ny <- length(y)
       if (nx == 0L || ny == 0L)
         return(integer())
+      if (anyNA(x) || anyNA(y))
+        stop("NA/NaN argument")
       if (nx < ny)
         x <- rep_len(x, ny)
       if (ny < nx)
