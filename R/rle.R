@@ -188,19 +188,16 @@ rev.rlepack <- function(x) {
 #' @export
 unique.rlepack <- function(x, incomparables = FALSE, ...) {
   if (inherits(x$dat, "rle")) {
-    if (is.na(x$first) || anyNA(x$dat$values)) {
+    if (is.na(x$first) || anyNA(x$dat$values))
+      return(rlepack(unique(rleunpack(x))))
+    tab <- tabulate(sign(x$dat$values) + 2L, nbins=3L)
+    if (tab[1] && tab[3])
       x <- rlepack(unique(rleunpack(x)))
-    } else {
-      tab <- tabulate(sign(x$dat$values) + 2L, nbins=3L)
-      if (tab[1] && tab[3])
-        x <- rlepack(unique(rleunpack(x)))
-      else if (tab[2]) {
-        keep <- x$dat$values != 0L
-        x$dat$lengths <- x$dat$lengths[keep]
-        x$dat$values <- x$dat$values[keep]
-      }
-      # else nothing to do: no repeated values
+    else if (tab[2]) {
+      x$dat$lengths <- x$dat$lengths[x$dat$values != 0]
+      x$dat$values <- x$dat$values[x$dat$values != 0]
     }
+    # else nothing to do: no repeated values
   } else {
     x$dat <- unique(x$dat)
   }
