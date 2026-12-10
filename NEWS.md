@@ -76,6 +76,8 @@
 
 1. `chunks()` avoids integer overflow when `to = .Machine$integer.max` (including with `overlap` and `maxindex`), #121.
 
+1. `any.ri()` returns `TRUE` when `range` is `NULL` (even when `maxindex` is `NA`) and checks interval overlap rather than containment when `range` is supplied, #113.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
