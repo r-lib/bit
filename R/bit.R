@@ -2425,7 +2425,7 @@ replace_bit_by_index <- function(x, i, value, nx, nv) {
         if (!length(i)) {
           if (!nx)
             return(x)
-          return(replace_bit_by_filter(x, TRUE, value, nx, nv))
+          return(replace_bit_by_filter(x, i=TRUE, value, nx, nv))
         }
         ni <- nx - length(i)
       }
