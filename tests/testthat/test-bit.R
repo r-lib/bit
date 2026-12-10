@@ -1571,3 +1571,29 @@ test_that("length<-.bit clears sign bit and avoids INT_MAX overflow (#126)", {
   length(b) <- .Machine$integer.max
   expect_false(b[[.Machine$integer.max]])
 })
+
+test_that("[.bit validates logical NA and non-scalar logical subscripts (#123)", {
+  b <- as.bit(c(TRUE, FALSE, TRUE, FALSE, TRUE))
+  w <- as.bitwhich(b)
+
+  # Consistent with [.bitwhich and Extract docs: only scalar TRUE/FALSE or length-0 allowed
+  expect_error(b[NA], "only scalar TRUE or FALSE allowed", fixed = TRUE)
+  expect_error(w[NA], "only scalar TRUE or FALSE allowed", fixed = TRUE)
+  expect_error(b[c(FALSE, FALSE)], "only scalar TRUE or FALSE allowed", fixed = TRUE)
+  expect_error(w[c(FALSE, FALSE)], "only scalar TRUE or FALSE allowed", fixed = TRUE)
+  expect_error(b[c(FALSE, NA)], "only scalar TRUE or FALSE allowed", fixed = TRUE)
+  expect_error(b[c(TRUE, TRUE)], "only scalar TRUE or FALSE allowed", fixed = TRUE)
+
+  # Valid scalar logical and empty subscripts still work cleanly
+  expect_identical(unattr(b[TRUE]), as.logical(b))
+  expect_identical(unattr(b[FALSE]), logical())
+  expect_identical(unattr(b[logical()]), logical())
+  expect_identical(unattr(b[bit(0L)]), logical())
+  expect_identical(unattr(b[bitwhich(0L)]), logical())
+  expect_identical(attr(b[FALSE], "vmode"), "boolean")
+  expect_identical(attr(b[logical()], "vmode"), "boolean")
+
+  # Integer NA subscripts remain distinct and return NA logicals
+  expect_identical(unattr(b[NA_integer_]), NA)
+  expect_identical(unattr(b[c(1L, NA_integer_, 3L)]), c(TRUE, NA, TRUE))
+})

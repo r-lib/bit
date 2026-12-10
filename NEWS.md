@@ -82,6 +82,8 @@
 
 1. `as.bit()` on `double` vectors now treats non-zero fractional, large, and infinite values as `TRUE` without warning (matching `as.bitwhich()`), #115.
 
+1. `` `[.bit` `` matches its documented behavior and that of `` `[.bitwhich` `` and consistently rejects logical `NA` and non-scalar all-`FALSE` logical subscripts instead of crashing on `NA` or silently returning `logical(0)`, #123.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).

@@ -2340,11 +2340,14 @@ extract_bit_by_index <- function(x, i, nx) {
 }
 
 extract_bit_by_filter <- function(x, i, nx) {
-  if (poslength(i) == 0L) {
+  if (length(i) == 0L) {
     return(logical())
   }
-  if (length(i) != 1 || is.na(i)) {
+  if (length(i) != 1L || is.na(i)) {
     stop("only scalar TRUE or FALSE allowed")
+  }
+  if (!i) {
+    return(logical())
   }
   ret <- logical(nx)
   .Call(C_R_bit_get_logical, x, ret, range=c(1L, nx))
