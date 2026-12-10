@@ -772,10 +772,12 @@ bit_rangediff <- function(rx, y, revx=FALSE, revy=FALSE) {
     stop("y must be integer")
   revx <- check_scalar_bool(revx, "revx")
   revy <- check_scalar_bool(revy, "revy")
-  if (!is.ri(rx)) {
-    stopifnot(length(rx) == 2)
-    rx <- as.integer(rx)
+  if (is.ri(rx)) {
+    rx <- unclass(rx)[1:2]
+  } else {
+    stopifnot(length(rx) == 2L)
   }
+  rx <- as.integer(rx)
   if (is.na(rx[1L]) || is.na(rx[2L]))
     stop("rx must not contain NA")
   if (rx[1] > rx[2])
@@ -794,6 +796,6 @@ bit_rangediff <- function(rx, y, revx=FALSE, revy=FALSE) {
       ret <- rev(ret)
     ret
   } else {
-    .Call(C_R_bit_rangediff, tmp=bit(n), as.integer(rx), y, revx, revy)
+    .Call(C_R_bit_rangediff, tmp=bit(n), rx, y, revx, revy)
   }
 }

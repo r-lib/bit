@@ -78,6 +78,8 @@
 
 1. `any.ri()` returns `TRUE` when `range` is `NULL` (even when `maxindex` is `NA`) and checks interval overlap rather than containment when `range` is supplied, #113.
 
+1. `bit_rangediff()` now returns the expected set difference on `ri()` range inputs instead of returning wrong results or erroring, #109.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).

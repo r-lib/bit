@@ -485,6 +485,26 @@ test_that("bit_rangediff() handles long ranges, reversals, and sparse inputs", {
   )
 })
 
+test_that("bit_rangediff() extracts endpoints from ri() objects (#109)", {
+  r <- ri(2L, 6L, 10L)
+  expect_identical(bit_rangediff(r, c(3L, 4L)), c(2L, 5L, 6L))
+  expect_identical(bit_rangediff(ri(2L, 6L), c(3L, 4L)), c(2L, 5L, 6L))
+  expect_identical(bit_rangediff(r, c(3L, 4L), revx = TRUE), -(6:2))
+  expect_identical(bit_rangediff(r, c(3L, 4L), revy = TRUE), 2:6)
+  expect_identical(bit_rangediff(r, c(3L, 4L), revx = TRUE, revy = TRUE), c(-6L, -5L, -2L))
+
+  # Large ri() exercising the sparse fallback path (d < 1/64)
+  r_large <- ri(2L, 200L, 500L)
+  y_sparse <- c(10L, 50L)
+  expect_identical(bit_rangediff(r_large, y_sparse), setdiff(2:200, y_sparse))
+  expect_identical(bit_rangediff(ri(2L, 200L), y_sparse), setdiff(2:200, y_sparse))
+  expect_identical(bit_rangediff(r_large, y_sparse, revx = TRUE), -(200:2))
+  expect_identical(
+    bit_rangediff(r_large, y_sparse, revx = TRUE, revy = TRUE),
+    setdiff(-(200:2), -y_sparse)
+  )
+})
+
 patrick::with_parameters_test_that(
   "unary bitsort functions validate non-integer x",
   expect_error(match.fun(fn)(1), "x must be integer"),
