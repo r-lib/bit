@@ -2921,24 +2921,26 @@ SEXP R_bit_extract(SEXP b_, SEXP i_){
 // only pos may contain NAs
 SEXP R_bit_replace(SEXP b_, SEXP i_, SEXP l_){
   int ni = LENGTH(i_);
-  if (ni > 0) {
-    PROTECT(b_ = bit_maybe_duplicate(b_));
-    bitint *b = (bitint*) INTEGER(b_);
-    int nb = bit_length(b_);
-    const int *i = INTEGER_RO(i_);
-    const int *l = LOGICAL_RO(l_);
-    int nl = LENGTH(l_);
-    if (i[0] < 0 && i[0] != NA_INTEGER) {
-      if (nl == 1) bit_replace_but_sorted_one(b, nb, i, ni, l[0]);
-      else if (nl >= (nb - ni)) bit_replace_but_sorted(b, nb, i, ni, l);
-      else bit_replace_but_sorted_recycle(b, nb, i, ni, l, nl);
-    } else {
-      if (nl == 1) bit_replace_unsorted_one(b, i, ni, l[0]);
-      else if (nl >= ni) bit_replace_unsorted(b, i, ni, l);
-      else bit_replace_unsorted_recycle(b, i, ni, l, nl);
-    }
-    UNPROTECT(1);
+  if (ni == 0) {
+    return(b_);
   }
+
+  PROTECT(b_ = bit_maybe_duplicate(b_));
+  bitint *b = (bitint*) INTEGER(b_);
+  int nb = bit_length(b_);
+  const int *i = INTEGER_RO(i_);
+  const int *l = LOGICAL_RO(l_);
+  int nl = LENGTH(l_);
+  if (i[0] < 0 && i[0] != NA_INTEGER) {
+    if (nl == 1) bit_replace_but_sorted_one(b, nb, i, ni, l[0]);
+    else if (nl >= (nb - ni)) bit_replace_but_sorted(b, nb, i, ni, l);
+    else bit_replace_but_sorted_recycle(b, nb, i, ni, l, nl);
+  } else {
+    if (nl == 1) bit_replace_unsorted_one(b, i, ni, l[0]);
+    else if (nl >= ni) bit_replace_unsorted(b, i, ni, l);
+    else bit_replace_unsorted_recycle(b, i, ni, l, nl);
+  }
+  UNPROTECT(1);
   return(b_);
 }
 
