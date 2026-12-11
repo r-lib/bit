@@ -1626,3 +1626,49 @@ test_that("[<-.bit handles out-of-range negative indices (#104)", {
   x0[-10L] <- c(TRUE, FALSE)
   expect_identical(x0, bit(0L))
 })
+
+test_that("setting a bit with [ respects copy-on-modify", {
+  x <- bit(5L)
+  y <- x
+  x[1L] <- TRUE
+  expect_identical(as.logical(y), rep(FALSE, 5L))
+  expect_identical(as.logical(x), c(TRUE, FALSE, FALSE, FALSE, FALSE))
+})
+
+test_that("setting a bit with functional [ respects copy-on-modify", {
+  x <- bit(5L)
+  z <- `[<-`(x, 2:3, TRUE)
+  expect_identical(as.logical(x), rep(FALSE, 5L))
+  expect_identical(as.logical(z), c(FALSE, TRUE, TRUE, FALSE, FALSE))
+
+  # Other classes of subscripting: logical, ri(), negative
+  x_lgl <- bit(5L)
+  z_lgl <- `[<-`(x_lgl, TRUE, TRUE)
+  expect_identical(as.logical(x_lgl), rep(FALSE, 5L))
+  expect_identical(as.logical(z_lgl), rep(TRUE, 5L))
+
+  x_ri <- bit(5L)
+  z_ri <- `[<-`(x_ri, ri(2L, 4L), TRUE)
+  expect_identical(as.logical(x_ri), rep(FALSE, 5L))
+  expect_identical(as.logical(z_ri), c(FALSE, TRUE, TRUE, TRUE, FALSE))
+
+  x_neg <- bit(5L)
+  z_neg <- `[<-`(x_neg, -2L, TRUE)
+  expect_identical(as.logical(x_neg), rep(FALSE, 5L))
+  expect_identical(as.logical(z_neg), c(TRUE, FALSE, TRUE, TRUE, TRUE))
+})
+
+test_that("setting a bit with [[ respects copy-on-modify", {
+  x <- bit(5L)
+  y <- x
+  x[[1L]] <- TRUE
+  expect_identical(as.logical(y), rep(FALSE, 5L))
+  expect_identical(as.logical(x), c(TRUE, FALSE, FALSE, FALSE, FALSE))
+})
+
+test_that("setting a bit with functional [[ respects copy-on-modify", {
+  x <- bit(5L)
+  z <- `[[<-`(x, 1L, TRUE)
+  expect_identical(as.logical(x), rep(FALSE, 5L))
+  expect_identical(as.logical(z), c(TRUE, FALSE, FALSE, FALSE, FALSE))
+})

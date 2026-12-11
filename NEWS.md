@@ -88,6 +88,8 @@
 
 1. `[<-` on `bit` vectors no longer reads out of bounds or produces corrupted results when given out-of-range negative subscripts, #104.
 
+1. Functional replacement calls on `bit` vectors, e.g. `` `[<-`(x, 1L, TRUE) `` and `` `[[<-`(x, 1L, TRUE) ``, avoid incorrectly mutating `x` in place, #135.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
