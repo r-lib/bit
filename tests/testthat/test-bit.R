@@ -1627,27 +1627,21 @@ test_that("[<-.bit handles out-of-range negative indices (#104)", {
   expect_identical(x0, bit(0L))
 })
 
-test_that("[<-.bit and [[<-.bit respect copy-on-modify (#135)", {
-  # Syntactic replacement must not mutate an alias
+test_that("setting a bit with [ respects copy-on-modify", {
   x <- bit(5L)
   y <- x
   x[1L] <- TRUE
   expect_identical(as.logical(y), rep(FALSE, 5L))
   expect_identical(as.logical(x), c(TRUE, FALSE, FALSE, FALSE, FALSE))
+})
 
-  # Functional `[<-` with a single binding must leave input unmodified
-  x_pos <- bit(5L)
-  z_pos <- `[<-`(x_pos, 2:3, TRUE)
-  expect_identical(as.logical(x_pos), rep(FALSE, 5L))
-  expect_identical(as.logical(z_pos), c(FALSE, TRUE, TRUE, FALSE, FALSE))
+test_that("setting a bit with functional [ respects copy-on-modify", {
+  x <- bit(5L)
+  z <- `[<-`(x, 2:3, TRUE)
+  expect_identical(as.logical(x), rep(FALSE, 5L))
+  expect_identical(as.logical(z), c(FALSE, TRUE, TRUE, FALSE, FALSE))
 
-  # Functional `[[<-` must leave input unmodified
-  x_elem <- bit(5L)
-  z_elem <- `[[<-`(x_elem, 1L, TRUE)
-  expect_identical(as.logical(x_elem), rep(FALSE, 5L))
-  expect_identical(as.logical(z_elem), c(TRUE, FALSE, FALSE, FALSE, FALSE))
-
-  # Functional `[<-` with logical TRUE, ri(), and negative subscripts
+  # Other classes of subscripting: logical, ri(), negative
   x_lgl <- bit(5L)
   z_lgl <- `[<-`(x_lgl, TRUE, TRUE)
   expect_identical(as.logical(x_lgl), rep(FALSE, 5L))
@@ -1662,4 +1656,19 @@ test_that("[<-.bit and [[<-.bit respect copy-on-modify (#135)", {
   z_neg <- `[<-`(x_neg, -2L, TRUE)
   expect_identical(as.logical(x_neg), rep(FALSE, 5L))
   expect_identical(as.logical(z_neg), c(TRUE, FALSE, TRUE, TRUE, TRUE))
+})
+
+test_that("setting a bit with [[ respects copy-on-modify", {
+  x <- bit(5L)
+  y <- x
+  x[[1L]] <- TRUE
+  expect_identical(as.logical(y), rep(FALSE, 5L))
+  expect_identical(as.logical(x), c(TRUE, FALSE, FALSE, FALSE, FALSE))
+})
+
+test_that("setting a bit with functional [[ respects copy-on-modify", {
+  x <- bit(5L)
+  z <- `[[<-`(x, 1L, TRUE)
+  expect_identical(as.logical(x), rep(FALSE, 5L))
+  expect_identical(as.logical(z), c(TRUE, FALSE, FALSE, FALSE, FALSE))
 })
