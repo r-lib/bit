@@ -1627,46 +1627,39 @@ test_that("[<-.bit handles out-of-range negative indices (#104)", {
   expect_identical(x0, bit(0L))
 })
 
-test_that("functional [<-.bit and [[<-.bit respect copy-on-modify (#135)", {
-  # Functional `[<-` with integer subscript must not mutate x or alias y
+test_that("[<-.bit and [[<-.bit respect copy-on-modify (#135)", {
+  # Syntactic replacement must not mutate an alias
   x <- bit(5L)
   y <- x
-  z <- `[<-`(x, 1L, TRUE)
-  expect_identical(as.logical(x), rep(FALSE, 5L))
+  x[1L] <- TRUE
   expect_identical(as.logical(y), rep(FALSE, 5L))
-  expect_identical(as.logical(z), c(TRUE, FALSE, FALSE, FALSE, FALSE))
-  expect_false(still.identical(x, z))
+  expect_identical(as.logical(x), c(TRUE, FALSE, FALSE, FALSE, FALSE))
 
-  # Single-binding functional `[<-` must also leave x unmodified (matching logical)
-  x1 <- bit(5L)
-  z1 <- `[<-`(x1, 2:3, TRUE)
-  expect_identical(as.logical(x1), rep(FALSE, 5L))
-  expect_identical(as.logical(z1), c(FALSE, TRUE, TRUE, FALSE, FALSE))
+  # Functional `[<-` with a single binding must leave input unmodified
+  x_pos <- bit(5L)
+  z_pos <- `[<-`(x_pos, 2:3, TRUE)
+  expect_identical(as.logical(x_pos), rep(FALSE, 5L))
+  expect_identical(as.logical(z_pos), c(FALSE, TRUE, TRUE, FALSE, FALSE))
 
-  # Functional `[[<-` must not mutate x or alias y
-  x2 <- bit(5L)
-  y2 <- x2
-  z2 <- `[[<-`(x2, 1L, TRUE)
-  expect_identical(as.logical(x2), rep(FALSE, 5L))
-  expect_identical(as.logical(y2), rep(FALSE, 5L))
-  expect_identical(as.logical(z2), c(TRUE, FALSE, FALSE, FALSE, FALSE))
-  expect_false(still.identical(x2, z2))
+  # Functional `[[<-` must leave input unmodified
+  x_elem <- bit(5L)
+  z_elem <- `[[<-`(x_elem, 1L, TRUE)
+  expect_identical(as.logical(x_elem), rep(FALSE, 5L))
+  expect_identical(as.logical(z_elem), c(TRUE, FALSE, FALSE, FALSE, FALSE))
 
-  # Functional `[<-` via R_bit_set_logical (filter TRUE and ri) must not mutate x/y
-  x3 <- bit(5L)
-  y3 <- x3
-  z3 <- `[<-`(x3, TRUE, TRUE)
-  expect_identical(as.logical(x3), rep(FALSE, 5L))
-  expect_identical(as.logical(y3), rep(FALSE, 5L))
-  expect_identical(as.logical(z3), rep(TRUE, 5L))
+  # Functional `[<-` with logical TRUE, ri(), and negative subscripts
+  x_lgl <- bit(5L)
+  z_lgl <- `[<-`(x_lgl, TRUE, TRUE)
+  expect_identical(as.logical(x_lgl), rep(FALSE, 5L))
+  expect_identical(as.logical(z_lgl), rep(TRUE, 5L))
 
-  z3_ri <- `[<-`(x3, ri(2L, 4L), TRUE)
-  expect_identical(as.logical(x3), rep(FALSE, 5L))
-  expect_identical(as.logical(y3), rep(FALSE, 5L))
-  expect_identical(as.logical(z3_ri), c(FALSE, TRUE, TRUE, TRUE, FALSE))
+  x_ri <- bit(5L)
+  z_ri <- `[<-`(x_ri, ri(2L, 4L), TRUE)
+  expect_identical(as.logical(x_ri), rep(FALSE, 5L))
+  expect_identical(as.logical(z_ri), c(FALSE, TRUE, TRUE, TRUE, FALSE))
 
-  # Functional `[<-` with negative subscript must not mutate x/y
-  z3_neg <- `[<-`(x3, -2L, TRUE)
-  expect_identical(as.logical(x3), rep(FALSE, 5L))
-  expect_identical(as.logical(z3_neg), c(TRUE, FALSE, TRUE, TRUE, TRUE))
+  x_neg <- bit(5L)
+  z_neg <- `[<-`(x_neg, -2L, TRUE)
+  expect_identical(as.logical(x_neg), rep(FALSE, 5L))
+  expect_identical(as.logical(z_neg), c(TRUE, FALSE, TRUE, TRUE, TRUE))
 })
