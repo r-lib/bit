@@ -1698,7 +1698,6 @@ test_that("[<-.bitwhich updates maxindex, ignores OOB neg indices, and validates
   x3 <- bitwhich(5L, FALSE)
   x3[-10L] <- TRUE
   expect_identical(x3, bitwhich(5L, TRUE))
-  expect_length(x3, 5L)
 
   x4 <- bitwhich(5L, c(1L, 3L))
   x4[c(-10L, -2L)] <- TRUE

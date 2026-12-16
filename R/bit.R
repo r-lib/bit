@@ -2720,7 +2720,7 @@ replace_bitwhich_by_index <- function(x, i, value, nx, nv) {
       # since value is a scalar removing duplicates does not harm and speeds up
       i <- bit_sort_unique(i, range_na = r)
       ni <- length(i)
-      biggest_mentioned_index <- r[2]
+      biggest_mentioned_index <- r[2L]
     } else {
       if (r[2] > 0L)
         stop("only 0's may be mixed with negative subscripts")
