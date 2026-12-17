@@ -92,6 +92,8 @@
 
 1. `[<-` on `bitwhich` vectors now preserves the updated length when extending beyond bounds (avoiding segfaults in `as.bit()`), ignores out-of-range negative subscripts, and `bitwhich()` validates out-of-range indices when `poslength` is supplied, #101.
 
+1. `booltype()` returns `booltypes[["nobool"]]` for `ff::hi` objects instead of throwing `subscript out of bounds`, #120.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).

@@ -453,8 +453,6 @@ names(booltypes) <- booltypes
 booltype <- function(x) {
   if (is.ri(x))
     booltypes[["ri"]]
-  else if (is.hi(x))
-    booltypes[["hi"]]
   else if (is.which(x))
     booltypes[["which"]]
   else if (is.bitwhich(x))

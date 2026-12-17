@@ -32,9 +32,13 @@ if (utils::packageVersion("ff") < "4.0.0") {
 }
 
 h <- ff::hi(1L, 5L, maxindex = 10L)
+nobool_list <- setNames(booltypes[["nobool"]], "list")
 stopifnot(exprs = {
   is.hi(h)
   !is.hi(1:5)
+  !is.booltype(h)
+  identical(booltype(h), nobool_list)
+  identical(booltype(ff::as.hi(as.bit(c(FALSE, TRUE, TRUE)))), nobool_list)
 })
 
 x <- c(3L, 1L, 2L, 1L)
