@@ -393,7 +393,7 @@ print.bitwhich <- function(x, ...) {
 #'
 #' The [base::ordered()] factor `booltypes` ranks the boolean types.
 #'
-#' There are currently seven boolean types, `booltypes` is an [base::ordered()] vector with the
+#' There are currently six boolean types, `booltypes` is an [base::ordered()] vector with the
 #'   following ordinal [levels()]:
 #'
 #'  - nobool: non-boolean type
@@ -401,16 +401,17 @@ print.bitwhich <- function(x, ...) {
 #'  - [bit()]: for representing dense boolean data
 #'  - [bitwhich()]: for representing sparse (skewed) boolean data
 #'  - [`which`][as.which]: for representing sparse boolean data with few `TRUE`
-#'  - [`hi`][ff::hi]: hybrid-indexing, implemented in package [`ff`][ff::ff]
+#   - [`hi`][ff::hi]: hybrid-indexing, implemented in package [`ff`][ff::ff]
 #'  - [ri()]: range-indexing, for representing sparse boolean data with a single range of
 #'    `TRUE`
 #'
 #' `booltypes` has a [names()] attribute such that elements can be selected by name.
 #'
-#' @note do not rely on the internal integer codes of these levels
+#' @note do not rely on the internal integer codes of these levels, we might add-in
+#'   [`hi`][ff::hi] later
 #' @seealso [booltype()], [is.booltype()], [as.booltype()]
 #' @export
-booltypes <- c("nobool", "logical", "bit", "bitwhich", "which", "hi", "ri")
+booltypes <- c("nobool", "logical", "bit", "bitwhich", "which", "ri")
 booltypes <- ordered(booltypes, levels=booltypes)
 names(booltypes) <- booltypes
 
@@ -452,8 +453,6 @@ names(booltypes) <- booltypes
 booltype <- function(x) {
   if (is.ri(x))
     booltypes[["ri"]]
-  else if (is.hi(x))
-    booltypes[["hi"]]
   else if (is.which(x))
     booltypes[["which"]]
   else if (is.bitwhich(x))

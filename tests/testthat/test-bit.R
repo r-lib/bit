@@ -754,8 +754,8 @@ test_that("booltype(), is.booltype(), as.ri(), maxindex(), and poslength() work 
   h_mock <- list()
   class(h_mock) <- "hi"
   expect_true(is.hi(h_mock))
-  expect_identical(booltype(h_mock), booltypes[["hi"]])
-  expect_identical(as.character(booltype(h_mock)), "hi")
+  expect_false(is.booltype(h_mock))
+  expect_identical(booltype(h_mock), setNames(booltypes[["nobool"]], "list"))
 
   expect_true(is.booltype(TRUE))
   expect_true(is.booltype(bit(2L)))
