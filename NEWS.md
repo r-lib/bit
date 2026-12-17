@@ -94,6 +94,8 @@
 
 1. `booltype()` returns `booltypes[["nobool"]]` for `ff::hi` objects instead of throwing `subscript out of bounds`, #120.
 
+1. `rlepack()` now preserves `NA` values and overflowing integer differences without losing data or causing `unique()` / `rleunpack()` to error, #122.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
