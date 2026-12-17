@@ -136,11 +136,13 @@ rlepack.integer <- function(x, pack = TRUE, ...) {
   stopifnot(is.integer(x))
   n <- length(x)
   if (n > 1L) {
-    if (pack && !anyNA(x))
+    if (pack && !anyNA(x)) {
+      d <- suppressWarnings(diff(x))
       # returns NULL if rle is inefficient, old condition was 2*length(r$lengths)<n
-      r <- intrle(diff(x))
-    else
+      r <- if (!anyNA(d)) intrle(d)
+    } else {
       r <- NULL
+    }
     out = list(first=x[1], dat=r %||% x, last=x[n])
   } else if (n == 1) {
     out = list(first=x[1], dat=x, last=x[1])
@@ -188,8 +190,6 @@ rev.rlepack <- function(x) {
 #' @export
 unique.rlepack <- function(x, incomparables = FALSE, ...) {
   if (inherits(x$dat, "rle")) {
-    if (is.na(x$first) || anyNA(x$dat$values))
-      return(rlepack(unique(rleunpack(x))))
     tab <- tabulate(sign(x$dat$values) + 2L, nbins=3L)
     if (tab[1] && tab[3])
       x <- rlepack(unique(rleunpack(x)))

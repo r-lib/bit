@@ -94,7 +94,7 @@
 
 1. `booltype()` returns `booltypes[["nobool"]]` for `ff::hi` objects instead of throwing `subscript out of bounds`, #120.
 
-1. `rlepack()` and `unique.rlepack()` handle `NA` runs without losing values or erroring on `NA` subscripts, #122.
+1. `rlepack()` now preserves `NA` values and overflowing integer differences without losing data or causing `unique()` / `rleunpack()` to error, #122.
 
 ## NOTES
 
