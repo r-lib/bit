@@ -724,8 +724,13 @@ patrick::with_parameters_test_that(
       fixed = TRUE
     )
     expect_error(
+      fun(1:3, range_na = c(NA_integer_, 1L, 0L)),
+      "range_na[2] must be NA when range_na[1] is NA",
+      fixed = TRUE
+    )
+    expect_error(
       fun(1:3, range_na = c(1L, NA_integer_, 0L)),
-      "range_na[1] and range_na[2] must both be NA or both be non-NA",
+      "range_na[1] must be NA when range_na[2] is NA",
       fixed = TRUE
     )
     expect_error(
