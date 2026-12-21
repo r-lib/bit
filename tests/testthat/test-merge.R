@@ -218,6 +218,11 @@ test_that("merge_rev() reverses and negates supported atomic types and validates
   expect_identical(merge_rev(integer()), integer())
   expect_identical(merge_rev(c(1.5, -2.5, 3)), c(-3, 2.5, -1.5))
   expect_identical(merge_rev(c(FALSE, FALSE, TRUE)), c(FALSE, TRUE, TRUE))
+  expect_identical(merge_rev(logical()), logical())
+  expect_identical(merge_rev(NA), NA)
+  rev_lgl_na <- merge_rev(c(FALSE, TRUE, NA))
+  expect_identical(rev_lgl_na, c(NA, FALSE, TRUE))
+  expect_identical(as.integer(rev_lgl_na), c(NA_integer_, 0L, 1L))
 
   expect_error(merge_rev("a"), "non-implemented type in merge_rev")
   expect_error(merge_rev(1 + 1i), "non-implemented type in merge_rev")
