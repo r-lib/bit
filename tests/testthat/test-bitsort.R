@@ -639,3 +639,104 @@ test_that("countsort() guards against range overflow without signed UB (#125)", 
   expect_identical(countsort(c(2147483647L, 2147483646L)), c(2147483646L, 2147483647L))
   expect_identical(countsort(c(-2147483646L, -2147483647L)), c(-2147483647L, -2147483646L))
 })
+
+patrick::with_parameters_test_that(
+  "range_na bounds are checked in bit unique/duplicated (#108):",
+  {
+    fun <- match.fun(fn)
+    expect_error(
+      fun(c(1L, 50000000L), na.rm = na_rm, range_na = c(1L, 10L, 0L)),
+      "value out of range_na bounds",
+      fixed = TRUE
+    )
+    expect_error(
+      fun(c(-50000000L, 5L), na.rm = na_rm, range_na = c(1L, 10L, 0L)),
+      "value out of range_na bounds",
+      fixed = TRUE
+    )
+    expect_error(
+      fun(c(1L, .Machine$integer.max), na.rm = na_rm, range_na = c(-10L, 10L, 0L)),
+      "value out of range_na bounds",
+      fixed = TRUE
+    )
+  },
+  .cases = expand.grid(
+    fn = c("bit_unique", "bit_duplicated", "bit_anyDuplicated", "bit_sumDuplicated"),
+    na_rm = c(NA, FALSE, TRUE),
+    stringsAsFactors = FALSE
+  )
+)
+
+test_that("range_na bounds are checked in bit_sort_unique and empty range_na (#108)", {
+  r_small <- c(1L, 10L, 0L)
+  expect_error(
+    bit_sort_unique(c(1L, 50000000L), range_na = r_small),
+    "value out of range_na bounds",
+    fixed = TRUE
+  )
+  expect_error(
+    bit_sort_unique(c(-50000000L, 5L), range_na = r_small),
+    "value out of range_na bounds",
+    fixed = TRUE
+  )
+  expect_error(
+    bit_sort_unique(c(1L, 50000000L), decreasing = TRUE, range_na = r_small),
+    "value out of range_na bounds",
+    fixed = TRUE
+  )
+  expect_error(
+    bit_sort_unique(c(-50000000L, 5L), decreasing = TRUE, range_na = r_small),
+    "value out of range_na bounds",
+    fixed = TRUE
+  )
+  expect_error(
+    bit_sort_unique(c(1L, .Machine$integer.max), range_na = c(-10L, 10L, 0L)),
+    "value out of range_na bounds",
+    fixed = TRUE
+  )
+  expect_error(
+    bit_duplicated(c(1L, 2L), range_na = c(NA_integer_, NA_integer_, 0L)),
+    "value out of range_na bounds",
+    fixed = TRUE
+  )
+})
+
+patrick::with_parameters_test_that(
+  "malformed range_na arguments are rejected (#108):",
+  {
+    fun <- match.fun(fn)
+    expect_error(
+      fun(1:3, range_na = 1:2),
+      "range_na must be an integer vector of length 3",
+      fixed = TRUE
+    )
+    expect_error(
+      fun(1:3, range_na = c(1L, 3L, -1L)),
+      "range_na[3] must be a non-negative integer",
+      fixed = TRUE
+    )
+    expect_error(
+      fun(1:3, range_na = c(1L, 3L, NA_integer_)),
+      "range_na[3] must be a non-negative integer",
+      fixed = TRUE
+    )
+    expect_error(
+      fun(1:3, range_na = c(NA_integer_, 1L, 0L)),
+      "range_na[2] must be NA when range_na[1] is NA",
+      fixed = TRUE
+    )
+    expect_error(
+      fun(1:3, range_na = c(1L, NA_integer_, 0L)),
+      "range_na[1] must be NA when range_na[2] is NA",
+      fixed = TRUE
+    )
+    expect_error(
+      fun(1:3, range_na = c(10L, 1L, 0L)),
+      "range_na[1] must be <= range_na[2]",
+      fixed = TRUE
+    )
+  },
+  fn = c(
+    "bit_sort_unique", "bit_unique", "bit_duplicated", "bit_anyDuplicated", "bit_sumDuplicated"
+  )
+)

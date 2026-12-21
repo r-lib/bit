@@ -96,6 +96,8 @@
 
 1. `rlepack()` now preserves `NA` values and overflowing integer differences without losing data or causing `unique()` / `rleunpack()` to error, #122.
 
+1. `bit_sort_unique()`, `bit_unique()`, `bit_duplicated()`, `bit_anyDuplicated()`, and `bit_sumDuplicated()` now error cleanly instead of segfaulting when `range_na` does not cover `x`, #108.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
