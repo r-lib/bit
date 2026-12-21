@@ -644,20 +644,18 @@ patrick::with_parameters_test_that(
   "range_na bounds are checked in bit unique/duplicated (#108):",
   {
     fun <- match.fun(fn)
-    r_small <- c(1L, 10L, 0L)
-    r_neg <- c(-10L, 10L, 0L)
     expect_error(
-      fun(c(1L, 50000000L), na.rm = na_rm, range_na = r_small),
+      fun(c(1L, 50000000L), na.rm = na_rm, range_na = c(1L, 10L, 0L)),
       "value out of range_na bounds",
       fixed = TRUE
     )
     expect_error(
-      fun(c(-50000000L, 5L), na.rm = na_rm, range_na = r_small),
+      fun(c(-50000000L, 5L), na.rm = na_rm, range_na = c(1L, 10L, 0L)),
       "value out of range_na bounds",
       fixed = TRUE
     )
     expect_error(
-      fun(c(1L, .Machine$integer.max), na.rm = na_rm, range_na = r_neg),
+      fun(c(1L, .Machine$integer.max), na.rm = na_rm, range_na = c(-10L, 10L, 0L)),
       "value out of range_na bounds",
       fixed = TRUE
     )
@@ -671,7 +669,6 @@ patrick::with_parameters_test_that(
 
 test_that("range_na bounds are checked in bit_sort_unique and empty range_na (#108)", {
   r_small <- c(1L, 10L, 0L)
-  r_neg <- c(-10L, 10L, 0L)
   expect_error(
     bit_sort_unique(c(1L, 50000000L), range_na = r_small),
     "value out of range_na bounds",
@@ -693,7 +690,7 @@ test_that("range_na bounds are checked in bit_sort_unique and empty range_na (#1
     fixed = TRUE
   )
   expect_error(
-    bit_sort_unique(c(1L, .Machine$integer.max), range_na = r_neg),
+    bit_sort_unique(c(1L, .Machine$integer.max), range_na = c(-10L, 10L, 0L)),
     "value out of range_na bounds",
     fixed = TRUE
   )
