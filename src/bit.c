@@ -124,7 +124,11 @@ if (target_j==target_j1){
 
 // { --- bit reversal ---
 
-// 32-bit SWAR (parallel) word bit-reversal
+// 32-bit SWAR (parallel) word bit-reversal: swap adjacent 1-, 2-, 4-, 8-, then 16-bit chunks.
+// In step 1, 0x55555555u repeats 0x5 (0101), keeping each pair's right bit. On x = abcd:
+//   (x & 0101) << 1 = 0b0d << 1   = b0d0  (keep right bits, shift left)
+//   (x >> 1) & 0101 = 0abc & 0101 = 0a0c  (shift left bits right, mask out b)
+//   b0d0 | 0a0c                   = badc  (merge disjoint slots)
 static inline bitint bit_reverse_word(bitint x) {
   x = ((x & 0x55555555u) << 1) | ((x >> 1) & 0x55555555u);
   x = ((x & 0x33333333u) << 2) | ((x >> 2) & 0x33333333u);
@@ -133,7 +137,6 @@ static inline bitint bit_reverse_word(bitint x) {
   return (x << 16) | (x >> 16);
 }
 
-// copy bits to reverse order using 32-bit SWAR word-level reversal (assumes n > 0)
 static void bit_reverse(const bitint *s, bitint *t, int n) {
   int nwords = (n - 1) / BITS + 1;
   int rem = n % BITS;
