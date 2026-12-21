@@ -100,6 +100,8 @@
 
 1. `merge_rev()` and `copy_vector(..., revx = TRUE)` on `logical` vectors now preserve `NA` and negate values properly instead of corrupting them, #114.
 
+1. `ff::as.hi()` on all-`FALSE` `bit` vectors with a virtual window (`vw`) offset preserves `NA_integer_` for `first` and `last` instead of corrupting them, #111.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
