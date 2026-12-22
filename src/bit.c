@@ -920,39 +920,47 @@ static void bit_rangediff_int2bit_rl(int low, int high, const int *y, int ny, bi
 
 // write from low to high values with zero-bit with original sign
 static int bit_rangediff_bit2int_lr(int low, int high, const bitint *b, int *ret) {
-  int n, jb, j, k;
   int u = 0;
-  n = (high - low + 1) / BITS;
+  int len = high - low + 1;
+  int n = len / BITS;
+  int j, jb;
   for (j = 0, jb = 0; j < n; j++, jb += BITS) {
-    for (k = 0; k < BITS; k++) {
-      if (~b[j] & bit_mask1(k))
-        ret[u++] = low + jb + k;
+    bitint w = ~b[j];
+    while (w) {
+      ret[u++] = low + jb + bit_ctz32(w);
+      w &= w - 1u;
     }
   }
-  n = (high - low + 1) % BITS;
-  for (k = 0; k < n; k++) {
-    if (~b[j] & bit_mask1(k))
-      ret[u++] = low + jb + k;
+  int rem = len % BITS;
+  if (rem) {
+    bitint w = (~b[j]) & bit_low_mask(rem);
+    while (w) {
+      ret[u++] = low + jb + bit_ctz32(w);
+      w &= w - 1u;
+    }
   }
   return u;
 }
 
 // write from high to low values with zero-bit with original sign
 static int bit_rangediff_bit2int_rl(int low, int high, const bitint *b, int *ret) {
-  int n, jb, j, k;
   int u = 0;
-  n = (high - low + 1) / BITS;
+  int len = high - low + 1;
+  int n = len / BITS;
+  int j, jb;
   for (j = 0, jb = 0; j < n; j++, jb += BITS) {
-    for (k = 0; k < BITS; k++) {
-      if (~b[j] & bit_mask1(k)) {
-        ret[u++] = high - (jb + k);
-      }
+    bitint w = ~b[j];
+    while (w) {
+      ret[u++] = high - (jb + bit_ctz32(w));
+      w &= w - 1u;
     }
   }
-  n = (high - low + 1) % BITS;
-  for (k = 0; k < n; k++) {
-    if (~b[j] & bit_mask1(k)) {
-      ret[u++] = high - (jb + k);
+  int rem = len % BITS;
+  if (rem) {
+    bitint w = (~b[j]) & bit_low_mask(rem);
+    while (w) {
+      ret[u++] = high - (jb + bit_ctz32(w));
+      w &= w - 1u;
     }
   }
   return u;
@@ -960,38 +968,48 @@ static int bit_rangediff_bit2int_rl(int low, int high, const bitint *b, int *ret
 
 // write from low to high values with zero-bit with reversed sign
 static int bit_rangediff_bit2int_lr_rev(int low, int high, const bitint *b, int *ret) {
-  int n, jb, j, k;
   int u = 0;
-  n = (high - low + 1) / BITS;
+  int len = high - low + 1;
+  int n = len / BITS;
+  int j, jb;
   for (j = 0, jb = 0; j < n; j++, jb += BITS) {
-    for (k = 0; k < BITS; k++) {
-      if (~b[j] & bit_mask1(k))
-        ret[u++] = -low - jb - k;
+    bitint w = ~b[j];
+    while (w) {
+      ret[u++] = -low - jb - bit_ctz32(w);
+      w &= w - 1u;
     }
   }
-  n = (high - low + 1) % BITS;
-  for (k = 0; k < n; k++) {
-    if (~b[j] & bit_mask1(k))
-      ret[u++] = -low - jb - k;
+  int rem = len % BITS;
+  if (rem) {
+    bitint w = (~b[j]) & bit_low_mask(rem);
+    while (w) {
+      ret[u++] = -low - jb - bit_ctz32(w);
+      w &= w - 1u;
+    }
   }
   return u;
 }
 
 // write from high to low values with zero-bit with reversed sign
 static int bit_rangediff_bit2int_rl_rev(int low, int high, const bitint *b, int *ret) {
-  int n, jb, j, k;
   int u = 0;
-  n = (high - low + 1) / BITS;
+  int len = high - low + 1;
+  int n = len / BITS;
+  int j, jb;
   for (j = 0, jb = 0; j < n; j++, jb += BITS) {
-    for (k = 0; k < BITS; k++) {
-      if (~b[j] & bit_mask1(k))
-        ret[u++] = (jb + k) - high;
+    bitint w = ~b[j];
+    while (w) {
+      ret[u++] = (jb + bit_ctz32(w)) - high;
+      w &= w - 1u;
     }
   }
-  n = (high - low + 1) % BITS;
-  for (k = 0; k < n; k++) {
-    if (~b[j] & bit_mask1(k))
-      ret[u++] = (jb + k) - high;
+  int rem = len % BITS;
+  if (rem) {
+    bitint w = (~b[j]) & bit_low_mask(rem);
+    while (w) {
+      ret[u++] = (jb + bit_ctz32(w)) - high;
+      w &= w - 1u;
+    }
   }
   return u;
 }
@@ -1037,34 +1055,45 @@ static int bit_sort_int2bit_rl(const int *i, int ni, int high, bitint *b, int nb
 
 // write all TRUE bit positions+offset to i
 static int bit_sort_bit2int_lr(const bitint *b, int nb, int low, int *i) {
-  int j, jb, k, ii = 0, n = nb / BITS;
+  int ii = 0;
+  int n = nb / BITS;
+  int j, jb;
   for (j = 0, jb = 0; j < n; j++, jb += BITS) {
-    for (k = 0; k < BITS; k++) {
-      if (b[j] & bit_mask1(k))
-        i[ii++] = low + jb + k;
+    bitint w = b[j];
+    while (w) {
+      i[ii++] = low + jb + bit_ctz32(w);
+      w &= w - 1u;
     }
   }
-  n = nb % BITS;
-  for (k = 0; k < n; k++) {
-    if (b[j] & bit_mask1(k))
-      i[ii++] = low + jb + k;
+  int rem = nb % BITS;
+  if (rem) {
+    bitint w = b[j] & bit_low_mask(rem);
+    while (w) {
+      i[ii++] = low + jb + bit_ctz32(w);
+      w &= w - 1u;
+    }
   }
   return ii;
 }
 
 
 static int bit_sort_bit2int_rl(const bitint *b, int nb, int high, int *i) {
-  int j, jb, k, ii = 0, n = nb / BITS;
+  int ii = 0;
+  int n = nb / BITS;
+  int j, jb;
   for (j = 0, jb = 0; j < n; j++, jb += BITS) {
-    for (k = 0; k < BITS; k++) {
-      if (b[j] & bit_mask1(k))
-        i[ii++] = high - (jb + k);
+    bitint w = b[j];
+    while (w) {
+      i[ii++] = high - (jb + bit_ctz32(w));
+      w &= w - 1u;
     }
   }
-  n = nb % BITS;
-  for (k = 0; k < n; k++) {
-    if (b[j] & bit_mask1(k)) {
-      i[ii++] = high - (jb + k);
+  int rem = nb % BITS;
+  if (rem) {
+    bitint w = b[j] & bit_low_mask(rem);
+    while (w) {
+      i[ii++] = high - (jb + bit_ctz32(w));
+      w &= w - 1u;
     }
   }
   return ii;
@@ -1098,18 +1127,22 @@ static int *bit_sort(bitint *b, int nb, int offset, int ni, int *x, int *y, int 
   z = x + w; // first position to write to
   r = 0;     // now used as write index
   for (j = 0, ib = 0; j < n; j++, ib += BITS) {
-    for (k = 0; k < BITS; k++) {
-      if (b[j] & bit_mask1(k)) {
-        b[j] &= bit_mask0(k);
-        z[r++] = offset + ib + k;
-      }
+    bitint word = b[j];
+    if (word) {
+      b[j] = 0u;
+      do {
+        z[r++] = offset + ib + bit_ctz32(word);
+        word &= word - 1u;
+      } while (word);
     }
   }
   n = nb % BITS;
-  for (k = 0; k < n; k++) {
-    if (b[j] & bit_mask1(k)) {
-      b[j] &= bit_mask0(k);
-      z[r++] = offset + ib + k;
+  if (n) {
+    bitint word = b[j] & bit_low_mask(n);
+    b[j] = 0u;
+    while (word) {
+      z[r++] = offset + ib + bit_ctz32(word);
+      word &= word - 1u;
     }
   }
   // now recursively sort the w unsorted elements

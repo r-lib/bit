@@ -124,6 +124,8 @@
 
 1. Extracting indices from `bit` vectors with `as.which()` and `as.bitwhich()` is substantially faster, especially on sparse or very dense vectors.
 
+1. `bit_sort()`, `bit_sort_unique()`, and `bit_rangediff()` are substantially faster, especially on sparse inputs.
+
 # bit 4.6.0
 
 ## BUG FIXES
