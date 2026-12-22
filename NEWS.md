@@ -118,6 +118,8 @@
 
 1. Binary logical operators (`&`, `|`, `==`, `!=`, `xor`) on matching `bit` or `bitwhich` operands are substantially faster.
 
+1. `bit_sort_unique()` is dramatically faster and uses much less memory on sparse integer inputs.
+
 # bit 4.6.0
 
 ## BUG FIXES
