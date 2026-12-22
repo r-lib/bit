@@ -122,6 +122,8 @@
 
 1. `bit_sort()` is faster on sparse inputs and no longer mutates `.Random.seed` on those inputs.
 
+1. Extracting indices from `bit` vectors with `as.which()` and `as.bitwhich()` is substantially faster, especially on sparse or very dense vectors.
+
 # bit 4.6.0
 
 ## BUG FIXES
