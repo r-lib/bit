@@ -102,6 +102,8 @@
 
 1. `ff::as.hi()` on all-`FALSE` `bit` vectors with a virtual window (`vw`) offset preserves `NA_integer_` for `first` and `last` instead of corrupting them, #111.
 
+1. `rev()` on `bit` vectors returns correct results when the length is a multiple of 32 (`>= 64`) and is substantially faster, #97.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
