@@ -2723,66 +2723,38 @@ SEXP R_bit_as_hi(SEXP b_, SEXP range_, SEXP offset_)
   SEXP ret_, first_, dat_, last_, len_, retnames_, rlepackclass_;
   int protectcount = 0;
 
-  bitint word;
-  int k = (range[0] - 1) % BITS;
-  int j = (range[0] - 1) / BITS;
+  int k0 = (range[0] - 1) % BITS;
+  int j0 = (range[0] - 1) / BITS;
   int k1 = (range[1] - 1) % BITS;
   int j1 = (range[1] - 1) / BITS;
   int first = NA_INTEGER;
   int last = -1;  /* setting this to NA_INTEGER means: abort rle */
 
-  int i = NA_INTEGER; /* position */
   RleState st = {NULL, NULL, 0, 0, NA_INTEGER, NA_INTEGER, 0, 1};
 
   /* begin determine first and first increment d (stored in last_diff ld) */
-  if (b_length > 0 && j < j1) {
-    word = b[j];
-    for (; k < BITS; k++) {
-      if (word & bit_mask1(k)) {
-        if (first == NA_INTEGER)
-          first = j * BITS + k;
-        else {
-          st.li = j * BITS + k;
-          st.ld = st.li - first;
-          st.ln = 1;
-          break;
-        }
+  for (int j = j0; b_length > 0 && j <= j1; j++) {
+    bitint w = b[j];
+    if (j == j0) {
+      w &= (0xFFFFFFFFu << k0);
+    }
+    if (j == j1) {
+      w &= (0xFFFFFFFFu >> (LASTBIT - k1));
+    }
+    if (!w) {
+      continue;
+    }
+    if (first == NA_INTEGER) {
+      first = j * BITS + bit_ctz32(w);
+      w &= w - 1u;
+      if (!w) {
+        continue;
       }
     }
-    if (!st.ln) {
-      for (j++; j < j1; j++) {
-        word = b[j];
-        for (k = 0; k < BITS; k++) {
-          if (word & bit_mask1(k)) {
-            if (first == NA_INTEGER)
-              first = j * BITS + k;
-            else {
-              st.li = j * BITS + k;
-              st.ld = st.li - first;
-              st.ln = 1;
-              j = j1 + 1;
-              break;
-            }
-          }
-        }
-      }
-    }
-    k = 0;
-  }
-  if (b_length > 0 && !st.ln && j == j1 && k <= k1) {
-    word = b[j];
-    for (; k <= k1; k++) {
-      if (word & bit_mask1(k)) {
-        if (first == NA_INTEGER)
-          first = j * BITS + k;
-        else {
-          st.li = j * BITS + k;
-          st.ld = st.li - first;
-          st.ln = 1;
-          break;
-        }
-      }
-    }
+    st.li = j * BITS + bit_ctz32(w);
+    st.ld = st.li - first;
+    st.ln = 1;
+    break;
   }
   /* end determine first and first increment d */
 
@@ -2801,50 +2773,28 @@ SEXP R_bit_as_hi(SEXP b_, SEXP range_, SEXP offset_)
       st.val = (int *) R_alloc((size_t) st.n2, sizeof(int));
       st.len = (int *) R_alloc((size_t) st.n2, sizeof(int));
 
-      i = first + st.ld;
-      k = (i + 1) % BITS;
-      j = (i + 1) / BITS;
+      int start = st.li + 1;
+      int js = start / BITS;
+      int ks = start % BITS;
 
       /* begin determine increments */
-      if (b_length > 0 && j < j1) {
-        word = b[j];
-        for (; k < BITS; k++) {
-          i++;
-          if (word & bit_mask1(k)) {
-            if (!rle_append_diff(&st, i)) {
-              last = NA_INTEGER;
-              j = j1 + 1;
-              break;
-            }
-          }
+      for (int j = js; j <= j1; j++) {
+        bitint w = b[j];
+        if (j == js) {
+          w &= (0xFFFFFFFFu << ks);
         }
-        if (last != NA_INTEGER) { /* not aborted rle */
-          for (j++; j < j1; j++) {
-            word = b[j];
-            for (k = 0; k < BITS; k++) {
-              i++;
-              if (word & bit_mask1(k)) {
-                if (!rle_append_diff(&st, i)) {
-                  last = NA_INTEGER;
-                  j = j1 + 1;
-                  break;
-                }
-              }
-            }
-          }
+        if (j == j1) {
+          w &= (0xFFFFFFFFu >> (LASTBIT - k1));
         }
-        k = 0;
-      }
-      if (b_length > 0 && last != NA_INTEGER && j == j1) { /* not aborted rle */
-        word = b[j];
-        for (; k <= k1; k++) {
-          i++;
-          if (word & bit_mask1(k)) {
-            if (!rle_append_diff(&st, i)) {
-              last = NA_INTEGER;
-              break;
-            }
+        while (w) {
+          if (!rle_append_diff(&st, j * BITS + bit_ctz32(w))) {
+            last = NA_INTEGER;
+            break;
           }
+          w &= w - 1u;
+        }
+        if (last == NA_INTEGER) {
+          break;
         }
       }
       if (last != NA_INTEGER) { /* not aborted rle */
@@ -2855,7 +2805,7 @@ SEXP R_bit_as_hi(SEXP b_, SEXP range_, SEXP offset_)
         st.len[st.c] = st.ln;
         st.c++;
         first++;
-        last = range[1] - (i - st.li);
+        last = st.li + 1;
         /* end determine increments */
         PROTECT(values_ = allocVector(INTSXP, st.c));
         values = INTEGER(values_);
