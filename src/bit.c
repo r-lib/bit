@@ -386,6 +386,12 @@ static void bit_set_one(bitint *b, int l, int from, int to) {
 
 // { --- transfer from bit to which for certain range of b ---
 
+// Example: from=30, to=70 (0-based 29..69) spans 3 words (base = R index of bit 0):
+//   word 0 (base =  1): bits 29..31 -> b[0] & (0xFFFFFFFFu << 29)
+//   word 1 (base = 33): bits  0..31 -> b[1]                        (skipped if 0)
+//   word 2 (base = 65): bits  0..5  -> b[2] & (0xFFFFFFFFu >> 26)
+// Inside each word, bit_ctz32(w) gives the lowest 1-bit (e.g. bit 29 -> 1+29 = 30),
+// and w &= w - 1u clears it (10100 & 10011 = 10000).
 static void bit_which_positive(
   const bitint *b,
   int *l,
