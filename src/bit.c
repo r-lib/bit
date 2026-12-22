@@ -194,46 +194,46 @@ static void bit_get(const bitint *b, int *l, int from, int to){
 }
 
 // set range of bit from logical
-static void bit_set(bitint *b, const int *l, int from, int to){
+static void bit_set(bitint *b, const int *l, int from, int to) {
   from--;
   to--;
   bitint word = 0;  /* this init only to keep compiler quiet */
-    int i=0;
-    int k=from%BITS;
-    int j=from/BITS;
-    int k1=to%BITS;
-    int j1=to/BITS;
-    if (j<j1){
-      word = b[j];
-      for(; k<BITS; k++,i++){
-        if (l[i]==FALSE || l[i]==NA_INTEGER)
-          word &= bit_mask0(k);
-        else
-          word |= bit_mask1(k);
-      }
-      b[j] = word;
-      for (j++; j<j1; j++){
-        word = b[j];
-        for(k=0 ;k<BITS; k++,i++){
-          if (l[i]==FALSE || l[i]==NA_INTEGER)
-            word &= bit_mask0(k);
-          else
-            word |= bit_mask1(k);
-        }
-        b[j] = word;
-      }
-      k = 0;
+  int i = 0;
+  int k = from % BITS;
+  int j = from / BITS;
+  int k1 = to % BITS;
+  int j1 = to / BITS;
+  if (j < j1) {
+    word = b[j];
+    for (; k < BITS; k++, i++) {
+      if (l[i] == FALSE || l[i] == NA_INTEGER)
+        word &= bit_mask0(k);
+      else
+        word |= bit_mask1(k);
     }
-    if (j==j1 && k<=k1){
+    b[j] = word;
+    for (j++; j < j1; j++) {
       word = b[j];
-      for(; k<=k1 ;k++,i++){
-        if (l[i]==FALSE || l[i]==NA_INTEGER)
+      for (k = 0; k < BITS; k++, i++) {
+        if (l[i] == FALSE || l[i] == NA_INTEGER)
           word &= bit_mask0(k);
         else
           word |= bit_mask1(k);
       }
       b[j] = word;
     }
+    k = 0;
+  }
+  if (j == j1 && k <= k1) {
+    word = b[j];
+    for (; k <= k1; k++, i++) {
+      if (l[i] == FALSE || l[i] == NA_INTEGER)
+        word &= bit_mask0(k);
+      else
+        word |= bit_mask1(k);
+    }
+    b[j] = word;
+  }
 }
 
 
@@ -298,47 +298,47 @@ static void bit_set_recycle(bitint *b, const int *l, int from, int to, int nl){
 
 
 // dito but with scalar logical
-static void bit_set_one(bitint *b, int l, int from, int to){
+static void bit_set_one(bitint *b, int l, int from, int to) {
   from--;
   to--;
   bitint word = 0;  /* this init only to keep compiler quiet */
-    int k=from%BITS;
-    int j=from/BITS;
-    int k1=to%BITS;
-    int j1=to/BITS;
-    if (l==NA_INTEGER)
-      l = FALSE;
-    if (j<j1){
-      word = b[j];
-      for(; k<BITS; k++){
-        if (l==FALSE)
-          word &= bit_mask0(k);
-        else
-          word |= bit_mask1(k);
-      }
-      b[j] = word;
-      for (j++; j<j1; j++){
-        word = b[j];
-        for(k=0 ;k<BITS; k++){
-          if (l==FALSE)
-            word &= bit_mask0(k);
-          else
-            word |= bit_mask1(k);
-        }
-        b[j] = word;
-      }
-      k = 0;
+  int k = from % BITS;
+  int j = from / BITS;
+  int k1 = to % BITS;
+  int j1 = to / BITS;
+  if (l == NA_INTEGER)
+    l = FALSE;
+  if (j < j1) {
+    word = b[j];
+    for (; k < BITS; k++) {
+      if (l == FALSE)
+        word &= bit_mask0(k);
+      else
+        word |= bit_mask1(k);
     }
-    if (j==j1 && k<=k1){
+    b[j] = word;
+    for (j++; j < j1; j++) {
       word = b[j];
-      for(; k<=k1 ;k++){
-        if (l==FALSE)
+      for (k = 0; k < BITS; k++) {
+        if (l == FALSE)
           word &= bit_mask0(k);
         else
           word |= bit_mask1(k);
       }
       b[j] = word;
     }
+    k = 0;
+  }
+  if (j == j1 && k <= k1) {
+    word = b[j];
+    for (; k <= k1; k++) {
+      if (l == FALSE)
+        word &= bit_mask0(k);
+      else
+        word |= bit_mask1(k);
+    }
+    b[j] = word;
+  }
 }
 
 
@@ -347,38 +347,42 @@ static void bit_set_one(bitint *b, int l, int from, int to){
 
 // { --- transfer from bit to which for certain range of b ---
 
-static void bit_which_positive(const bitint *b, int *l, int from, int to
-                          , int offset // shifts which by offset
-){
+static void bit_which_positive(
+  const bitint *b,
+  int *l,
+  int from,
+  int to,
+  int offset // shifts which by offset
+) {
   int64_t i = (int64_t) from + (int64_t) offset;
   from--;
   to--;
   bitint word;
-  int h=0;
-  int k=from%BITS;
-  int j=from/BITS;
-  int k1=to%BITS;
-  int j1=to/BITS;
-  if (j<j1){
+  int h = 0;
+  int k = from % BITS;
+  int j = from / BITS;
+  int k1 = to % BITS;
+  int j1 = to / BITS;
+  if (j < j1) {
     word = b[j];
-    for(; k<BITS; k++){
+    for (; k < BITS; k++) {
       if (word & bit_mask1(k))
         l[h++] = (int) i;
       i++;
     }
-    for (j++; j<j1; j++){
+    for (j++; j < j1; j++) {
       word = b[j];
-      for(k=0 ;k<BITS; k++){
+      for (k = 0; k < BITS; k++) {
         if (word & bit_mask1(k))
           l[h++] = (int) i;
         i++;
       }
     }
-    k=0;
+    k = 0;
   }
-  if (j==j1 && k<=k1){
+  if (j == j1 && k <= k1) {
     word = b[j];
-    for(; k<=k1 ;k++){
+    for (; k <= k1; k++) {
       if (word & bit_mask1(k))
         l[h++] = (int) i;
       i++;
@@ -387,26 +391,26 @@ static void bit_which_positive(const bitint *b, int *l, int from, int to
 }
 
 
-static void bit_which_negative(const bitint *b, int *l, int from, int to){
-  int i= -to;
+static void bit_which_negative(const bitint *b, int *l, int from, int to) {
+  int i = -to;
   from--;
   to--;
   bitint word;
-  int h=0;
-  int k0=from%BITS;
-  int j0=from/BITS;
-  int k=to%BITS;
-  int j=to/BITS;
-  if (j>j0){
+  int h = 0;
+  int k0 = from % BITS;
+  int j0 = from / BITS;
+  int k = to % BITS;
+  int j = to / BITS;
+  if (j > j0) {
     word = b[j];
-    for(; k>=0; k--){
+    for (; k >= 0; k--) {
       if (!(word & bit_mask1(k)))
         l[h++] = i;
       i++;
     }
-    for (j--; j>j0; j--){
+    for (j--; j > j0; j--) {
       word = b[j];
-      for(k=LASTBIT ;k>=0 ;k--){
+      for (k = LASTBIT; k >= 0; k--) {
         if (!(word & bit_mask1(k)))
           l[h++] = i;
         i++;
@@ -414,9 +418,9 @@ static void bit_which_negative(const bitint *b, int *l, int from, int to){
     }
     k = LASTBIT;
   }
-  if (j==j0 && k>=k0){
+  if (j == j0 && k >= k0) {
     word = b[j];
-    for( ;k>=k0 ;k--){
+    for (; k >= k0; k--) {
       if (!(word & bit_mask1(k)))
         l[h++] = i;
       i++;
@@ -752,68 +756,68 @@ static void bit_replace_but_sorted_recycle(bitint *b, int nb, const int *i, int 
 // replace at all but negative sorted subscripts i
 // there is never ZERO or NA or positive out of range
 // only neg may contain out of range but needs no checking
-static void bit_replace_but_sorted_one(bitint *b, int nb, const int *i, int ni, int l){
+static void bit_replace_but_sorted_one(bitint *b, int nb, const int *i, int ni, int l) {
   int jb, k, w;
-  int j, n = nb/BITS;
-  ni--; // serves as index into i 
-  for (j=0,jb=-1; j<n; j++,jb-=BITS){
-    for (k=0; k<BITS; k++){
-      w = jb-k; 
-      while( i[ni] > w ){
-        if (ni>0)
+  int j, n = nb / BITS;
+  ni--; // serves as index into i
+  for (j = 0, jb = -1; j < n; j++, jb -= BITS) {
+    for (k = 0; k < BITS; k++) {
+      w = jb - k;
+      while (i[ni] > w) {
+        if (ni > 0)
           ni--;
-        else 
+        else
           goto finmain;
       }
-      if ( i[ni] < w){
-        if (l==FALSE || l==NA_INTEGER)  // testing both allows l to be integer (not only logical)
+      if (i[ni] < w) {
+        if (l == FALSE || l == NA_INTEGER)  // testing both allows l to be integer (not only logical)
           b[j] &= bit_mask0(k);
         else
           b[j] |= bit_mask1(k);
       }
     }
   }
-  n = nb%BITS;
-  k=0;
-  
-  for (; k<n; k++){
-    w = jb-k; 
-    while( i[ni] > w ){
-      if (ni>0)
+  n = nb % BITS;
+  k = 0;
+
+  for (; k < n; k++) {
+    w = jb - k;
+    while (i[ni] > w) {
+      if (ni > 0)
         ni--;
-      else 
+      else
         goto finrest;
     }
-    if ( i[ni] < w){
-      if (l==FALSE || l==NA_INTEGER)  // testing both allows l to be integer (not only logical)
+    if (i[ni] < w) {
+      if (l == FALSE || l == NA_INTEGER)  // testing both allows l to be integer (not only logical)
         b[j] &= bit_mask0(k);
       else
         b[j] |= bit_mask1(k);
     }
   }
   return;
-  
+
   finmain:
-    for (; k<BITS; k++){
-      if (l==FALSE || l==NA_INTEGER)  // testing both allows l to be integer (not only logical)
+    for (; k < BITS; k++) {
+      if (l == FALSE || l == NA_INTEGER)  // testing both allows l to be integer (not only logical)
         b[j] &= bit_mask0(k);
       else
         b[j] |= bit_mask1(k);
     }
-    for (++j; j<n; j++){
-      for (k=0; k<BITS; k++){
-        if (l==FALSE || l==NA_INTEGER)  // testing both allows l to be integer (not only logical)
+    for (++j; j < n; j++) {
+      for (k = 0; k < BITS; k++) {
+        if (l == FALSE || l == NA_INTEGER)  // testing both allows l to be integer (not only logical)
           b[j] &= bit_mask0(k);
         else
           b[j] |= bit_mask1(k);
       }
     }
-    n = nb%BITS;
+    n = nb % BITS;
     k = 0;
-  
+
   finrest:
-    for (; k<n; k++){
-      if (l==FALSE || l==NA_INTEGER)  // testing both allows l to be integer (not only logical)
+    for (; k < n; k++) {
+      if (l == FALSE || l == NA_INTEGER)  // testing both allows l to be integer (not only logical)
         b[j] &= bit_mask0(k);
       else
         b[j] |= bit_mask1(k);
@@ -858,79 +862,79 @@ static void bit_rangediff_int2bit_rl(int low, int high, const int *y, int ny, bi
 
 
 // write from low to high values with zero-bit with original sign
-static int bit_rangediff_bit2int_lr(int low, int high, const bitint *b, int *ret){
+static int bit_rangediff_bit2int_lr(int low, int high, const bitint *b, int *ret) {
   int n, jb, j, k;
   int u = 0;
-  n = (high-low+1)/BITS;
-  for (j=0,jb=0; j<n; j++,jb+=BITS){
-    for (k=0; k<BITS; k++){
+  n = (high - low + 1) / BITS;
+  for (j = 0, jb = 0; j < n; j++, jb += BITS) {
+    for (k = 0; k < BITS; k++) {
       if (~b[j] & bit_mask1(k))
-        ret[u++] = low+jb+k;
+        ret[u++] = low + jb + k;
     }
   }
-  n= (high-low+1)%BITS;
-  for (k=0; k<n; k++){
+  n = (high - low + 1) % BITS;
+  for (k = 0; k < n; k++) {
     if (~b[j] & bit_mask1(k))
-      ret[u++] = low+jb+k;
+      ret[u++] = low + jb + k;
   }
   return u;
 }
 
 // write from high to low values with zero-bit with original sign
-static int bit_rangediff_bit2int_rl(int low, int high, const bitint *b, int *ret){
+static int bit_rangediff_bit2int_rl(int low, int high, const bitint *b, int *ret) {
   int n, jb, j, k;
   int u = 0;
-  n = (high-low+1)/BITS;
-  for (j=0,jb=0; j<n; j++,jb+=BITS){
-    for (k=0; k<BITS; k++){
-      if (~b[j] & bit_mask1(k)){
-        ret[u++] = high-(jb+k);
+  n = (high - low + 1) / BITS;
+  for (j = 0, jb = 0; j < n; j++, jb += BITS) {
+    for (k = 0; k < BITS; k++) {
+      if (~b[j] & bit_mask1(k)) {
+        ret[u++] = high - (jb + k);
       }
     }
   }
-  n= (high-low+1)%BITS;
-  for (k=0; k<n; k++){
-    if (~b[j] & bit_mask1(k)){
-      ret[u++] = high-(jb+k);
+  n = (high - low + 1) % BITS;
+  for (k = 0; k < n; k++) {
+    if (~b[j] & bit_mask1(k)) {
+      ret[u++] = high - (jb + k);
     }
   }
   return u;
 }
 
 // write from low to high values with zero-bit with reversed sign
-static int bit_rangediff_bit2int_lr_rev(int low, int high, const bitint *b, int *ret){
+static int bit_rangediff_bit2int_lr_rev(int low, int high, const bitint *b, int *ret) {
   int n, jb, j, k;
   int u = 0;
-  n = (high-low+1)/BITS;
-  for (j=0,jb=0; j<n; j++,jb+=BITS){
-    for (k=0; k<BITS; k++){
+  n = (high - low + 1) / BITS;
+  for (j = 0, jb = 0; j < n; j++, jb += BITS) {
+    for (k = 0; k < BITS; k++) {
       if (~b[j] & bit_mask1(k))
-        ret[u++] = -low-jb-k;
+        ret[u++] = -low - jb - k;
     }
   }
-  n= (high-low+1)%BITS;
-  for (k=0; k<n; k++){
+  n = (high - low + 1) % BITS;
+  for (k = 0; k < n; k++) {
     if (~b[j] & bit_mask1(k))
-      ret[u++] = -low-jb-k;
+      ret[u++] = -low - jb - k;
   }
   return u;
 }
 
 // write from high to low values with zero-bit with reversed sign
-static int bit_rangediff_bit2int_rl_rev(int low, int high, const bitint *b, int *ret){
+static int bit_rangediff_bit2int_rl_rev(int low, int high, const bitint *b, int *ret) {
   int n, jb, j, k;
   int u = 0;
-  n = (high-low+1)/BITS;
-  for (j=0,jb=0; j<n; j++,jb+=BITS){
-    for (k=0; k<BITS; k++){
+  n = (high - low + 1) / BITS;
+  for (j = 0, jb = 0; j < n; j++, jb += BITS) {
+    for (k = 0; k < BITS; k++) {
       if (~b[j] & bit_mask1(k))
-        ret[u++] = (jb+k)-high;
+        ret[u++] = (jb + k) - high;
     }
   }
-  n= (high-low+1)%BITS;
-  for (k=0; k<n; k++){
+  n = (high - low + 1) % BITS;
+  for (k = 0; k < n; k++) {
     if (~b[j] & bit_mask1(k))
-      ret[u++] = (jb+k)-high;
+      ret[u++] = (jb + k) - high;
   }
   return u;
 }
@@ -975,16 +979,16 @@ static int bit_sort_int2bit_rl(const int *i, int ni, int high, bitint *b, int nb
 
 
 // write all TRUE bit positions+offset to i
-static int bit_sort_bit2int_lr(const bitint *b, int nb, int low, int *i){
-  int j, jb, k, ii=0, n= nb/BITS;
-  for (j=0,jb=0; j<n; j++,jb+=BITS){
-    for (k=0; k<BITS; k++){
+static int bit_sort_bit2int_lr(const bitint *b, int nb, int low, int *i) {
+  int j, jb, k, ii = 0, n = nb / BITS;
+  for (j = 0, jb = 0; j < n; j++, jb += BITS) {
+    for (k = 0; k < BITS; k++) {
       if (b[j] & bit_mask1(k))
         i[ii++] = low + jb + k;
     }
   }
-  n= nb%BITS;
-  for (k=0; k<n; k++){
+  n = nb % BITS;
+  for (k = 0; k < n; k++) {
     if (b[j] & bit_mask1(k))
       i[ii++] = low + jb + k;
   }
@@ -992,17 +996,17 @@ static int bit_sort_bit2int_lr(const bitint *b, int nb, int low, int *i){
 }
 
 
-static int bit_sort_bit2int_rl(const bitint *b, int nb, int high, int *i){
-  int j, jb, k, ii=0, n= nb/BITS;
-  for (j=0,jb=0; j<n; j++,jb+=BITS){
-    for (k=0; k<BITS; k++){
+static int bit_sort_bit2int_rl(const bitint *b, int nb, int high, int *i) {
+  int j, jb, k, ii = 0, n = nb / BITS;
+  for (j = 0, jb = 0; j < n; j++, jb += BITS) {
+    for (k = 0; k < BITS; k++) {
       if (b[j] & bit_mask1(k))
         i[ii++] = high - (jb + k);
     }
   }
-  n= nb%BITS;
-  for (k=0; k<n; k++){
-    if (b[j] & bit_mask1(k)){
+  n = nb % BITS;
+  for (k = 0; k < n; k++) {
+    if (b[j] & bit_mask1(k)) {
       i[ii++] = high - (jb + k);
     }
   }
@@ -1012,20 +1016,20 @@ static int bit_sort_bit2int_rl(const bitint *b, int nb, int high, int *i){
 
 // receives integers in x and returns sorted in y // [[Rcpp::export]]
 // while making use of b
-static int *bit_sort(bitint *b, int nb, int offset, int ni, int *x, int*y, int depth){
-  int ib, r, w, j, k, n= nb/BITS;
+static int *bit_sort(bitint *b, int nb, int offset, int ni, int *x, int *y, int depth) {
+  int ib, r, w, j, k, n = nb / BITS;
   int *z;
   // walk front to back and check bit values of x-offset
   // if they are FALSE do nothing but set x-offset to TRUE
   // if they are TRUE we have a duplicate and write the duplicate from front to back
   // (yes, overwriting values of x, but those can be recovered fro the bit vector)
-  for (r=0,w=0;r<ni;r++){
+  for (r = 0, w = 0; r < ni; r++) {
     ib = x[r] - offset;
-    j = ib/BITS;
-    k = ib%BITS;
-    if (b[j] & bit_mask1(k)){
+    j = ib / BITS;
+    k = ib % BITS;
+    if (b[j] & bit_mask1(k)) {
       x[w++] = x[r];
-    }else{
+    } else {
       b[j] |= bit_mask1(k);
     }
   }
@@ -1034,47 +1038,47 @@ static int *bit_sort(bitint *b, int nb, int offset, int ni, int *x, int*y, int d
   // in positions w..(ni-1)
   // this is like bit_sort_bit2int(b, ni-w, offset, x+w);
   // but freeing the bit vector for further use
-  z = x+w; // first position to write to
-  r = 0;   // now used as write index
-  for (j=0,ib=0; j<n; j++,ib+=BITS){
-    for (k=0; k<BITS; k++){
-      if (b[j] & bit_mask1(k)){
+  z = x + w; // first position to write to
+  r = 0;     // now used as write index
+  for (j = 0, ib = 0; j < n; j++, ib += BITS) {
+    for (k = 0; k < BITS; k++) {
+      if (b[j] & bit_mask1(k)) {
         b[j] &= bit_mask0(k);
         z[r++] = offset + ib + k;
       }
     }
   }
-  n= nb%BITS;
-  for (k=0; k<n; k++){
-    if (b[j] & bit_mask1(k)){
+  n = nb % BITS;
+  for (k = 0; k < n; k++) {
+    if (b[j] & bit_mask1(k)) {
       b[j] &= bit_mask0(k);
       z[r++] = offset + ib + k;
     }
   }
   // now recursively sort the w unsorted elements
   // and merge the two sorted sequences
-  if (depth<=1 || w < INSERTIONSORT_LIMIT){
-    // sorting in-place with three-way quicksort 
+  if (depth <= 1 || w < INSERTIONSORT_LIMIT) {
+    // sorting in-place with three-way quicksort
     // because we have duplicates !!
-    int_quicksort3(x, 0, w-1);
-    int_merge_union_all(x, w, x+w, ni-w, y);
+    int_quicksort3(x, 0, w - 1);
+    int_merge_union_all(x, w, x + w, ni - w, y);
     return y;
-  }else{
+  } else {
     // sorting to y
-    z = bit_sort(b, nb, offset, w, x, y, depth-1);
-    if (z==x){
+    z = bit_sort(b, nb, offset, w, x, y, depth - 1);
+    if (z == x) {
       // merge to y
-      int_merge_union_all(x, w, x+w, ni-w, y);
+      int_merge_union_all(x, w, x + w, ni - w, y);
       return y;
-    }else{
+    } else {
       // merging inplace to x while reading from x and y
-      // int_merge_union_all is stable, 
+      // int_merge_union_all is stable,
       // hence first takes from the first vector
       // hence can be used here
       // xx OPTIMIZATION OPPORTUNITY: theoretically we can stop merging as soon as y[0..(w-1)] is exhausted
       //    however, presortedness is unlikely to be the case here
       //    since the w are a (duplicate) sample of ni-w
-      int_merge_union_all(y, w, x+w, ni-w, x);
+      int_merge_union_all(y, w, x + w, ni - w, x);
       return x;
     }
   }
@@ -2307,8 +2311,8 @@ SEXP R_bit_sort(SEXP b_, SEXP i_, SEXP range_, SEXP na_last_, SEXP depth_){
   }
 }
 
-SEXP R_bit_sort_unique(SEXP b_, SEXP i_, SEXP range_, SEXP nalast_, SEXP decreasing_){
-  bitint *b = (bitint*) INTEGER(b_);
+SEXP R_bit_sort_unique(SEXP b_, SEXP i_, SEXP range_, SEXP nalast_, SEXP decreasing_) {
+  bitint *b = (bitint *) INTEGER(b_);
   int nb = bit_length(b_);
   int nalast = asLogical(nalast_);
   int decreasing = asLogical(decreasing_);
@@ -2322,39 +2326,39 @@ SEXP R_bit_sort_unique(SEXP b_, SEXP i_, SEXP range_, SEXP nalast_, SEXP decreas
     sumNA = bit_sort_int2bit_rl(i, ni, r[1], b, nb);
   else
     sumNA = bit_sort_int2bit_lr(i, ni, r[0], b, nb);
-  if (sumNA == 0 || nalast == NA_LOGICAL){
-    PROTECT( ret_ = allocVector(INTSXP,ni) );
+  if (sumNA == 0 || nalast == NA_LOGICAL) {
+    PROTECT(ret_ = allocVector(INTSXP, ni));
     ret = INTEGER(ret_);
     if (decreasing)
       ni = bit_sort_bit2int_rl(b, nb, r[1], ret);
     else
       ni = bit_sort_bit2int_lr(b, nb, r[0], ret);
     ret_ = Rf_lengthgets(ret_, ni);  // no REPROTECT needed as long as we leave function immediately
-  }else if (nalast==TRUE){
-    PROTECT( ret_ = allocVector(INTSXP,ni+1) );
+  } else if (nalast == TRUE) {
+    PROTECT(ret_ = allocVector(INTSXP, ni + 1));
     ret = INTEGER(ret_);
     if (decreasing)
       ni = bit_sort_bit2int_rl(b, nb, r[1], ret);
     else
       ni = bit_sort_bit2int_lr(b, nb, r[0], ret);
     ret[ni] = NA_INTEGER;
-    ret_ = Rf_lengthgets(ret_, ni+1);  // no REPROTECT needed as long as we leave function immediately
-  }else{
-    PROTECT( ret_ = allocVector(INTSXP,ni+1) );
+    ret_ = Rf_lengthgets(ret_, ni + 1);  // no REPROTECT needed as long as we leave function immediately
+  } else {
+    PROTECT(ret_ = allocVector(INTSXP, ni + 1));
     ret = INTEGER(ret_);
     ret[0] = NA_INTEGER;
     if (decreasing)
-      ni = bit_sort_bit2int_rl(b, nb, r[1], ret+1);
+      ni = bit_sort_bit2int_rl(b, nb, r[1], ret + 1);
     else
-      ni = bit_sort_bit2int_lr(b, nb, r[0], ret+1);
-    ret_ = Rf_lengthgets(ret_, ni+1);  // no REPROTECT needed as long as we leave function immediately
+      ni = bit_sort_bit2int_lr(b, nb, r[0], ret + 1);
+    ret_ = Rf_lengthgets(ret_, ni + 1);  // no REPROTECT needed as long as we leave function immediately
   }
   UNPROTECT(1);
   return(ret_);
 }
 
-SEXP R_bit_rangediff(SEXP b_, SEXP rx_, SEXP y_, SEXP revx_, SEXP revy_){
-  bitint *b = (bitint*) INTEGER(b_);
+SEXP R_bit_rangediff(SEXP b_, SEXP rx_, SEXP y_, SEXP revx_, SEXP revy_) {
+  bitint *b = (bitint *) INTEGER(b_);
   int revx = asLogical(revx_);
   int revy = asLogical(revy_);
   const int *rx = INTEGER_RO(rx_);
@@ -2363,46 +2367,46 @@ SEXP R_bit_rangediff(SEXP b_, SEXP rx_, SEXP y_, SEXP revx_, SEXP revy_){
   SEXP ret_;
   int *ret;
   int decreasing = 0;
-  if (rx[0]>rx[1]){
+  if (rx[0] > rx[1]) {
     decreasing = 1;
-    nx = rx[0] -  rx[1] + 1;
-  }else{
-    nx = rx[1] -  rx[0] + 1;
+    nx = rx[0] - rx[1] + 1;
+  } else {
+    nx = rx[1] - rx[0] + 1;
   }
-  PROTECT( ret_ = allocVector(INTSXP,nx) );
+  PROTECT(ret_ = allocVector(INTSXP, nx));
   ret = INTEGER(ret_);
-  if (decreasing){
-    if (revx){
-      if (revy){
+  if (decreasing) {
+    if (revx) {
+      if (revy) {
         bit_rangediff_int2bit_lr(rx[1], rx[0], y, ny, b);
         nx = bit_rangediff_bit2int_lr_rev(rx[1], rx[0], b, ret);
-      }else{
+      } else {
         bit_rangediff_int2bit_rl(-rx[0], -rx[1], y, ny, b);
         nx = bit_rangediff_bit2int_rl(-rx[0], -rx[1], b, ret);
       }
-    }else{
-      if (revy){
+    } else {
+      if (revy) {
         bit_rangediff_int2bit_lr(-rx[0], -rx[1], y, ny, b);
         nx = bit_rangediff_bit2int_lr_rev(-rx[0], -rx[1], b, ret);
-      }else{
+      } else {
         bit_rangediff_int2bit_rl(rx[1], rx[0], y, ny, b);
         nx = bit_rangediff_bit2int_rl(rx[1], rx[0], b, ret);
       }
     }
-  }else{
-    if (revx){
-      if (revy){
+  } else {
+    if (revx) {
+      if (revy) {
         bit_rangediff_int2bit_rl(rx[0], rx[1], y, ny, b);
         nx = bit_rangediff_bit2int_rl_rev(rx[0], rx[1], b, ret);
-      }else{
+      } else {
         bit_rangediff_int2bit_lr(-rx[1], -rx[0], y, ny, b);
         nx = bit_rangediff_bit2int_lr(-rx[1], -rx[0], b, ret);
       }
-    }else{
-      if (revy){
+    } else {
+      if (revy) {
         bit_rangediff_int2bit_rl(-rx[1], -rx[0], y, ny, b);
         nx = bit_rangediff_bit2int_rl_rev(-rx[1], -rx[0], b, ret);
-      }else{
+      } else {
         bit_rangediff_int2bit_lr(rx[0], rx[1], y, ny, b);
         nx = bit_rangediff_bit2int_lr(rx[0], rx[1], b, ret);
       }
