@@ -349,7 +349,7 @@ test_that("bit_sort() sorts inputs across range sizes and densities and validate
 patrick::with_parameters_test_that(
   "sparse bit_sort() matches sort() and does not mutate .Random.seed:",
   {
-    withr::local_seed(123L)
+    withr::local_preserve_seed()
     imax <- .Machine$integer.max
     sparse_cases <- list(
       small_sparse = c(200L, 1L, 100L, 50L, 100L, NA_integer_, NA_integer_),
