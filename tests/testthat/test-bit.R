@@ -1833,7 +1833,7 @@ patrick::with_parameters_test_that(
 )
 
 patrick::with_parameters_test_that(
-  "branchless bit_set() handles non-1 integers, extremes, 0, and NA:",
+  "as.bit() on integer handles non-1 values, extremes, 0, and NA:",
   {
     int_pat <- c(0L, 1L, -1L, 2L, -2L, NA_integer_, .Machine$integer.max, -.Machine$integer.max)
     x_int <- rep_len(int_pat, n)
@@ -1844,7 +1844,7 @@ patrick::with_parameters_test_that(
 )
 
 patrick::with_parameters_test_that(
-  "branchless bit_set() preserves surrounding bits across ranges:",
+  "subassigning ri() ranges on bit preserves surrounding bits:",
   {
     ranges <- list(
       r1_10 = c(1L, 10L),
