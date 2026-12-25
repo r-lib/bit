@@ -347,7 +347,7 @@ static void bit_set_one(bitint *b, int l, int from, int to) {
   bool set_true = (l != FALSE && l != NA_INTEGER);
 
   if (j == j1) {
-    bitint mask = (0xFFFFFFFFu << k) & (0xFFFFFFFFu >> (LASTBIT - k1));
+    bitint mask = bit_range_mask(k, k1);
     if (set_true) {
       b[j] |= mask;
     } else {
@@ -356,8 +356,8 @@ static void bit_set_one(bitint *b, int l, int from, int to) {
     return;
   }
 
-  bitint first_mask = 0xFFFFFFFFu << k;
-  bitint last_mask = 0xFFFFFFFFu >> (LASTBIT - k1);
+  bitint first_mask = bit_range_mask(k, LASTBIT);
+  bitint last_mask = bit_range_mask(0, k1);
   if (set_true) {
     b[j] |= first_mask;
     if (j + 1 < j1) {
@@ -850,7 +850,7 @@ static void bit_replace_but_sorted_one(bitint *b, int nb, const int *i, int ni, 
 
   finmain:
     {
-      bitint mask = 0xFFFFFFFFu << k;
+      bitint mask = bit_range_mask(k, LASTBIT);
       if (set_true) {
         b[j] |= mask;
       } else {
@@ -866,7 +866,7 @@ static void bit_replace_but_sorted_one(bitint *b, int nb, const int *i, int ni, 
 
   finrest:
     if (k < n) {
-      bitint mask = (0xFFFFFFFFu << k) & (0xFFFFFFFFu >> (LASTBIT - (n - 1)));
+      bitint mask = bit_range_mask(k, n - 1);
       if (set_true) {
         b[j] |= mask;
       } else {
