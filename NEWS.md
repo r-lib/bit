@@ -134,6 +134,8 @@
 
 1. Extracting indices from `bit` vectors via `ff::as.hi()` is substantially faster, especially on sparse vectors.
 
+1. `merge_first*()`, `merge_last*()`, and `merge_range*()` are dramatically faster on asymmetric inputs, and `merge_rangesect()` uses much less memory on large ranges.
+
 # bit 4.6.0
 
 ## BUG FIXES
