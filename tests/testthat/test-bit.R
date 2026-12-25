@@ -1886,32 +1886,23 @@ patrick::with_parameters_test_that(
   {
     l <- rep(FALSE, 128L)
     b <- bit(128L)
-    b[ri(rng[1L], rng[2L], 128L)] <- TRUE
-    l[rng[1L]:rng[2L]] <- TRUE
+    b[ri(range_lower, range_upper, 128L)] <- TRUE
+    l[range_lower:range_upper] <- TRUE
     expect_identical(as.logical(b), l)
 
-    b[ri(rng[1L], rng[2L], 128L)] <- FALSE
-    l[rng[1L]:rng[2L]] <- FALSE
+    b[ri(range_lower, range_upper, 128L)] <- FALSE
+    l[range_lower:range_upper] <- FALSE
     expect_identical(as.logical(b), l)
 
     b[] <- TRUE
     l[] <- TRUE
-    b[ri(rng[1L], rng[2L], 128L)] <- NA
-    l[rng[1L]:rng[2L]] <- FALSE
+    b[ri(range_lower, range_upper, 128L)] <- NA
+    l[range_lower:range_upper] <- FALSE
     expect_identical(as.logical(b), l)
   },
-  .cases = patrick::cases(
-    r1_1 = list(rng = c(1L, 1L)),
-    r32_32 = list(rng = c(32L, 32L)),
-    r5_20 = list(rng = c(5L, 20L)),
-    r1_32 = list(rng = c(1L, 32L)),
-    r33_64 = list(rng = c(33L, 64L)),
-    r1_64 = list(rng = c(1L, 64L)),
-    r30_35 = list(rng = c(30L, 35L)),
-    r32_65 = list(rng = c(32L, 65L)),
-    r1_96 = list(rng = c(1L, 96L)),
-    r5_120 = list(rng = c(5L, 120L)),
-    r1_128 = list(rng = c(1L, 128L))
+  .cases = data.frame(
+    range_lower = c(1L, 32L, 5L, 1L, 33L, 1L, 30L, 32L, 1L, 5L, 1L),
+    range_upper = c(1L, 32L, 20L, 32L, 64L, 64L, 35L, 65L, 96L, 120L, 128L)
   )
 )
 
