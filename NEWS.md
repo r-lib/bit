@@ -132,6 +132,8 @@
 
 1. Scalar range assignment and negative-index scalar replacement on `bit` vectors are substantially faster.
 
+1. Extracting indices from `bit` vectors via `ff::as.hi()` is substantially faster, especially on sparse vectors.
+
 # bit 4.6.0
 
 ## BUG FIXES
