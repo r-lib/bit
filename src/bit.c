@@ -247,7 +247,7 @@ static void bit_set(bitint *b, const int *l, int from, int to) {
   int k1 = to % BITS;
   int j1 = to / BITS;
   if (j < j1) {
-    bitint mask = 0xFFFFFFFFu << k;
+    bitint mask = bit_range_mask(k, LASTBIT);
     bitint word = b[j] & ~mask;
     for (; k < BITS; k++, i++) {
       word |= bit_from_int(l[i]) << k;
@@ -263,7 +263,7 @@ static void bit_set(bitint *b, const int *l, int from, int to) {
     k = 0;
   }
   if (j == j1 && k <= k1) {
-    bitint mask = (0xFFFFFFFFu << k) & (0xFFFFFFFFu >> (LASTBIT - k1));
+    bitint mask = bit_range_mask(k, k1);
     bitint word = b[j] & ~mask;
     for (; k <= k1; k++, i++) {
       word |= bit_from_int(l[i]) << k;
@@ -380,9 +380,9 @@ static void bit_set_one(bitint *b, int l, int from, int to) {
 // { --- transfer from bit to which for certain range of b ---
 
 // Example: from=30, to=70 (0-based 29..69) spans 3 words (base = R index of bit 0):
-//   word 0 (base =  1): bits 29..31 -> b[0] & (0xFFFFFFFFu << 29)
-//   word 1 (base = 33): bits  0..31 -> b[1]                        (skipped if 0)
-//   word 2 (base = 65): bits  0..5  -> b[2] & (0xFFFFFFFFu >> 26)
+//   word 0 (base =  1): bits 29..31 -> b[0] & bit_range_mask(29, 31)
+//   word 1 (base = 33): bits  0..31 -> b[1]                           (skipped if 0)
+//   word 2 (base = 65): bits  0..5  -> b[2] & bit_range_mask(0, 5)
 // Inside each word, bit_ctz32(w) gives the lowest 1-bit (e.g. bit 29 -> 1+29 = 30),
 // and w &= w - 1u clears it (10100 & 10011 = 10000).
 static void bit_which_positive(
@@ -410,7 +410,7 @@ static void bit_which_positive(
     return;
   }
 
-  bitint w = b[j] & (0xFFFFFFFFu << k);
+  bitint w = b[j] & bit_range_mask(k, LASTBIT);
   while (w) {
     l[h++] = (int) (base + bit_ctz32(w));
     w &= w - 1u;
@@ -425,7 +425,7 @@ static void bit_which_positive(
     }
   }
 
-  w = b[j1] & (0xFFFFFFFFu >> (LASTBIT - k1));
+  w = b[j1] & bit_range_mask(0, k1);
   while (w) {
     l[h++] = (int) (base + bit_ctz32(w));
     w &= w - 1u;
@@ -453,7 +453,7 @@ static void bit_which_negative(const bitint *b, int *l, int from, int to) {
     return;
   }
 
-  bitint w = (~b[j]) & (0xFFFFFFFFu >> (LASTBIT - k1));
+  bitint w = (~b[j]) & bit_range_mask(0, k1);
   while (w) {
     int bit = LASTBIT - bit_clz32(w);
     l[h++] = base - bit;
@@ -470,7 +470,7 @@ static void bit_which_negative(const bitint *b, int *l, int from, int to) {
     }
   }
 
-  w = (~b[j0]) & (0xFFFFFFFFu << k0);
+  w = (~b[j0]) & bit_range_mask(k0, LASTBIT);
   while (w) {
     int bit = LASTBIT - bit_clz32(w);
     l[h++] = base - bit;
