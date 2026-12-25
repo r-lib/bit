@@ -1959,7 +1959,7 @@ local({
   )
 
   patrick::with_parameters_test_that(
-    "all/any/sum.which handle full-vector summaries:",
+    "all(), any(), and sum() on which handle full-vector summaries:",
     {
       l <- bw_patterns[[pat]]
       wh <- as.which(l)
@@ -1971,7 +1971,7 @@ local({
   )
 
   patrick::with_parameters_test_that(
-    "all/any/sum on bitwhich and which compute range summaries in O(log n):",
+    "all(), any(), and sum() on bitwhich and which match bit across ranges:",
     {
       l <- bw_patterns[[pat]]
       rng <- bw_ranges[[rng_name]]
@@ -1992,7 +1992,7 @@ local({
     )
   )
 
-  test_that("all/any/sum on bitwhich handle large ranges and validate bounds", {
+  test_that("all(), any(), and sum() on bitwhich handle large ranges and validate bounds", {
     n_big <- 10000000L
     bw_pos <- bitwhich(n_big, c(5L, 100L, 1000000L))
     bw_neg <- bitwhich(n_big, -c(5L, 100L, 1000000L))
