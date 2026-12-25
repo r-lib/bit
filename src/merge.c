@@ -50,18 +50,18 @@ static inline int vec_pos1(int i, int n, bool rev) {
   return rev ? n - i : i + 1;
 }
 
-// Logical k-th element (0 <= k < nb) of sorted vector b (ascending when !rev,
-// reversed-negated ascending when rev).
-static inline int vec_logical_val(const int *b, int nb, int k, bool rev) {
+// k-th element (0 <= k < nb) of b in ascending order.
+// Example: b = [-10, -7, -2] with rev = true represents [2, 7, 10],
+// so k = 0 -> -b[2] = 2, k = 1 -> -b[1] = 7, k = 2 -> -b[0] = 10.
+static inline int vec_nth(const int *b, int nb, int k, bool rev) {
   return rev ? neg_int(b[nb - 1 - k]) : b[k];
 }
 
-// First logical index k in [lo, hi) with vec_logical_val(b, nb, k, rev) >= target
-// (or hi if all elements in [lo, hi) are < target).
+// First index k in [lo, hi) with vec_nth(b, nb, k, rev) >= target (or hi if none).
 static inline int vec_lower_bound(const int *b, int nb, int lo, int hi, int target, bool rev) {
   while (lo < hi) {
     int mid = lo + ((hi - lo) >> 1);
-    if (vec_logical_val(b, nb, mid, rev) < target) {
+    if (vec_nth(b, nb, mid, rev) < target) {
       lo = mid + 1;
     } else {
       hi = mid;
@@ -70,12 +70,11 @@ static inline int vec_lower_bound(const int *b, int nb, int lo, int hi, int targ
   return lo;
 }
 
-// First logical index k in [lo, hi) with vec_logical_val(b, nb, k, rev) > target
-// (or hi if all elements in [lo, hi) are <= target).
+// First index k in [lo, hi) with vec_nth(b, nb, k, rev) > target (or hi if none).
 static inline int vec_upper_bound(const int *b, int nb, int lo, int hi, int target, bool rev) {
   while (lo < hi) {
     int mid = lo + ((hi - lo) >> 1);
-    if (vec_logical_val(b, nb, mid, rev) <= target) {
+    if (vec_nth(b, nb, mid, rev) <= target) {
       lo = mid + 1;
     } else {
       hi = mid;
@@ -466,7 +465,7 @@ static inline int merge_firstin_impl(
     int lo, int hi, const int *b, int nb, bool rev_b) {
   int k = vec_lower_bound(b, nb, 0, nb, lo, rev_b);
   if (k < nb) {
-    int vb = vec_logical_val(b, nb, k, rev_b);
+    int vb = vec_nth(b, nb, k, rev_b);
     if (vb <= hi) {
       return vb;
     }
@@ -478,7 +477,7 @@ static inline int merge_lastin_impl(
     int lo, int hi, const int *b, int nb, bool rev_b) {
   int k = vec_upper_bound(b, nb, 0, nb, hi, rev_b);
   if (k > 0) {
-    int vb = vec_logical_val(b, nb, k - 1, rev_b);
+    int vb = vec_nth(b, nb, k - 1, rev_b);
     if (vb >= lo) {
       return vb;
     }
@@ -492,7 +491,7 @@ static inline int merge_firstnotin_impl(
   int64_t hi64 = hi;
   int k = vec_lower_bound(b, nb, 0, nb, lo, rev_b);
   while (ia <= hi64 && k < nb) {
-    int vb = vec_logical_val(b, nb, k, rev_b);
+    int vb = vec_nth(b, nb, k, rev_b);
     if (ia < vb) {
       return (int) ia;
     }
@@ -512,7 +511,7 @@ static inline int merge_lastnotin_impl(
   int64_t ia = hi;
   int k = vec_upper_bound(b, nb, 0, nb, hi, rev_b) - 1;
   while (ia >= lo64 && k >= 0) {
-    int vb = vec_logical_val(b, nb, k, rev_b);
+    int vb = vec_nth(b, nb, k, rev_b);
     if (ia > vb) {
       return (int) ia;
     }
@@ -535,10 +534,10 @@ static inline SEXP merge_rangesect_sexp(
   int *ret = INTEGER(ret_);
   int ic = 0;
   if (k0 < k1) {
-    int last = vec_logical_val(b, nb, k0, rev_b);
+    int last = vec_nth(b, nb, k0, rev_b);
     ret[ic++] = last;
     for (int k = k0 + 1; k < k1; k++) {
-      int vb = vec_logical_val(b, nb, k, rev_b);
+      int vb = vec_nth(b, nb, k, rev_b);
       if (vb != last) {
         ret[ic++] = vb;
         last = vb;
@@ -559,7 +558,7 @@ static inline int merge_rangediff_impl(
   int k = vec_lower_bound(b, nb, 0, nb, lo, rev_b);
   int ic = 0;
   while (ia <= hi64 && k < nb) {
-    int vb = vec_logical_val(b, nb, k, rev_b);
+    int vb = vec_nth(b, nb, k, rev_b);
     if (ia < vb) {
       c[ic++] = (int) ia;
       ia++;
@@ -587,7 +586,7 @@ static inline void merge_range_membership_impl(
   int hit = invert ? FALSE : TRUE;
   int miss = invert ? TRUE : FALSE;
   while (ia <= hi64 && k < nb) {
-    int vb = vec_logical_val(b, nb, k, rev_b);
+    int vb = vec_nth(b, nb, k, rev_b);
     if (vb < ia) {
       k++;
     } else {
