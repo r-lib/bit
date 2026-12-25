@@ -130,6 +130,8 @@
 
 1. Coercing logical or integer vectors to `bit` and assigning ranges into `bit` vectors is substantially faster.
 
+1. Scalar range assignment and negative-index scalar replacement on `bit` vectors are substantially faster.
+
 # bit 4.6.0
 
 ## BUG FIXES

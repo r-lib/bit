@@ -1872,3 +1872,71 @@ patrick::with_parameters_test_that(
     stringsAsFactors = FALSE
   )
 )
+
+test_that("scalar subassignment handles 0-length bit vectors", {
+  b0 <- bit(0L)
+  b0[] <- TRUE
+  expect_identical(as.logical(b0), logical())
+  b0[] <- FALSE
+  expect_identical(as.logical(b0), logical())
+})
+
+patrick::with_parameters_test_that(
+  "scalar range subassignment on bit handles word boundaries:",
+  {
+    l <- rep(FALSE, 128L)
+    b <- bit(128L)
+    b[ri(range_lower, range_upper, 128L)] <- TRUE
+    l[range_lower:range_upper] <- TRUE
+    expect_identical(as.logical(b), l)
+
+    b[ri(range_lower, range_upper, 128L)] <- FALSE
+    l[range_lower:range_upper] <- FALSE
+    expect_identical(as.logical(b), l)
+
+    b[] <- TRUE
+    l[] <- TRUE
+    b[ri(range_lower, range_upper, 128L)] <- NA
+    l[range_lower:range_upper] <- FALSE
+    expect_identical(as.logical(b), l)
+  },
+  .cases = data.frame(
+    range_lower = c(1L, 32L, 5L, 1L, 33L, 1L, 30L, 32L, 1L, 5L, 1L),
+    range_upper = c(1L, 32L, 20L, 32L, 64L, 64L, 35L, 65L, 96L, 120L, 128L)
+  )
+)
+
+patrick::with_parameters_test_that(
+  "negative-index scalar subassignment on bit handles word boundaries:",
+  {
+    idx <- switch(
+      idx_kind,
+      neg1 = -1L,
+      neg2_1 = c(-2L, -1L),
+      neg1_35 = c(-1L, -35L),
+      neg_n = -n,
+      neg_n_1 = -(n - 1L)
+    )
+    idx_valid <- idx[abs(idx) <= n]
+    l <- rep(FALSE, n)
+    b <- bit(n)
+    b[idx_valid] <- TRUE
+    l[idx_valid] <- TRUE
+    expect_identical(as.logical(b), l)
+
+    b[idx_valid] <- FALSE
+    l[idx_valid] <- FALSE
+    expect_identical(as.logical(b), l)
+
+    b[] <- TRUE
+    l[] <- TRUE
+    b[idx_valid] <- NA
+    l[idx_valid] <- FALSE
+    expect_identical(as.logical(b), l)
+  },
+  .cases = expand.grid(
+    n = c(32L, 40L, 64L, 96L, 100L),
+    idx_kind = c("neg1", "neg2_1", "neg1_35", "neg_n", "neg_n_1"),
+    stringsAsFactors = FALSE
+  )
+)
