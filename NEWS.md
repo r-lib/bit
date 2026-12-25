@@ -128,6 +128,8 @@
 
 1. `bit_sort_unique()` and `bit_rangediff()` are faster and reduce peak memory allocation on dense inputs.
 
+1. Coercing logical or integer vectors to `bit` and assigning ranges into `bit` vectors is substantially faster.
+
 # bit 4.6.0
 
 ## BUG FIXES

@@ -1831,3 +1831,44 @@ patrick::with_parameters_test_that(
     range_upper = c(32L, 64L, 20L, 100L, 127L)
   )
 )
+
+patrick::with_parameters_test_that(
+  "as.bit() on integer handles non-1 values, extremes, 0, and NA:",
+  {
+    int_pat <- c(0L, 1L, -1L, 2L, -2L, NA_integer_, .Machine$integer.max, -.Machine$integer.max)
+    x_int <- rep_len(int_pat, n)
+    expected <- !is.na(x_int) & x_int != 0L
+    expect_identical(as.logical(as.bit(x_int)), expected)
+  },
+  n = c(10L, 32L, 64L, 100L, 130L)
+)
+
+patrick::with_parameters_test_that(
+  "subassigning ri() ranges on bit preserves surrounding bits:",
+  {
+    ranges <- list(
+      r1_10 = c(1L, 10L),
+      r5_20 = c(5L, 20L),
+      r1_32 = c(1L, 32L),
+      r30_35 = c(30L, 35L),
+      r32_65 = c(32L, 65L),
+      r1_96 = c(1L, 96L),
+      r5_120 = c(5L, 120L),
+      r1_128 = c(1L, 128L)
+    )
+    rng <- ranges[[rng_name]]
+    lgl_pat <- c(TRUE, FALSE, NA, TRUE, FALSE, FALSE, NA)
+    vals <- rep_len(lgl_pat, rng[2L] - rng[1L] + 1L)
+    b <- bit(128L)
+    if (init_val) b[] <- TRUE
+    l <- rep(init_val, 128L)
+    b[ri(rng[1L], rng[2L], 128L)] <- vals
+    l[rng[1L]:rng[2L]] <- !is.na(vals) & vals
+    expect_identical(as.logical(b), l)
+  },
+  .cases = expand.grid(
+    init_val = c(FALSE, TRUE),
+    rng_name = c("r1_10", "r5_20", "r1_32", "r30_35", "r32_65", "r1_96", "r5_120", "r1_128"),
+    stringsAsFactors = FALSE
+  )
+)
