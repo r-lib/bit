@@ -1181,13 +1181,14 @@ patrick::with_parameters_test_that(
     expect_identical(range(w), range(b))
     expect_identical(summary(w), summary(b))
   },
-  .cases = patrick::cases(
-    empty = list(l = logical()),
-    single_false = list(l = FALSE),
-    single_true = list(l = TRUE),
-    all_false = list(l = rep(FALSE, 10L)),
-    all_true = list(l = rep(TRUE, 10L)),
-    sparse = list(l = c(FALSE, TRUE, FALSE, FALSE, TRUE, TRUE, FALSE, TRUE, FALSE, FALSE))
+  .test_name = c("empty", "single_false", "single_true", "all_false", "all_true", "sparse"),
+  l = list(
+    logical(),
+    FALSE,
+    TRUE,
+    rep(FALSE, 10L),
+    rep(TRUE, 10L),
+    c(FALSE, TRUE, FALSE, FALSE, TRUE, TRUE, FALSE, TRUE, FALSE, FALSE)
   )
 )
 
@@ -1197,6 +1198,7 @@ patrick::with_parameters_test_that(
     l <- c(FALSE, TRUE, FALSE, FALSE, TRUE, TRUE, FALSE, TRUE, FALSE, FALSE)
     w <- as.which(l)
     b <- as.bit(l)
+    rng <- if (use_ri) ri(range_lower, range_upper, 10L) else c(range_lower, range_upper)
     expect_identical(all(w, range = rng), all(b, range = rng))
     expect_identical(any(w, range = rng), any(b, range = rng))
     expect_identical(sum(w, range = rng), sum(b, range = rng))
@@ -1205,15 +1207,10 @@ patrick::with_parameters_test_that(
     expect_identical(range(w, range = rng), range(b, range = rng))
     expect_identical(summary(w, range = rng), summary(b, range = rng))
   },
-  .cases = patrick::cases(
-    r1_1 = list(rng = c(1L, 1L)),
-    r1_10 = list(rng = c(1L, 10L)),
-    r2_2 = list(rng = c(2L, 2L)),
-    r3_4 = list(rng = c(3L, 4L)),
-    r5_6 = list(rng = c(5L, 6L)),
-    r5_8 = list(rng = c(5L, 8L)),
-    r9_10 = list(rng = c(9L, 10L)),
-    ri_2_8 = list(rng = ri(2L, 8L, 10L))
+  .cases = data.frame(
+    range_lower = c(1L, 1L, 2L, 3L, 5L, 5L, 9L, 2L),
+    range_upper = c(1L, 10L, 2L, 4L, 6L, 8L, 10L, 8L),
+    use_ri = c(rep(FALSE, 7L), TRUE)
   )
 )
 
