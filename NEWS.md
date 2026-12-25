@@ -136,6 +136,8 @@
 
 1. `merge_first*()`, `merge_last*()`, and `merge_range*()` are dramatically faster on asymmetric inputs, and `merge_rangesect()` uses much less memory on large ranges.
 
+1. `all()`, `any()`, and `sum()` with `range` on `bitwhich` objects are dramatically faster and avoid allocating range-sized temporary vectors.
+
 # bit 4.6.0
 
 ## BUG FIXES

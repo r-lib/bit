@@ -1940,3 +1940,76 @@ patrick::with_parameters_test_that(
     stringsAsFactors = FALSE
   )
 )
+
+local({
+  bw_patterns <- list(
+    all_false = rep(FALSE, 10L),
+    all_true = rep(TRUE, 10L),
+    sparse_pos = c(FALSE, TRUE, TRUE, FALSE, FALSE, FALSE, TRUE, FALSE, FALSE, FALSE),
+    sparse_neg = c(TRUE, FALSE, FALSE, TRUE, TRUE, TRUE, FALSE, TRUE, TRUE, TRUE)
+  )
+  bw_ranges <- list(
+    r1_10 = c(1L, 10L),
+    r2_3 = c(2L, 3L),
+    r4_6 = c(4L, 6L),
+    r2_7 = c(2L, 7L),
+    r1_1 = c(1L, 1L),
+    r2_2 = c(2L, 2L),
+    ri_2_7 = ri(2L, 7L, 10L)
+  )
+
+  patrick::with_parameters_test_that(
+    "all(), any(), and sum() on bitwhich match logical across ranges:",
+    {
+      l <- bw_patterns[[pat]]
+      rng <- bw_ranges[[rng_name]]
+      bw <- as.bitwhich(l)
+      sub_l <- l[rng[[1L]]:rng[[2L]]]
+      expect_identical(all(bw, range = rng), all(sub_l))
+      expect_identical(any(bw, range = rng), any(sub_l))
+      expect_identical(sum(bw, range = rng), sum(sub_l))
+    },
+    .cases = expand.grid(
+      pat = names(bw_patterns),
+      rng_name = names(bw_ranges),
+      stringsAsFactors = FALSE
+    )
+  )
+
+  test_that("all(), any(), and sum() on bitwhich handle large ranges and validate bounds", {
+    n_big <- 10000000L
+    bw_pos <- bitwhich(n_big, c(5L, 100L, 1000000L))
+    bw_neg <- bitwhich(n_big, -c(5L, 100L, 1000000L))
+    expect_identical(sum(bw_pos, range = c(1L, n_big)), 3L)
+    expect_identical(sum(bw_pos, range = c(10L, 999999L)), 1L)
+    expect_false(all(bw_pos, range = c(1L, n_big)))
+    expect_true(any(bw_pos, range = c(1L, n_big)))
+    expect_false(any(bw_pos, range = c(101L, 999999L)))
+
+    expect_identical(sum(bw_neg, range = c(1L, n_big)), n_big - 3L)
+    expect_true(all(bw_neg, range = c(101L, 999999L)))
+    expect_false(all(bw_neg, range = c(1L, n_big)))
+    expect_true(any(bw_neg, range = c(1L, n_big)))
+    expect_false(any(bw_neg, range = c(5L, 5L)))
+
+    expect_error(sum(bitwhich(0L), range = c(1L, 1L)), "illegal range", fixed = TRUE)
+  })
+
+  patrick::with_parameters_test_that(
+    "bitwhich summaries reject illegal range:",
+    {
+      fun <- match.fun(fn)
+      bw <- as.bitwhich(bw_patterns[[pat]])
+      expect_error(fun(bw, range = c(0L, 5L)), "illegal range", fixed = TRUE)
+      expect_error(fun(bw, range = c(1L, 11L)), "illegal range", fixed = TRUE)
+      expect_error(fun(bw, range = c(5L, 1L)), "illegal range", fixed = TRUE)
+      expect_error(fun(bw, range = c(NA_integer_, 5L)), "illegal range", fixed = TRUE)
+      expect_error(fun(bw, range = c(1L, NA_integer_)), "illegal range", fixed = TRUE)
+    },
+    .cases = expand.grid(
+      fn = c("all", "any", "sum", "min", "max", "range", "summary"),
+      pat = names(bw_patterns),
+      stringsAsFactors = FALSE
+    )
+  )
+})

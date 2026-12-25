@@ -1932,16 +1932,16 @@ summary.bit <- function(object, range=NULL, ...) {
 all.bitwhich <- function(x, range=NULL, ...) {
   if (is.null(range)) return(attr(x, "poslength") == attr(x, "maxindex"))
   y <- bitwhich_representation(x)
-  range <- as.integer(range)
+  range <- bit_range(range, attr(x, "maxindex"))
   if (is.logical(y)) {
     if (y)
       TRUE
     else
       FALSE
   } else if (y < 0) {
-    all(merge_rangenotin(rx=range, y=x, revx=FALSE, revy=TRUE))
+    .Call(C_R_merge_rangesum, range, x, TRUE) == 0L
   } else {
-    all(merge_rangein(rx=range, y=x, revx=FALSE, revy=FALSE))
+    .Call(C_R_merge_rangesum, range, x, FALSE) == (range[2L] - range[1L] + 1L)
   }
 }
 
@@ -1950,16 +1950,16 @@ all.bitwhich <- function(x, range=NULL, ...) {
 any.bitwhich <- function(x, range=NULL, ...) {
   if (is.null(range)) return(attr(x, "poslength") > 0L)
   y <- bitwhich_representation(x)
-  range <- as.integer(range)
+  range <- bit_range(range, attr(x, "maxindex"))
   if (is.logical(y)) {
     if (y)
       TRUE
     else
       FALSE
   } else if (y < 0) {
-    any(merge_rangenotin(rx=range, y=x, revx=FALSE, revy=TRUE))
+    .Call(C_R_merge_rangesum, range, x, TRUE) < (range[2L] - range[1L] + 1L)
   } else {
-    any(merge_rangein(rx=range, y=x, revx=FALSE, revy=FALSE))
+    .Call(C_R_merge_rangesum, range, x, FALSE) > 0L
   }
 }
 
@@ -1972,53 +1972,53 @@ anyNA.bitwhich <- function(x, recursive = FALSE) FALSE
 sum.bitwhich <- function(x, range=NULL, ...) {
   if (is.null(range)) return(attr(x, "poslength"))
   y <- bitwhich_representation(x)
-  range <- as.integer(range)
+  range <- bit_range(range, attr(x, "maxindex"))
   if (is.logical(y)) {
     if (y)
-      range[2] - range[1] + 1L
+      range[2L] - range[1L] + 1L
     else
       0L
   } else if (y < 0) {
-    sum(merge_rangenotin(rx=range, y=x, revx=FALSE, revy=TRUE))
+    (range[2L] - range[1L] + 1L) - .Call(C_R_merge_rangesum, range, x, TRUE)
   } else {
-    sum(merge_rangein(rx=range, y=x, revx=FALSE, revy=FALSE))
+    .Call(C_R_merge_rangesum, range, x, FALSE)
   }
 }
 
 #' @rdname Summaries
 #' @export
 min.bitwhich <- function(x, range=NULL, ...) {
+  if (!is.null(range))
+    range <- bit_range(range, attr(x, "maxindex"))
   y <- bitwhich_representation(x)
   if (is.logical(y)) {
     if (!length(y) || !y)
       return(NA_integer_)
-    return(as.integer(range[1L] %||% 1L))
+    return(range[1L] %||% 1L)
   }
-  if (y < 0L) {
-    range <- as.integer(range[1:2] %||% c(1L, length(x)))
-    return(merge_firstnotin(range, x, revy=TRUE))
-  }
+  if (y < 0L)
+    return(merge_firstnotin(range %||% c(1L, length(x)), x, revy=TRUE))
   if (is.null(range))
     return(merge_first(x))
-  merge_firstin(as.integer(range[1:2]), x)
+  merge_firstin(range, x)
 }
 
 #' @rdname Summaries
 #' @export
 max.bitwhich <- function(x, range=NULL, ...) {
+  if (!is.null(range))
+    range <- bit_range(range, attr(x, "maxindex"))
   y <- bitwhich_representation(x)
   if (is.logical(y)) {
     if (!length(y) || !y)
       return(NA_integer_)
-    return(as.integer(range[2L] %||% length(x)))
+    return(range[2L] %||% length(x))
   }
-  if (y < 0L) {
-    range <- as.integer(range[1:2] %||% c(1L, length(x)))
-    return(merge_lastnotin(range, x, revy=TRUE))
-  }
+  if (y < 0L)
+    return(merge_lastnotin(range %||% c(1L, length(x)), x, revy=TRUE))
   if (is.null(range))
     return(merge_last(x))
-  merge_lastin(as.integer(range[1:2]), x)
+  merge_lastin(range, x)
 }
 
 #' @rdname Summaries
@@ -2033,7 +2033,7 @@ summary.bitwhich <- function(object, range=NULL, ...) {
   if (is.null(range)) {
     n <- attr(object, "maxindex")
   } else {
-    range <- as.integer(range[1:2])
+    range <- bit_range(range, attr(object, "maxindex"))
     n <- range[2L] - range[1L] + 1L
   }
   p <- sum(object, range=range)
