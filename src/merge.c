@@ -46,10 +46,6 @@ static inline int vec_val(const int *a, int i, bool rev) {
   return rev ? neg_int(a[i]) : a[i];
 }
 
-static inline int vec_pos1(int i, int n, bool rev) {
-  return rev ? n - i : i + 1;
-}
-
 // k-th element (0 <= k < nb) of b in ascending order.
 // Example: b = [-10, -7, -2] with rev = true represents [2, 7, 10],
 // so k = 0 -> -b[2] = 2, k = 1 -> -b[1] = 7, k = 2 -> -b[0] = 10.
@@ -83,6 +79,26 @@ static inline int vec_upper_bound(const int *b, int nb, int lo, int hi, int targ
     }
   }
   return lo;
+}
+
+// Exponential (galloping) lower bound starting at lo (0 <= lo <= nb).
+static inline int vec_gallop_lower_bound(
+    const int *b, int nb, int lo, int target, bool rev) {
+  if (lo >= nb || vec_logical_val(b, nb, lo, rev) >= target) {
+    return lo;
+  }
+  int step = 1;
+  int hi = lo + 1;
+  while (hi < nb && vec_logical_val(b, nb, hi, rev) < target) {
+    lo = hi;
+    if (step > (nb - lo) >> 1) {
+      hi = nb;
+      break;
+    }
+    step <<= 1;
+    hi = lo + step;
+  }
+  return vec_lower_bound(b, nb, lo + 1, hi, target, rev);
 }
 
 static inline int vec_next_unique(const int *a, int n, int i, bool rev) {
@@ -173,17 +189,30 @@ static int merge_sumDuplicated_impl(const int *a, int na) {
 
 // Binary merge helpers
 
-static inline void merge_match_impl(
+MERGE_ALWAYS_INLINE void merge_match_impl(
     const int *a, int na, const int *b, int nb, int *c, int nomatch,
     bool rev_a, bool rev_b) {
-  int ia = vec_init(na, rev_a), ib = vec_init(nb, rev_b), ic = 0;
-  int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
-  while (vec_still(ia, na, rev_a) && vec_still(ib, nb, rev_b)) {
-    int va = vec_val(a, ia, rev_a), vb = vec_val(b, ib, rev_b);
-    if (vb < va) {
-      ib += step_b;
-    } else {
-      c[ic++] = (va < vb) ? nomatch : vec_pos1(ib, nb, rev_b);
+  int ia = vec_init(na, rev_a), step_a = vec_step(rev_a);
+  int kb = 0, ic = 0;
+  if (nb > 0) {
+    int vb = vec_logical_val(b, nb, 0, rev_b);
+    while (vec_still(ia, na, rev_a)) {
+      int va = vec_val(a, ia, rev_a);
+      if (vb < va) {
+        kb++;
+        if (kb >= nb) {
+          break;
+        }
+        vb = vec_logical_val(b, nb, kb, rev_b);
+        if (vb < va) {
+          kb = vec_gallop_lower_bound(b, nb, kb + 1, va, rev_b);
+          if (kb >= nb) {
+            break;
+          }
+          vb = vec_logical_val(b, nb, kb, rev_b);
+        }
+      }
+      c[ic++] = (va < vb) ? nomatch : kb + 1;
       ia += step_a;
     }
   }
@@ -193,18 +222,31 @@ static inline void merge_match_impl(
   }
 }
 
-static inline void merge_membership_impl(
+MERGE_ALWAYS_INLINE void merge_membership_impl(
     const int *a, int na, const int *b, int nb, int *c,
     bool rev_a, bool rev_b, bool invert) {
-  int ia = vec_init(na, rev_a), ib = vec_init(nb, rev_b), ic = 0;
-  int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
   int hit = invert ? FALSE : TRUE;
   int miss = invert ? TRUE : FALSE;
-  while (vec_still(ia, na, rev_a) && vec_still(ib, nb, rev_b)) {
-    int va = vec_val(a, ia, rev_a), vb = vec_val(b, ib, rev_b);
-    if (vb < va) {
-      ib += step_b;
-    } else {
+  int ia = vec_init(na, rev_a), step_a = vec_step(rev_a);
+  int kb = 0, ic = 0;
+  if (nb > 0) {
+    int vb = vec_logical_val(b, nb, 0, rev_b);
+    while (vec_still(ia, na, rev_a)) {
+      int va = vec_val(a, ia, rev_a);
+      if (vb < va) {
+        kb++;
+        if (kb >= nb) {
+          break;
+        }
+        vb = vec_logical_val(b, nb, kb, rev_b);
+        if (vb < va) {
+          kb = vec_gallop_lower_bound(b, nb, kb + 1, va, rev_b);
+          if (kb >= nb) {
+            break;
+          }
+          vb = vec_logical_val(b, nb, kb, rev_b);
+        }
+      }
       c[ic++] = (va < vb) ? miss : hit;
       ia += step_a;
     }

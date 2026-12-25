@@ -140,6 +140,8 @@
 
 1. Summary methods (`all()`, `any()`, `anyNA()`, `sum()`, `min()`, `max()`, `range()`, and `summary()`) on `which` objects are dramatically faster and avoid dense allocations.
 
+1. `merge_in()`, `merge_notin()`, and `merge_match()` are dramatically faster on asymmetric inputs.
+
 # bit 4.6.0
 
 ## BUG FIXES
