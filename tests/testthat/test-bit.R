@@ -1873,7 +1873,7 @@ patrick::with_parameters_test_that(
   )
 )
 
-test_that("word-level memset handles 0-length bit vectors", {
+test_that("scalar subassignment handles 0-length bit vectors", {
   b0 <- bit(0L)
   b0[] <- TRUE
   expect_identical(as.logical(b0), logical())
@@ -1882,7 +1882,7 @@ test_that("word-level memset handles 0-length bit vectors", {
 })
 
 patrick::with_parameters_test_that(
-  "word-level memset in bit_set_one handles range edge cases:",
+  "scalar range subassignment on bit handles word boundaries:",
   {
     l <- rep(FALSE, 128L)
     b <- bit(128L)
@@ -1916,7 +1916,7 @@ patrick::with_parameters_test_that(
 )
 
 patrick::with_parameters_test_that(
-  "word-level memset in bit_replace_but_sorted_one handles edge cases:",
+  "negative-index scalar subassignment on bit handles word boundaries:",
   {
     idx <- switch(
       idx_kind,
