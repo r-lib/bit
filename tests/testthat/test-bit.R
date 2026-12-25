@@ -1785,3 +1785,49 @@ test_that("[<-.bitwhich updates maxindex, ignores OOB neg indices, and validates
     fixed = TRUE
   )
 })
+
+test_that("as.which() and as.bitwhich() handle sparse and dense multi-word bit vectors", {
+  l_sparse <- rep(FALSE, 128L)
+  l_sparse[c(1L, 32L, 97L, 128L)] <- TRUE
+  b_sparse <- as.bit(l_sparse)
+  expect_identical(as.integer(as.which(b_sparse)), which(l_sparse))
+  expect_identical(as.logical(as.bitwhich(b_sparse)), l_sparse)
+
+  l_dense <- !l_sparse
+  expect_identical(as.logical(as.bitwhich(as.bit(l_dense))), l_dense)
+})
+
+patrick::with_parameters_test_that(
+  "as.which() on bit matches across word boundaries and empty words:",
+  {
+    l_sparse <- rep(FALSE, 128L)
+    l_sparse[c(1L, 32L, 97L, 128L)] <- TRUE
+    b_sparse <- as.bit(l_sparse)
+    exp_w <- which(l_sparse)
+    rng <- c(range_lower, range_upper)
+    exp_w <- exp_w[exp_w >= rng[1L] & exp_w <= rng[2L]]
+    expect_identical(as.integer(as.which(b_sparse, range = rng)), exp_w)
+  },
+  .cases = data.frame(
+    range_lower = c(1L, 33L, 5L, 30L, 1L),
+    range_upper = c(32L, 64L, 20L, 100L, 128L)
+  )
+)
+
+patrick::with_parameters_test_that(
+  "as.bitwhich() on dense bit matches across word boundaries and full words:",
+  {
+    l_dense <- rep(TRUE, 128L)
+    l_dense[c(1L, 32L, 97L, 128L)] <- FALSE
+    b_dense <- as.bit(l_dense)
+    rng <- c(range_lower, range_upper)
+    expect_identical(
+      as.bitwhich(b_dense, range = rng),
+      as.bitwhich(as.which(b_dense, range = rng))
+    )
+  },
+  .cases = data.frame(
+    range_lower = c(1L, 33L, 5L, 30L, 2L),
+    range_upper = c(32L, 64L, 20L, 100L, 127L)
+  )
+)

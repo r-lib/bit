@@ -45,6 +45,45 @@ static inline bitint bit_low_mask(int k) {
   return ((bitint) 1u << k) - 1u;
 }
 
+// Mask with bits k0..k1 set (valid for 0 <= k0 <= k1 < BITS)
+static inline bitint bit_range_mask(int k0, int k1) {
+  return (0xFFFFFFFFu << k0) & (0xFFFFFFFFu >> (LASTBIT - k1));
+}
+
+// Count trailing zeros in a non-zero 32-bit word (0..31)
+static inline int bit_ctz32(bitint x) {
+#if defined(__GNUC__) || defined(__clang__)
+  return __builtin_ctz(x);
+#else
+  // De Bruijn sequence containing every 5-bit pattern once: multiplying by
+  // the isolated lowest set bit (2^k) shifts it left by k, so the top 5 bits
+  // (>> 27) uniquely identify k via debruijn[].
+  const bitint debruijn_seq = 0x077CB531u;
+  static const int debruijn[32] = {
+    0, 1, 28, 2, 29, 14, 24, 3, 30, 22, 20, 15, 25, 17, 4, 8,
+    31, 27, 13, 23, 21, 19, 16, 7, 26, 12, 18, 6, 11, 5, 10, 9
+  };
+  bitint lowest_bit = x & (~x + 1u); // unsigned-safe x & -x
+  return debruijn[(bitint) (lowest_bit * debruijn_seq) >> 27];
+#endif
+}
+
+// Count leading zeros in a non-zero 32-bit word (0..31)
+static inline int bit_clz32(bitint x) {
+#if defined(__GNUC__) || defined(__clang__)
+  return __builtin_clz(x);
+#else
+  // Smear the highest set bit into all lower positions (0...011...1),
+  // then isolate just that highest bit with x - (x >> 1).
+  x |= x >> 1;
+  x |= x >> 2;
+  x |= x >> 4;
+  x |= x >> 8;
+  x |= x >> 16;
+  return LASTBIT - bit_ctz32(x - (x >> 1));
+#endif
+}
+
 // 32-bit SWAR (parallel) popcount; gcc/clang -mpopcnt pattern-match this to hardware popcnt
 static inline int bit_popcount(bitint x) {
   const bitint mask_1bit = 0x55555555u; // 0101...     -> 2-bit counts
@@ -347,6 +386,12 @@ static void bit_set_one(bitint *b, int l, int from, int to) {
 
 // { --- transfer from bit to which for certain range of b ---
 
+// Example: from=30, to=70 (0-based 29..69) spans 3 words (base = R index of bit 0):
+//   word 0 (base =  1): bits 29..31 -> b[0] & (0xFFFFFFFFu << 29)
+//   word 1 (base = 33): bits  0..31 -> b[1]                        (skipped if 0)
+//   word 2 (base = 65): bits  0..5  -> b[2] & (0xFFFFFFFFu >> 26)
+// Inside each word, bit_ctz32(w) gives the lowest 1-bit (e.g. bit 29 -> 1+29 = 30),
+// and w &= w - 1u clears it (10100 & 10011 = 10000).
 static void bit_which_positive(
   const bitint *b,
   int *l,
@@ -354,77 +399,89 @@ static void bit_which_positive(
   int to,
   int offset // shifts which by offset
 ) {
-  int64_t i = (int64_t) from + (int64_t) offset;
   from--;
   to--;
-  bitint word;
   int h = 0;
   int k = from % BITS;
   int j = from / BITS;
   int k1 = to % BITS;
   int j1 = to / BITS;
-  if (j < j1) {
-    word = b[j];
-    for (; k < BITS; k++) {
-      if (word & bit_mask1(k))
-        l[h++] = (int) i;
-      i++;
+  int64_t base = (int64_t) j * BITS + 1 + (int64_t) offset;
+
+  if (j == j1) {
+    bitint w = b[j] & bit_range_mask(k, k1);
+    while (w) {
+      l[h++] = (int) (base + bit_ctz32(w));
+      w &= w - 1u;
     }
-    for (j++; j < j1; j++) {
-      word = b[j];
-      for (k = 0; k < BITS; k++) {
-        if (word & bit_mask1(k))
-          l[h++] = (int) i;
-        i++;
-      }
-    }
-    k = 0;
+    return;
   }
-  if (j == j1 && k <= k1) {
-    word = b[j];
-    for (; k <= k1; k++) {
-      if (word & bit_mask1(k))
-        l[h++] = (int) i;
-      i++;
+
+  bitint w = b[j] & (0xFFFFFFFFu << k);
+  while (w) {
+    l[h++] = (int) (base + bit_ctz32(w));
+    w &= w - 1u;
+  }
+  base += BITS;
+
+  for (j++; j < j1; j++, base += BITS) {
+    w = b[j];
+    while (w) {
+      l[h++] = (int) (base + bit_ctz32(w));
+      w &= w - 1u;
     }
+  }
+
+  w = b[j1] & (0xFFFFFFFFu >> (LASTBIT - k1));
+  while (w) {
+    l[h++] = (int) (base + bit_ctz32(w));
+    w &= w - 1u;
   }
 }
 
 
 static void bit_which_negative(const bitint *b, int *l, int from, int to) {
-  int i = -to;
   from--;
   to--;
-  bitint word;
   int h = 0;
   int k0 = from % BITS;
   int j0 = from / BITS;
-  int k = to % BITS;
+  int k1 = to % BITS;
   int j = to / BITS;
-  if (j > j0) {
-    word = b[j];
-    for (; k >= 0; k--) {
-      if (!(word & bit_mask1(k)))
-        l[h++] = i;
-      i++;
+  int base = -(j * BITS + 1);
+
+  if (j == j0) {
+    bitint w = (~b[j]) & bit_range_mask(k0, k1);
+    while (w) {
+      int bit = LASTBIT - bit_clz32(w);
+      l[h++] = base - bit;
+      w ^= bit_mask1(bit);
     }
-    for (j--; j > j0; j--) {
-      word = b[j];
-      for (k = LASTBIT; k >= 0; k--) {
-        if (!(word & bit_mask1(k)))
-          l[h++] = i;
-        i++;
-      }
-    }
-    k = LASTBIT;
+    return;
   }
-  if (j == j0 && k >= k0) {
-    word = b[j];
-    for (; k >= k0; k--) {
-      if (!(word & bit_mask1(k)))
-        l[h++] = i;
-      i++;
+
+  bitint w = (~b[j]) & (0xFFFFFFFFu >> (LASTBIT - k1));
+  while (w) {
+    int bit = LASTBIT - bit_clz32(w);
+    l[h++] = base - bit;
+    w ^= bit_mask1(bit);
+  }
+  base += BITS;
+
+  for (j--; j > j0; j--, base += BITS) {
+    w = ~b[j];
+    while (w) {
+      int bit = LASTBIT - bit_clz32(w);
+      l[h++] = base - bit;
+      w ^= bit_mask1(bit);
     }
+  }
+
+  w = (~b[j0]) & (0xFFFFFFFFu << k0);
+  while (w) {
+    int bit = LASTBIT - bit_clz32(w);
+    l[h++] = base - bit;
+    w ^= bit_mask1(bit);
   }
 }
 
