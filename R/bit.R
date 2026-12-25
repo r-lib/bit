@@ -863,7 +863,7 @@ c.bitwhich <- function(...) {
   if (total_pos == total_len)
     return(bitwhich(total_len, TRUE, poslength = total_len))
 
-  offsets <- c(0L, cumsum(lens)[-length(lens)])
+  offsets <- cumsum(c(0L, lens[-length(lens)]))
   idx <- c_bitwhich_indices(l, lens, pos_counts, offsets, positive = total_pos <= total_len %/% 2L)
   make_bitwhich(idx, total_len, total_pos)
 }
