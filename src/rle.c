@@ -246,18 +246,17 @@ SEXP R_int_diffrle(SEXP x_)
   int n = LENGTH(x_);
   if (n < 4)
     return R_NilValue;
-  int n2 = (n - 1) / 3;
-
-  int *val = (int *) R_alloc((size_t) n2, sizeof(int));
-  int *len = (int *) R_alloc((size_t) n2, sizeof(int));
   const int *x = INTEGER_RO(x_);
-
   int lv;
   if (!safe_int_diff(x[0], x[1], &lv))
     return R_NilValue;
+
+  int n2 = (n - 1) / 3;
   int ln = 1;
   int c = 0;
   int prev = x[1];
+  int *val = NULL;
+  int *len = NULL;
 
   for (int i = 2; i < n; i++) {
     int curr = x[i];
@@ -267,16 +266,22 @@ SEXP R_int_diffrle(SEXP x_)
     if (d == lv) {
       ln++;
     } else {
+      if (c + 1 == n2)
+        return R_NilValue;
+      if (val == NULL) {
+        val = (int *) R_alloc((size_t) n2, sizeof(int));
+        len = (int *) R_alloc((size_t) n2, sizeof(int));
+      }
       val[c] = lv;
       len[c] = ln;
       c++;
-      if (c == n2)
-        return R_NilValue;
       lv = d;
       ln = 1;
     }
     prev = curr;
   }
+  if (c == 0)
+    return make_rle_sexp(&lv, &ln, 1);
   val[c] = lv;
   len[c] = ln;
   c++;

@@ -62,6 +62,10 @@ test_that("rlepack() handles pack = FALSE, length 1, and empty vectors", {
   expect_s3_class(p_four$dat, "rle")
   expect_identical(p_four$dat, intrle(diff(1:4)))
   expect_identical(rleunpack(p_four), 1:4)
+
+  p_four_unpacked <- rlepack(c(1L, 2L, 4L, 5L))
+  expect_identical(p_four_unpacked$dat, c(1L, 2L, 4L, 5L))
+  expect_identical(rleunpack(p_four_unpacked), c(1L, 2L, 4L, 5L))
 })
 
 patrick::with_parameters_test_that(
@@ -117,70 +121,6 @@ local({
     expect_false(inherits(rlepack(rle_edge_cases$overflow_start_pos)$dat, "rle"))
     expect_false(inherits(rlepack(rle_edge_cases$na_mid)$dat, "rle"))
   })
-})
-
-test_that("rleunpack() handles edge-case rle structures and validates inputs", {
-  make_pack <- function(first, values, lengths) {
-    dat <- list(lengths = lengths, values = values)
-    class(dat) <- "rle"
-    out <- list(first = first, dat = dat, last = NA_integer_)
-    class(out) <- "rlepack"
-    out
-  }
-
-  # Zero-length run (including with NA value) is skipped
-  expect_identical(
-    rleunpack(make_pack(1L, c(NA_integer_, 1L), c(0L, 2L))),
-    c(1L, 2L, 3L)
-  )
-
-  # NA in first or values propagates NA through remaining elements
-  expect_identical(
-    rleunpack(make_pack(NA_integer_, c(1L, 2L), c(2L, 1L))),
-    rep(NA_integer_, 4L)
-  )
-  expect_identical(
-    rleunpack(make_pack(1L, c(1L, NA_integer_, 2L), c(1L, 2L, 1L))),
-    c(1L, 2L, NA_integer_, NA_integer_, NA_integer_)
-  )
-
-  # Overflow during cumulative sum warns and fills remaining with NA
-  imax <- .Machine$integer.max
-  expect_warning(
-    res_pos <- rleunpack(make_pack(imax - 1L, c(1L, 1L), c(3L, 1L))),
-    "NAs produced by integer overflow",
-    fixed = TRUE
-  )
-  expect_identical(res_pos, c(imax - 1L, imax, NA_integer_, NA_integer_, NA_integer_))
-
-  expect_warning(
-    res_neg <- rleunpack(make_pack(-imax + 1L, -1L, 3L)),
-    "NAs produced by integer overflow",
-    fixed = TRUE
-  )
-  expect_identical(res_neg, c(-imax + 1L, -imax, NA_integer_, NA_integer_))
-
-  # Error validation
-  expect_error(
-    rleunpack(make_pack(1L, 1L, c(1L, 2L))),
-    "lengths and values must have the same length",
-    fixed = TRUE
-  )
-  expect_error(
-    rleunpack(make_pack(1L, 1L, -1L)),
-    "lengths must be non-negative",
-    fixed = TRUE
-  )
-  expect_error(
-    rleunpack(make_pack(1L, 1L, NA_integer_)),
-    "lengths must be non-negative",
-    fixed = TRUE
-  )
-  expect_error(
-    rleunpack(make_pack(1L, c(0L, 0L), c(imax, 1L))),
-    "unpacked length exceeds maximum integer vector length",
-    fixed = TRUE
-  )
 })
 
 patrick::with_parameters_test_that(

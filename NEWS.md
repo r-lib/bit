@@ -148,7 +148,7 @@
 
 1. `[` on sparse `bitwhich` vectors is dramatically faster and avoids allocating dense `bit` vectors.
 
-1. `rlepack()` and `rleunpack()` are substantially faster, use much less memory, and avoid integer overflow on extreme values.
+1. `rlepack()` and `rleunpack()` are substantially faster and use much less memory.
 
 # bit 4.6.0
 
