@@ -57,7 +57,8 @@ static inline int vec_nth(const int *b, int nb, int k, bool rev) {
   return rev ? neg_int(b[nb - 1 - k]) : b[k];
 }
 
-// First index k in [lo, hi) with vec_nth(b, nb, k, rev) >= target (or hi if none).
+// Like std::lower_bound: first index k in [lo, hi) with vec_nth(b, nb, k, rev) >= target (or hi).
+// On [1, 5, 5, 5, 9] with target=5, returns 1 (first 5).
 static inline int vec_lower_bound(const int *b, int nb, int lo, int hi, int target, bool rev) {
   while (lo < hi) {
     int mid = lo + ((hi - lo) >> 1);
@@ -70,7 +71,8 @@ static inline int vec_lower_bound(const int *b, int nb, int lo, int hi, int targ
   return lo;
 }
 
-// First index k in [lo, hi) with vec_nth(b, nb, k, rev) > target (or hi if none).
+// Like std::upper_bound: first index k in [lo, hi) with vec_nth(b, nb, k, rev) > target (or hi).
+// On [1, 5, 5, 5, 9] with target=5, returns 4 (one past the last 5).
 static inline int vec_upper_bound(const int *b, int nb, int lo, int hi, int target, bool rev) {
   while (lo < hi) {
     int mid = lo + ((hi - lo) >> 1);
