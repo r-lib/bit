@@ -1851,7 +1851,10 @@ bit_range <- function(range, maxindex) {
     return(c(1L, maxindex))
   }
   range <- as.integer(range[1:2])
-  if (anyNA(range) || range[1L] < 1L || range[2L] > maxindex || range[1L] > range[2L]) {
+  if (
+    anyNA(range) || range[1L] < 1L || range[1L] > range[2L] ||
+      (!is.na(maxindex) && range[2L] > maxindex)
+  ) {
     stop("illegal range")
   }
   range
@@ -2045,16 +2048,16 @@ summary.bitwhich <- function(object, range=NULL, ...) {
 #' @export
 all.which <- function(x, range=NULL, ...) {
   if (is.null(range)) return(length(x) == attr(x, "maxindex"))
-  range <- as.integer(range)
-  all(merge_rangein(rx=range, y=x, revx=FALSE, revy=FALSE))
+  range <- bit_range(range, attr(x, "maxindex"))
+  .Call(C_R_merge_rangesum, range, x, FALSE) == (range[2L] - range[1L] + 1L)
 }
 
 #' @rdname Summaries
 #' @export
 any.which <- function(x, range=NULL, ...) {
   if (is.null(range)) return(length(x) > 0L)
-  range <- as.integer(range)
-  any(merge_rangein(rx=range, y=x, revx=FALSE, revy=FALSE))
+  range <- bit_range(range, attr(x, "maxindex"))
+  .Call(C_R_merge_rangesum, range, x, FALSE) > 0L
 }
 
 #' @rdname Summaries
@@ -2064,10 +2067,9 @@ anyNA.which <- function(x, recursive = FALSE) FALSE
 #' @rdname Summaries
 #' @export
 sum.which <- function(x, range=NULL, ...) {
-  if (is.null(range))
-    length(x)
-  else
-    sum(merge_rangein(rx=range, y=x, revx=FALSE, revy=FALSE))
+  if (is.null(range)) return(length(x))
+  range <- bit_range(range, attr(x, "maxindex"))
+  .Call(C_R_merge_rangesum, range, x, FALSE)
 }
 
 #' @rdname Summaries
