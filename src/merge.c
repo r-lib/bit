@@ -50,6 +50,41 @@ static inline int vec_pos1(int i, int n, bool rev) {
   return rev ? n - i : i + 1;
 }
 
+// k-th element (0 <= k < nb) of b in ascending order.
+// Example: b = [-10, -7, -2] with rev = true represents [2, 7, 10],
+// so k = 0 -> -b[2] = 2, k = 1 -> -b[1] = 7, k = 2 -> -b[0] = 10.
+static inline int vec_nth(const int *b, int nb, int k, bool rev) {
+  return rev ? neg_int(b[nb - 1 - k]) : b[k];
+}
+
+// Like std::lower_bound: first index k in [lo, hi) with vec_nth(b, nb, k, rev) >= target (or hi).
+// On [1, 5, 5, 5, 9] with target=5, returns 1 (first 5).
+static inline int vec_lower_bound(const int *b, int nb, int lo, int hi, int target, bool rev) {
+  while (lo < hi) {
+    int mid = lo + ((hi - lo) >> 1);
+    if (vec_nth(b, nb, mid, rev) < target) {
+      lo = mid + 1;
+    } else {
+      hi = mid;
+    }
+  }
+  return lo;
+}
+
+// Like std::upper_bound: first index k in [lo, hi) with vec_nth(b, nb, k, rev) > target (or hi).
+// On [1, 5, 5, 5, 9] with target=5, returns 4 (one past the last 5).
+static inline int vec_upper_bound(const int *b, int nb, int lo, int hi, int target, bool rev) {
+  while (lo < hi) {
+    int mid = lo + ((hi - lo) >> 1);
+    if (vec_nth(b, nb, mid, rev) <= target) {
+      lo = mid + 1;
+    } else {
+      hi = mid;
+    }
+  }
+  return lo;
+}
+
 static inline int vec_next_unique(const int *a, int n, int i, bool rev) {
   int step = vec_step(rev);
   int cur = a[i];
@@ -90,18 +125,6 @@ static inline int range_length(const int *rx) {
     error("range length exceeds INT_MAX");
   }
   return (int) len;
-}
-
-static inline int64_t range_init(const int *ra, bool rev) {
-  return rev ? (int64_t) ra[1] : (int64_t) ra[0];
-}
-
-static inline bool range_still(int64_t i, const int *ra, bool rev) {
-  return rev ? i >= (int64_t) ra[0] : i <= (int64_t) ra[1];
-}
-
-static inline int range_val(int64_t i, bool rev) {
-  return rev ? (int) -i : (int) i;
 }
 
 // Unary merge helpers
@@ -438,114 +461,144 @@ MERGE_ALWAYS_INLINE int merge_symdiff_unique_impl(
   return ic;
 }
 
-// Range merge helpers (first argument is inclusive range ra[0]..ra[1])
+// Range merge helpers (first argument is normalized inclusive range lo..hi)
 
 static inline int merge_firstin_impl(
-    const int *ra, const int *b, int nb,
-    bool rev_a, bool rev_b) {
-  int64_t ia = range_init(ra, rev_a);
-  int ib = vec_init(nb, rev_b);
-  int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
-  while (range_still(ia, ra, rev_a) && vec_still(ib, nb, rev_b)) {
-    int va = range_val(ia, rev_a), vb = vec_val(b, ib, rev_b);
-    if (va < vb) {
-      ia += step_a;
-    } else if (vb < va) {
-      ib += step_b;
-    } else {
-      return va;
+    int lo, int hi, const int *b, int nb, bool rev_b) {
+  int k = vec_lower_bound(b, nb, 0, nb, lo, rev_b);
+  if (k < nb) {
+    int vb = vec_nth(b, nb, k, rev_b);
+    if (vb <= hi) {
+      return vb;
+    }
+  }
+  return NA_INTEGER;
+}
+
+static inline int merge_lastin_impl(
+    int lo, int hi, const int *b, int nb, bool rev_b) {
+  int k = vec_upper_bound(b, nb, 0, nb, hi, rev_b);
+  if (k > 0) {
+    int vb = vec_nth(b, nb, k - 1, rev_b);
+    if (vb >= lo) {
+      return vb;
     }
   }
   return NA_INTEGER;
 }
 
 static inline int merge_firstnotin_impl(
-    const int *ra, const int *b, int nb,
-    bool rev_a, bool rev_b) {
-  int64_t ia = range_init(ra, rev_a);
-  int ib = vec_init(nb, rev_b);
-  int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
-  while (range_still(ia, ra, rev_a) && vec_still(ib, nb, rev_b)) {
-    int va = range_val(ia, rev_a), vb = vec_val(b, ib, rev_b);
-    if (va < vb) {
-      return va;
+    int lo, int hi, const int *b, int nb, bool rev_b) {
+  int64_t ia = lo;
+  int64_t hi64 = hi;
+  int k = vec_lower_bound(b, nb, 0, nb, lo, rev_b);
+  while (ia <= hi64 && k < nb) {
+    int vb = vec_nth(b, nb, k, rev_b);
+    if (ia < vb) {
+      return (int) ia;
     }
-    if (vb < va) {
-      ib += step_b;
+    if (vb < ia) {
+      k++;
     } else {
-      ia += step_a;
-      ib += step_b;
+      ia++;
+      k++;
     }
   }
-  return range_still(ia, ra, rev_a) ? range_val(ia, rev_a) : NA_INTEGER;
+  return ia <= hi64 ? (int) ia : NA_INTEGER;
 }
 
-static inline int merge_rangesect_impl(
-    const int *ra, const int *b, int nb, int *c,
-    bool rev_a, bool rev_b) {
-  int64_t ia = range_init(ra, rev_a);
-  int ib = vec_init(nb, rev_b), ic = 0;
-  int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
-  while (range_still(ia, ra, rev_a) && vec_still(ib, nb, rev_b)) {
-    int va = range_val(ia, rev_a), vb = vec_val(b, ib, rev_b);
-    if (va < vb) {
-      ia += step_a;
-    } else if (vb < va) {
-      ib += step_b;
+static inline int merge_lastnotin_impl(
+    int lo, int hi, const int *b, int nb, bool rev_b) {
+  int64_t lo64 = lo;
+  int64_t ia = hi;
+  int k = vec_upper_bound(b, nb, 0, nb, hi, rev_b) - 1;
+  while (ia >= lo64 && k >= 0) {
+    int vb = vec_nth(b, nb, k, rev_b);
+    if (ia > vb) {
+      return (int) ia;
+    }
+    if (vb > ia) {
+      k--;
     } else {
-      c[ic++] = va;
-      ia += step_a;
-      ib += step_b;
+      ia--;
+      k--;
     }
   }
-  return ic;
+  return ia >= lo64 ? (int) ia : NA_INTEGER;
+}
+
+static inline SEXP merge_rangesect_sexp(
+    int lo, int hi, const int *b, int nb, bool rev_b) {
+  int k0 = vec_lower_bound(b, nb, 0, nb, lo, rev_b);
+  int k1 = vec_upper_bound(b, nb, k0, nb, hi, rev_b);
+  int cap = k1 - k0;
+  SEXP ret_ = PROTECT(allocVector(INTSXP, cap));
+  int *ret = INTEGER(ret_);
+  int ic = 0;
+  if (k0 < k1) {
+    int last = vec_nth(b, nb, k0, rev_b);
+    ret[ic++] = last;
+    for (int k = k0 + 1; k < k1; k++) {
+      int vb = vec_nth(b, nb, k, rev_b);
+      if (vb != last) {
+        ret[ic++] = vb;
+        last = vb;
+      }
+    }
+  }
+  if (ic < cap) {
+    ret_ = Rf_lengthgets(ret_, ic); // no REPROTECT needed as long as we leave function immediately
+  }
+  UNPROTECT(1);
+  return ret_;
 }
 
 static inline int merge_rangediff_impl(
-    const int *ra, const int *b, int nb, int *c,
-    bool rev_a, bool rev_b) {
-  int64_t ia = range_init(ra, rev_a);
-  int ib = vec_init(nb, rev_b), ic = 0;
-  int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
-  while (range_still(ia, ra, rev_a) && vec_still(ib, nb, rev_b)) {
-    int va = range_val(ia, rev_a), vb = vec_val(b, ib, rev_b);
-    if (va < vb) {
-      c[ic++] = va;
-      ia += step_a;
-    } else if (vb < va) {
-      ib += step_b;
+    int lo, int hi, const int *b, int nb, int *c, bool rev_b) {
+  int64_t ia = lo;
+  int64_t hi64 = hi;
+  int k = vec_lower_bound(b, nb, 0, nb, lo, rev_b);
+  int ic = 0;
+  while (ia <= hi64 && k < nb) {
+    int vb = vec_nth(b, nb, k, rev_b);
+    if (ia < vb) {
+      c[ic++] = (int) ia;
+      ia++;
+    } else if (vb < ia) {
+      k++;
     } else {
-      ia += step_a;
-      ib += step_b;
+      ia++;
+      k++;
     }
   }
-  while (range_still(ia, ra, rev_a)) {
-    c[ic++] = range_val(ia, rev_a);
-    ia += step_a;
+  while (ia <= hi64) {
+    c[ic++] = (int) ia;
+    ia++;
   }
   return ic;
 }
 
 static inline void merge_range_membership_impl(
-    const int *ra, const int *b, int nb, int *c,
-    bool rev_a, bool rev_b, bool invert) {
-  int64_t ia = range_init(ra, rev_a);
-  int ib = vec_init(nb, rev_b), ic = 0;
-  int step_a = vec_step(rev_a), step_b = vec_step(rev_b);
+    int lo, int hi, const int *b, int nb, int *c,
+    bool rev_b, bool invert) {
+  int64_t ia = lo;
+  int64_t hi64 = hi;
+  int k = vec_lower_bound(b, nb, 0, nb, lo, rev_b);
+  int ic = 0;
   int hit = invert ? FALSE : TRUE;
   int miss = invert ? TRUE : FALSE;
-  while (range_still(ia, ra, rev_a) && vec_still(ib, nb, rev_b)) {
-    int va = range_val(ia, rev_a), vb = vec_val(b, ib, rev_b);
-    if (vb < va) {
-      ib += step_b;
+  while (ia <= hi64 && k < nb) {
+    int vb = vec_nth(b, nb, k, rev_b);
+    if (vb < ia) {
+      k++;
     } else {
-      c[ic++] = (va < vb) ? miss : hit;
-      ia += step_a;
+      c[ic++] = (ia < vb) ? miss : hit;
+      ia++;
     }
   }
-  while (range_still(ia, ra, rev_a)) {
+  while (ia <= hi64) {
     c[ic++] = miss;
-    ia += step_a;
+    ia++;
   }
 }
 
@@ -917,33 +970,24 @@ SEXP R_merge_firstin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
   int ny = LENGTH(y_);
   bool revx = asLogical(revx_);
   bool revy = asLogical(revy_);
-  int res;
-  if (revx) {
-    res = revy ? merge_firstin_impl(rx, y, ny, true, true)
-               : merge_firstin_impl(rx, y, ny, true, false);
-  } else {
-    res = revy ? merge_firstin_impl(rx, y, ny, false, true)
-               : merge_firstin_impl(rx, y, ny, false, false);
-  }
+  int lo = revx ? -rx[1] : rx[0];
+  int hi = revx ? -rx[0] : rx[1];
+  int res = revy ? merge_firstin_impl(lo, hi, y, ny, true)
+                 : merge_firstin_impl(lo, hi, y, ny, false);
   return ScalarInteger(res);
 }
 
 SEXP R_merge_lastin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
-  const int *orig = validate_range(rangex_);
-  int rx[2] = {-orig[1], -orig[0]};
+  const int *rx = validate_range(rangex_);
   const int *y = INTEGER_RO(y_);
   int ny = LENGTH(y_);
   bool revx = asLogical(revx_);
-  bool revy = !asLogical(revy_);
-  int res;
-  if (revx) {
-    res = revy ? merge_firstin_impl(rx, y, ny, true, true)
-               : merge_firstin_impl(rx, y, ny, true, false);
-  } else {
-    res = revy ? merge_firstin_impl(rx, y, ny, false, true)
-               : merge_firstin_impl(rx, y, ny, false, false);
-  }
-  return ScalarInteger(res == NA_INTEGER ? NA_INTEGER : -res);
+  bool revy = asLogical(revy_);
+  int lo = revx ? -rx[1] : rx[0];
+  int hi = revx ? -rx[0] : rx[1];
+  int res = revy ? merge_lastin_impl(lo, hi, y, ny, true)
+                 : merge_lastin_impl(lo, hi, y, ny, false);
+  return ScalarInteger(res);
 }
 
 SEXP R_merge_firstnotin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
@@ -952,57 +996,36 @@ SEXP R_merge_firstnotin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
   int ny = LENGTH(y_);
   bool revx = asLogical(revx_);
   bool revy = asLogical(revy_);
-  int res;
-  if (revx) {
-    res = revy ? merge_firstnotin_impl(rx, y, ny, true, true)
-               : merge_firstnotin_impl(rx, y, ny, true, false);
-  } else {
-    res = revy ? merge_firstnotin_impl(rx, y, ny, false, true)
-               : merge_firstnotin_impl(rx, y, ny, false, false);
-  }
+  int lo = revx ? -rx[1] : rx[0];
+  int hi = revx ? -rx[0] : rx[1];
+  int res = revy ? merge_firstnotin_impl(lo, hi, y, ny, true)
+                 : merge_firstnotin_impl(lo, hi, y, ny, false);
   return ScalarInteger(res);
 }
 
 SEXP R_merge_lastnotin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
-  const int *orig = validate_range(rangex_);
-  int rx[2] = {-orig[1], -orig[0]};
-  const int *y = INTEGER_RO(y_);
-  int ny = LENGTH(y_);
-  bool revx = asLogical(revx_);
-  bool revy = !asLogical(revy_);
-  int res;
-  if (revx) {
-    res = revy ? merge_firstnotin_impl(rx, y, ny, true, true)
-               : merge_firstnotin_impl(rx, y, ny, true, false);
-  } else {
-    res = revy ? merge_firstnotin_impl(rx, y, ny, false, true)
-               : merge_firstnotin_impl(rx, y, ny, false, false);
-  }
-  return ScalarInteger(res == NA_INTEGER ? NA_INTEGER : -res);
-}
-
-SEXP R_merge_rangesect(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
   const int *rx = validate_range(rangex_);
-  int nx = range_length(rx);
   const int *y = INTEGER_RO(y_);
   int ny = LENGTH(y_);
   bool revx = asLogical(revx_);
   bool revy = asLogical(revy_);
-  SEXP ret_ = PROTECT(allocVector(INTSXP, nx));
-  int *ret = INTEGER(ret_);
-  int n;
-  if (revx) {
-    n = revy ? merge_rangesect_impl(rx, y, ny, ret, true, true)
-             : merge_rangesect_impl(rx, y, ny, ret, true, false);
-  } else {
-    n = revy ? merge_rangesect_impl(rx, y, ny, ret, false, true)
-             : merge_rangesect_impl(rx, y, ny, ret, false, false);
-  }
-  if (n < nx) {
-    ret_ = Rf_lengthgets(ret_, n); // no REPROTECT needed as long as we leave function immediately
-  }
-  UNPROTECT(1);
-  return ret_;
+  int lo = revx ? -rx[1] : rx[0];
+  int hi = revx ? -rx[0] : rx[1];
+  int res = revy ? merge_lastnotin_impl(lo, hi, y, ny, true)
+                 : merge_lastnotin_impl(lo, hi, y, ny, false);
+  return ScalarInteger(res);
+}
+
+SEXP R_merge_rangesect(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
+  const int *rx = validate_range(rangex_);
+  const int *y = INTEGER_RO(y_);
+  int ny = LENGTH(y_);
+  bool revx = asLogical(revx_);
+  bool revy = asLogical(revy_);
+  int lo = revx ? -rx[1] : rx[0];
+  int hi = revx ? -rx[0] : rx[1];
+  return revy ? merge_rangesect_sexp(lo, hi, y, ny, true)
+              : merge_rangesect_sexp(lo, hi, y, ny, false);
 }
 
 SEXP R_merge_rangediff(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
@@ -1012,16 +1035,12 @@ SEXP R_merge_rangediff(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
   int ny = LENGTH(y_);
   bool revx = asLogical(revx_);
   bool revy = asLogical(revy_);
+  int lo = revx ? -rx[1] : rx[0];
+  int hi = revx ? -rx[0] : rx[1];
   SEXP ret_ = PROTECT(allocVector(INTSXP, nx));
   int *ret = INTEGER(ret_);
-  int n;
-  if (revx) {
-    n = revy ? merge_rangediff_impl(rx, y, ny, ret, true, true)
-             : merge_rangediff_impl(rx, y, ny, ret, true, false);
-  } else {
-    n = revy ? merge_rangediff_impl(rx, y, ny, ret, false, true)
-             : merge_rangediff_impl(rx, y, ny, ret, false, false);
-  }
+  int n = revy ? merge_rangediff_impl(lo, hi, y, ny, ret, true)
+               : merge_rangediff_impl(lo, hi, y, ny, ret, false);
   if (n < nx) {
     ret_ = Rf_lengthgets(ret_, n); // no REPROTECT needed as long as we leave function immediately
   }
@@ -1036,18 +1055,14 @@ SEXP R_merge_rangein(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
   int ny = LENGTH(y_);
   bool revx = asLogical(revx_);
   bool revy = asLogical(revy_);
+  int lo = revx ? -rx[1] : rx[0];
+  int hi = revx ? -rx[0] : rx[1];
   SEXP ret_ = PROTECT(allocVector(LGLSXP, nx));
   int *ret = LOGICAL(ret_);
-  if (revx) {
-    if (revy)
-      merge_range_membership_impl(rx, y, ny, ret, true, true, false);
-    else
-      merge_range_membership_impl(rx, y, ny, ret, true, false, false);
+  if (revy) {
+    merge_range_membership_impl(lo, hi, y, ny, ret, true, false);
   } else {
-    if (revy)
-      merge_range_membership_impl(rx, y, ny, ret, false, true, false);
-    else
-      merge_range_membership_impl(rx, y, ny, ret, false, false, false);
+    merge_range_membership_impl(lo, hi, y, ny, ret, false, false);
   }
   UNPROTECT(1);
   return ret_;
@@ -1060,18 +1075,14 @@ SEXP R_merge_rangenotin(SEXP rangex_, SEXP y_, SEXP revx_, SEXP revy_) {
   int ny = LENGTH(y_);
   bool revx = asLogical(revx_);
   bool revy = asLogical(revy_);
+  int lo = revx ? -rx[1] : rx[0];
+  int hi = revx ? -rx[0] : rx[1];
   SEXP ret_ = PROTECT(allocVector(LGLSXP, nx));
   int *ret = LOGICAL(ret_);
-  if (revx) {
-    if (revy)
-      merge_range_membership_impl(rx, y, ny, ret, true, true, true);
-    else
-      merge_range_membership_impl(rx, y, ny, ret, true, false, true);
+  if (revy) {
+    merge_range_membership_impl(lo, hi, y, ny, ret, true, true);
   } else {
-    if (revy)
-      merge_range_membership_impl(rx, y, ny, ret, false, true, true);
-    else
-      merge_range_membership_impl(rx, y, ny, ret, false, false, true);
+    merge_range_membership_impl(lo, hi, y, ny, ret, false, true);
   }
   UNPROTECT(1);
   return ret_;

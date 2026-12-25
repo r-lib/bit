@@ -608,3 +608,31 @@ test_that("merge_* functions guard against negating NA_INTEGER (#124)", {
   expect_identical(merge_lastin(c(1L, 5L), NA_integer_), NA_integer_)
   expect_identical(merge_lastnotin(c(1L, 5L), c(NA_integer_, 1L)), 5L)
 })
+
+patrick::with_parameters_test_that(
+  "merge_range*() and merge_*in()/*notin() handle duplicates and wide ranges:",
+  {
+    y_dup <- c(1L, 2L, 2L, 3L, 5L, 5L, 6L, 7L, 7L, 10L)
+    ry <- if (revy) merge_rev(y_dup) else y_dup
+    rng <- if (revx) c(-7L, -2L) else c(2L, 7L)
+
+    expect_identical(merge_firstin(rng, ry, revx = revx, revy = revy), 2L)
+    expect_identical(merge_lastin(rng, ry, revx = revx, revy = revy), 7L)
+    expect_identical(merge_firstnotin(rng, ry, revx = revx, revy = revy), 4L)
+    expect_identical(merge_lastnotin(rng, ry, revx = revx, revy = revy), 4L)
+    expect_identical(merge_rangesect(rng, ry, revx = revx, revy = revy), c(2L, 3L, 5L, 6L, 7L))
+    expect_identical(merge_rangediff(rng, ry, revx = revx, revy = revy), 4L)
+    expect_identical(merge_rangein(rng, ry, revx = revx, revy = revy), (2:7) %in% y_dup)
+    expect_identical(merge_rangenotin(rng, ry, revx = revx, revy = revy), !((2:7) %in% y_dup))
+
+    # Wide range with tiny y (tests O(log ny + k) allocation in merge_rangesect)
+    imax <- .Machine$integer.max
+    y_wide <- c(-100L, 0L, 100L, 100L)
+    ry_w <- if (revy) merge_rev(y_wide) else y_wide
+    rng_w <- c(-imax, imax)
+    expect_identical(merge_rangesect(rng_w, ry_w, revx = revx, revy = revy), c(-100L, 0L, 100L))
+    expect_identical(merge_firstin(rng_w, ry_w, revx = revx, revy = revy), -100L)
+    expect_identical(merge_lastin(rng_w, ry_w, revx = revx, revy = revy), 100L)
+  },
+  .cases = expand.grid(revx = c(FALSE, TRUE), revy = c(FALSE, TRUE))
+)
