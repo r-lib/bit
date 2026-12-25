@@ -84,12 +84,12 @@ static inline int vec_upper_bound(const int *b, int nb, int lo, int hi, int targ
 // Exponential (galloping) lower bound starting at lo (0 <= lo <= nb).
 static inline int vec_gallop_lower_bound(
     const int *b, int nb, int lo, int target, bool rev) {
-  if (lo >= nb || vec_logical_val(b, nb, lo, rev) >= target) {
+  if (lo >= nb || vec_nth(b, nb, lo, rev) >= target) {
     return lo;
   }
   int step = 1;
   int hi = lo + 1;
-  while (hi < nb && vec_logical_val(b, nb, hi, rev) < target) {
+  while (hi < nb && vec_nth(b, nb, hi, rev) < target) {
     lo = hi;
     if (step > (nb - lo) >> 1) {
       hi = nb;
@@ -195,7 +195,7 @@ MERGE_ALWAYS_INLINE void merge_match_impl(
   int ia = vec_init(na, rev_a), step_a = vec_step(rev_a);
   int kb = 0, ic = 0;
   if (nb > 0) {
-    int vb = vec_logical_val(b, nb, 0, rev_b);
+    int vb = vec_nth(b, nb, 0, rev_b);
     while (vec_still(ia, na, rev_a)) {
       int va = vec_val(a, ia, rev_a);
       if (vb < va) {
@@ -203,13 +203,13 @@ MERGE_ALWAYS_INLINE void merge_match_impl(
         if (kb >= nb) {
           break;
         }
-        vb = vec_logical_val(b, nb, kb, rev_b);
+        vb = vec_nth(b, nb, kb, rev_b);
         if (vb < va) {
           kb = vec_gallop_lower_bound(b, nb, kb + 1, va, rev_b);
           if (kb >= nb) {
             break;
           }
-          vb = vec_logical_val(b, nb, kb, rev_b);
+          vb = vec_nth(b, nb, kb, rev_b);
         }
       }
       c[ic++] = (va < vb) ? nomatch : kb + 1;
@@ -230,7 +230,7 @@ MERGE_ALWAYS_INLINE void merge_membership_impl(
   int ia = vec_init(na, rev_a), step_a = vec_step(rev_a);
   int kb = 0, ic = 0;
   if (nb > 0) {
-    int vb = vec_logical_val(b, nb, 0, rev_b);
+    int vb = vec_nth(b, nb, 0, rev_b);
     while (vec_still(ia, na, rev_a)) {
       int va = vec_val(a, ia, rev_a);
       if (vb < va) {
@@ -238,13 +238,13 @@ MERGE_ALWAYS_INLINE void merge_membership_impl(
         if (kb >= nb) {
           break;
         }
-        vb = vec_logical_val(b, nb, kb, rev_b);
+        vb = vec_nth(b, nb, kb, rev_b);
         if (vb < va) {
           kb = vec_gallop_lower_bound(b, nb, kb + 1, va, rev_b);
           if (kb >= nb) {
             break;
           }
-          vb = vec_logical_val(b, nb, kb, rev_b);
+          vb = vec_nth(b, nb, kb, rev_b);
         }
       }
       c[ic++] = (va < vb) ? miss : hit;
