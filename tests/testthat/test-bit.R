@@ -2238,3 +2238,76 @@ local({
     )
   })
 })
+
+local({
+  bw_reps <- list(
+    empty = bitwhich(0L),
+    all_false = bitwhich(5L, FALSE),
+    all_true = bitwhich(5L, TRUE),
+    pos = bitwhich(5L, c(1L, 2L)),
+    pos_tail = bitwhich(5L, c(4L, 5L)),
+    neg = bitwhich(5L, c(-4L, -1L)),
+    neg_head = bitwhich(5L, c(-2L, -1L)),
+    neg_tail = bitwhich(5L, c(-5L, -4L))
+  )
+  bw_subscripts <- list(
+    empty = integer(),
+    zeros = c(0L, 0L),
+    all_na = c(NA_integer_, NA_integer_),
+    zero_na = c(0L, NA_integer_),
+    pos_sorted = c(1L, 3L, 5L),
+    pos_unsorted_dup = c(5L, 2L, 2L, 1L, 0L),
+    pos_na_oob = c(6L, 3L, NA_integer_, 1L, 0L, 10L),
+    which_sub = as.which(c(2L, 4L), maxindex = 5L),
+    neg_sorted = c(-4L, -1L),
+    neg_unsorted_dup = c(-1L, -4L, -1L, 0L),
+    neg_oob_partial = c(-10L, -3L, -1L),
+    neg_oob_all = c(-10L, -8L),
+    neg_all = -(5:1),
+    neg_all_pos_excl = c(-2L, -1L),
+    neg_all_neg_excl = c(-4L, -1L),
+    lgl_t = TRUE,
+    lgl_f = FALSE
+  )
+
+  patrick::with_parameters_test_that(
+    "bitwhich indexing matches bit across representations and subscript shapes:",
+    {
+      w <- bw_reps[[r]]
+      idx <- bw_subscripts[[sub]]
+      expect_identical(w[idx], as.bit(w)[idx])
+    },
+    .cases = expand.grid(r = names(bw_reps), sub = names(bw_subscripts), stringsAsFactors = FALSE)
+  )
+
+  patrick::with_parameters_test_that(
+    "mixed-sign indexing errors on bitwhich match bit:",
+    {
+      w <- bw_reps[[r]]
+      expect_error(
+        w[c(-1L, 1L)],
+        "only 0's may be mixed with negative subscripts",
+        fixed = TRUE
+      )
+      expect_error(
+        w[c(-1L, NA_integer_)],
+        "only 0's may be mixed with negative subscripts",
+        fixed = TRUE
+      )
+    },
+    r = names(bw_reps)
+  )
+
+  test_that("bitwhich indexing handles large sparse vectors", {
+    big_pos <- bitwhich(1e8L, c(5L, 100L))
+    big_neg <- bitwhich(1e8L, c(-100L, -5L))
+    expect_identical(
+      unattr(big_pos[c(1L, 5L, 100L, NA_integer_, 2e8L)]),
+      c(FALSE, TRUE, TRUE, NA, NA)
+    )
+    expect_identical(
+      unattr(big_neg[c(100L, 5L, 1L, NA_integer_, 2e8L)]),
+      c(FALSE, FALSE, TRUE, NA, NA)
+    )
+  })
+})

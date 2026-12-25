@@ -146,6 +146,8 @@
 
 1. `c()` on sparse `bitwhich` vectors is dramatically faster and avoids allocating dense `bit` vectors.
 
+1. `[` on sparse `bitwhich` vectors is dramatically faster and avoids allocating dense `bit` vectors.
+
 # bit 4.6.0
 
 ## BUG FIXES
