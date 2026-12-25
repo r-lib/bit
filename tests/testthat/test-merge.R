@@ -610,6 +610,67 @@ test_that("merge_* functions guard against negating NA_INTEGER (#124)", {
 })
 
 patrick::with_parameters_test_that(
+  "merge_in(), merge_notin(), and merge_match() handle asymmetric sizes and duplicates:",
+  {
+    y <- c(
+      seq.int(2L, 2000L, by = 2L),
+      2000L, 2000L, 2004L, 2008L
+    )
+    # Hits step=0, step=1, step=2 (immediate return), multi-step gallop,
+    # step > (nb - lo) >> 1 near/past end, duplicate queries, and misses
+    x <- c(1L, 2L, 4L, 8L, 12L, 500L, 500L, 501L, 1998L, 2000L, 2000L, 2008L, 2010L)
+    rx <- if (revx) merge_rev(x) else x
+    ry <- if (revy) merge_rev(y) else y
+
+    expect_identical(merge_in(rx, ry, revx = revx, revy = revy), x %in% y)
+    expect_identical(merge_notin(rx, ry, revx = revx, revy = revy), !(x %in% y))
+    expect_identical(merge_match(rx, ry, revx = revx, revy = revy), match(x, y))
+    expect_identical(
+      merge_match(rx, ry, revx = revx, revy = revy, nomatch = 0L),
+      match(x, y, nomatch = 0L)
+    )
+
+    # Empty x and tiny y hitting kb >= nb at step 1 and step 2 (lo >= nb)
+    expect_identical(merge_in(integer(), ry, revx = revx, revy = revy), logical())
+    expect_identical(merge_notin(integer(), ry, revx = revx, revy = revy), logical())
+    expect_identical(merge_match(integer(), ry, revx = revx, revy = revy), integer())
+  },
+  .cases = expand.grid(revx = c(FALSE, TRUE), revy = c(FALSE, TRUE))
+)
+
+patrick::with_parameters_test_that(
+  "merge_in(), merge_notin(), and merge_match() handle tiny y past bounds:",
+  {
+    y_tiny <- seq_len(y_len)
+    x_over <- c(1L, 10L)
+    rx_o <- if (revx) merge_rev(x_over) else x_over
+    ry_t <- if (revy) merge_rev(y_tiny) else y_tiny
+    expect_identical(merge_in(rx_o, ry_t, revx = revx, revy = revy), x_over %in% y_tiny)
+    expect_identical(merge_notin(rx_o, ry_t, revx = revx, revy = revy), !(x_over %in% y_tiny))
+    expect_identical(merge_match(rx_o, ry_t, revx = revx, revy = revy), match(x_over, y_tiny))
+  },
+  .cases = expand.grid(revx = c(FALSE, TRUE), revy = c(FALSE, TRUE), y_len = 1:3)
+)
+
+test_that("merge_in(), merge_notin(), and merge_match() handle NAs sorted first", {
+  y <- c(NA_integer_, NA_integer_, seq.int(10L, 1000L, by = 10L))
+  x <- c(NA_integer_, 5L, 10L, 500L, 1000L, 1001L)
+  expect_identical(merge_in(x, y), x %in% y)
+  expect_identical(merge_notin(x, y), !(x %in% y))
+  expect_identical(merge_match(x, y), match(x, y))
+
+  y_no_na <- seq.int(10L, 1000L, by = 10L)
+  expect_identical(merge_in(x, y_no_na), x %in% y_no_na)
+  expect_identical(merge_notin(x, y_no_na), !(x %in% y_no_na))
+  expect_identical(merge_match(x, y_no_na), match(x, y_no_na))
+
+  x_no_na <- c(10L, 500L, 1000L)
+  expect_identical(merge_in(x_no_na, y), x_no_na %in% y)
+  expect_identical(merge_notin(x_no_na, y), !(x_no_na %in% y))
+  expect_identical(merge_match(x_no_na, y), match(x_no_na, y))
+})
+
+patrick::with_parameters_test_that(
   "merge_range*() and merge_*in()/*notin() handle duplicates and wide ranges:",
   {
     y_dup <- c(1L, 2L, 2L, 3L, 5L, 5L, 6L, 7L, 7L, 10L)
