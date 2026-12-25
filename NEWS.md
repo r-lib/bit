@@ -138,6 +138,8 @@
 
 1. `all()`, `any()`, and `sum()` with `range` on `bitwhich` objects are dramatically faster and avoid allocating range-sized temporary vectors.
 
+1. Summary methods (`all()`, `any()`, `anyNA()`, `sum()`, `min()`, `max()`, `range()`, and `summary()`) on `which` objects are dramatically faster and avoid dense allocations.
+
 # bit 4.6.0
 
 ## BUG FIXES

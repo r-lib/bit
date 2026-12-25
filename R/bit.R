@@ -1851,7 +1851,10 @@ bit_range <- function(range, maxindex) {
     return(c(1L, maxindex))
   }
   range <- as.integer(range[1:2])
-  if (anyNA(range) || range[1L] < 1L || range[2L] > maxindex || range[1L] > range[2L]) {
+  if (
+    anyNA(range) || range[1L] < 1L || range[1L] > range[2L] ||
+      (!is.na(maxindex) && range[2L] > maxindex)
+  ) {
     stop("illegal range")
   }
   range
@@ -2045,16 +2048,16 @@ summary.bitwhich <- function(object, range=NULL, ...) {
 #' @export
 all.which <- function(x, range=NULL, ...) {
   if (is.null(range)) return(length(x) == attr(x, "maxindex"))
-  range <- as.integer(range)
-  all(merge_rangein(rx=range, y=x, revx=FALSE, revy=FALSE))
+  range <- bit_range(range, attr(x, "maxindex"))
+  .Call(C_R_merge_rangesum, range, x, FALSE) == (range[2L] - range[1L] + 1L)
 }
 
 #' @rdname Summaries
 #' @export
 any.which <- function(x, range=NULL, ...) {
   if (is.null(range)) return(length(x) > 0L)
-  range <- as.integer(range)
-  any(merge_rangein(rx=range, y=x, revx=FALSE, revy=FALSE))
+  range <- bit_range(range, attr(x, "maxindex"))
+  .Call(C_R_merge_rangesum, range, x, FALSE) > 0L
 }
 
 #' @rdname Summaries
@@ -2064,32 +2067,25 @@ anyNA.which <- function(x, recursive = FALSE) FALSE
 #' @rdname Summaries
 #' @export
 sum.which <- function(x, range=NULL, ...) {
-  if (is.null(range))
-    length(x)
-  else
-    sum(merge_rangein(rx=range, y=x, revx=FALSE, revy=FALSE))
+  if (is.null(range)) return(length(x))
+  range <- bit_range(range, attr(x, "maxindex"))
+  .Call(C_R_merge_rangesum, range, x, FALSE)
 }
 
 #' @rdname Summaries
 #' @export
 min.which <- function(x, range=NULL, ...) {
-  if (is.null(range)) {
-    merge_first(x)
-  } else {
-    range <- as.integer(range)
-    merge_firstin(range, x)
-  }
+  if (is.null(range)) return(merge_first(x))
+  range <- bit_range(range, attr(x, "maxindex"))
+  merge_firstin(range, x)
 }
 
 #' @rdname Summaries
 #' @export
 max.which <- function(x, range=NULL, ...) {
-  if (is.null(range)) {
-    merge_last(x)
-  } else {
-    range <- as.integer(range)
-    merge_lastin(range, x)
-  }
+  if (is.null(range)) return(merge_last(x))
+  range <- bit_range(range, attr(x, "maxindex"))
+  merge_lastin(range, x)
 }
 
 #' @rdname Summaries
@@ -2101,10 +2097,15 @@ range.which <- function(x, range=NULL, ...) {
 #' @rdname Summaries
 #' @export
 summary.which <- function(object, range=NULL, ...) {
-  n <- attr(object, "maxindex")
-  p <- attr(object, "poslength")
-  r <- range(object)
-  c(`FALSE`=n - p, `TRUE`=p, Min.=r[1], Max.=r[2])
+  if (is.null(range)) {
+    n <- as.integer(attr(object, "maxindex"))
+  } else {
+    range <- bit_range(range, attr(object, "maxindex"))
+    n <- range[2L] - range[1L] + 1L
+  }
+  p <- sum(object, range=range)
+  r <- range(object, range=range)
+  c(`FALSE`=n - p, `TRUE`=p, Min.=r[1L], Max.=r[2L])
 }
 
 #' @rdname Summaries
@@ -2116,7 +2117,7 @@ all.booltype <- function(x, range=NULL, ...) {
     logical=all.bit(as.bit(x), range=range, ...),
     bit=all.bit(x, range=range, ...),
     bitwhich=all.bitwhich(x, range=range, ...),
-    which=all.bit(as.bit(x), range=range, ...),
+    which=all.which(x, range=range, ...),
     ri=all.ri(x, range=range, ...)
   )
 }
@@ -2130,7 +2131,7 @@ any.booltype <- function(x, range=NULL, ...) {
     logical=any.bit(as.bit(x), range=range, ...),
     bit=any.bit(x, range=range, ...),
     bitwhich=any.bitwhich(x, range=range, ...),
-    which=any.bit(as.bit(x), range=range, ...),
+    which=any.which(x, range=range, ...),
     ri=any.ri(x, range=range, ...)
   )
 }
@@ -2144,7 +2145,7 @@ anyNA.booltype <- function(x, ...) {
     logical=anyNA.bit(as.bit(x), ...),
     bit=anyNA.bit(x, ...),
     bitwhich=anyNA.bitwhich(x, ...),
-    which=anyNA.bit(as.bit(x), ...),
+    which=anyNA.which(x, ...),
     ri=anyNA.ri(x, ...)
   )
 }
@@ -2159,7 +2160,7 @@ sum.booltype <- function(x, range=NULL, ...) {
     logical=sum.bit(as.bit(x), range=range, ...),
     bit=sum.bit(x, range=range, ...),
     bitwhich=sum.bitwhich(x, range=range, ...),
-    which=sum.bit(as.bit(x), range=range, ...),
+    which=sum.which(x, range=range, ...),
     ri=sum.ri(x, range=range, ...)
   )
 }
@@ -2173,7 +2174,7 @@ min.booltype <- function(x, range=NULL, ...) {
     logical=min.bit(as.bit(x), range=range, ...),
     bit=min.bit(x, range=range, ...),
     bitwhich=min.bitwhich(x, range=range, ...),
-    which=min.bit(as.bit(x), range=range, ...),
+    which=min.which(x, range=range, ...),
     ri=min.ri(x, range=range, ...)
   )
 }
@@ -2187,7 +2188,7 @@ max.booltype <- function(x, range=NULL, ...) {
     logical=max.bit(as.bit(x), range=range, ...),
     bit=max.bit(x, range=range, ...),
     bitwhich=max.bitwhich(x, range=range, ...),
-    which=max.bit(as.bit(x), range=range, ...),
+    which=max.which(x, range=range, ...),
     ri=max.ri(x, range=range, ...)
   )
 }
@@ -2201,7 +2202,7 @@ range.booltype <- function(x, range=NULL, ...) {
     logical=range.bit(as.bit(x), range=range, ...),
     bit=range.bit(x, range=range, ...),
     bitwhich=range.bitwhich(x, range=range, ...),
-    which=range.bit(as.bit(x), range=range, ...),
+    which=range.which(x, range=range, ...),
     ri=range.ri(x, range=range, ...)
   )
 }
@@ -2215,7 +2216,7 @@ summary.booltype <- function(object, range=NULL, ...) {
     logical=summary.bit(as.bit(object), range=range, ...),
     bit=summary.bit(object, range=range, ...),
     bitwhich=summary.bitwhich(object, range=range, ...),
-    which=summary.bit(as.bit(object), range=range, ...),
+    which=summary.which(object, range=range, ...),
     ri=summary.ri(object, range=range, ...)
   )
 }
