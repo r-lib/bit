@@ -245,6 +245,20 @@ patrick::with_parameters_test_that(
   )
 )
 
+test_that("bit_sort_unique and bit_rangediff exact allocation handle edge cases", {
+  expect_identical(bit_rangediff(c(1L, 5L), 1:5), integer())
+  expect_identical(bit_rangediff(c(1L, 64L), 1:64), integer())
+  expect_identical(bit_rangediff(c(64L, 1L), 1:64, revx = TRUE, revy = TRUE), integer())
+  expect_identical(bit_rangediff(c(1L, 10L), rep(100L, 5L)), 1:10)
+
+  x_dup <- c(NA_integer_, rep(1:10, 50L), NA_integer_)
+  expect_identical(bit_sort_unique(x_dup, na.last = NA), 1:10)
+  expect_identical(bit_sort_unique(x_dup, na.last = TRUE), c(1:10, NA_integer_))
+  expect_identical(bit_sort_unique(x_dup, na.last = FALSE), c(NA_integer_, 1:10))
+  expect_identical(bit_sort_unique(x_dup, decreasing = TRUE, na.last = TRUE), c(10:1, NA_integer_))
+  expect_identical(bit_sort_unique(x_dup, decreasing = TRUE, na.last = FALSE), c(NA_integer_, 10:1))
+})
+
 test_that("bitsort works", {
   expect_identical(bitsort(c(2L, 0L, 1L, NA, 2L)), c(0:2, 2L))
   expect_identical(bitsort(c(2L, 0L, 1L, NA, 2L), na.last=TRUE), c(0:2, 2L, NA))

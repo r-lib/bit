@@ -126,6 +126,8 @@
 
 1. `bit_sort()`, `bit_sort_unique()`, and `bit_rangediff()` are substantially faster, especially on sparse inputs.
 
+1. `bit_sort_unique()` and `bit_rangediff()` are faster and reduce peak memory allocation on dense inputs.
+
 # bit 4.6.0
 
 ## BUG FIXES
