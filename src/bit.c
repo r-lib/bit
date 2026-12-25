@@ -2736,10 +2736,10 @@ SEXP R_bit_as_hi(SEXP b_, SEXP range_, SEXP offset_)
   for (int j = j0; b_length > 0 && j <= j1; j++) {
     bitint w = b[j];
     if (j == j0) {
-      w &= (0xFFFFFFFFu << k0);
+      w &= bit_range_mask(k0, LASTBIT);
     }
     if (j == j1) {
-      w &= (0xFFFFFFFFu >> (LASTBIT - k1));
+      w &= bit_range_mask(0, k1);
     }
     if (!w) {
       continue;
@@ -2781,10 +2781,10 @@ SEXP R_bit_as_hi(SEXP b_, SEXP range_, SEXP offset_)
       for (int j = js; j <= j1; j++) {
         bitint w = b[j];
         if (j == js) {
-          w &= (0xFFFFFFFFu << ks);
+          w &= bit_range_mask(ks, LASTBIT);
         }
         if (j == j1) {
-          w &= (0xFFFFFFFFu >> (LASTBIT - k1));
+          w &= bit_range_mask(0, k1);
         }
         while (w) {
           if (!rle_append_diff(&st, j * BITS + bit_ctz32(w))) {
