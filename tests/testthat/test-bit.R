@@ -2183,3 +2183,54 @@ local({
     # nolint end: rep_len_linter.
   })
 })
+
+local({
+  bw_reps <- list(
+    empty = bitwhich(0L),
+    all_false = bitwhich(5L, FALSE),
+    all_true = bitwhich(5L, TRUE),
+    pos = bitwhich(5L, c(1L, 2L)),
+    pos_tail = bitwhich(5L, c(4L, 5L)),
+    neg = bitwhich(5L, c(-4L, -1L)),
+    neg_head = bitwhich(5L, c(-2L, -1L)),
+    neg_tail = bitwhich(5L, c(-5L, -4L))
+  )
+
+  patrick::with_parameters_test_that(
+    "c() on bitwhich matches logical across all pairwise representations:",
+    {
+      w1 <- bw_reps[[r1]]
+      w2 <- bw_reps[[r2]]
+      expect_identical(c(w1, w2), as.bitwhich(c(as.logical(w1), as.logical(w2))))
+    },
+    .cases = expand.grid(r1 = names(bw_reps), r2 = names(bw_reps), stringsAsFactors = FALSE)
+  )
+
+  test_that("c() on bitwhich handles single, multi-element, large, and overflowing inputs", {
+    expect_identical(c(bw_reps$pos), bw_reps$pos)
+    expect_identical(
+      c(bw_reps$empty, bw_reps$pos, bw_reps$all_true, bw_reps$neg, bw_reps$all_false),
+      as.bitwhich(c(
+        as.logical(bw_reps$pos), as.logical(bw_reps$all_true),
+        as.logical(bw_reps$neg), as.logical(bw_reps$all_false)
+      ))
+    )
+    expect_identical(
+      c(bitwhich(10L, TRUE), bitwhich(2L, FALSE)),
+      as.bitwhich(rep(c(TRUE, FALSE), c(10L, 2L)))
+    )
+    expect_identical(
+      c(bitwhich(2L, FALSE), bitwhich(10L, TRUE)),
+      as.bitwhich(rep(c(FALSE, TRUE), c(2L, 10L)))
+    )
+    expect_identical(
+      c(bitwhich(5e7L, 5L), bitwhich(5e7L, 5L)),
+      bitwhich(1e8L, c(5L, 50000005L), poslength = 2L)
+    )
+    expect_error(
+      c(bitwhich(.Machine$integer.max, 1L), bitwhich(1L, TRUE)),
+      "concatenated bitwhich length exceeds integer max",
+      fixed = TRUE
+    )
+  })
+})

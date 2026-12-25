@@ -845,9 +845,66 @@ c.bit <- function(...) {
 #' @export
 c.bitwhich <- function(...) {
   if (...length() == 1L)
-    ...elt(1L)
-  else
-    as.bitwhich(do.call("c", lapply(list(...), as.bit)))
+    return(as.bitwhich(...elt(1L)))
+
+  l <- lapply(list(...), as.bitwhich)
+  lens <- lengths(l)
+  total_len_dbl <- sum(as.double(lens))
+  if (total_len_dbl > .Machine$integer.max)
+    stop("concatenated bitwhich length exceeds integer max")
+  total_len <- as.integer(total_len_dbl)
+  if (total_len == 0L)
+    return(bitwhich(0L))
+
+  pos_counts <- vapply(l, attr, integer(1L), "poslength", exact = TRUE)
+  total_pos <- sum(pos_counts)
+  if (total_pos == 0L)
+    return(bitwhich(total_len, FALSE, poslength = 0L))
+  if (total_pos == total_len)
+    return(bitwhich(total_len, TRUE, poslength = total_len))
+
+  offsets <- c(0L, cumsum(lens)[-length(lens)])
+  idx <- c_bitwhich_indices(l, lens, pos_counts, offsets, positive = total_pos <= total_len %/% 2L)
+  make_bitwhich(idx, total_len, total_pos)
+}
+
+c_bitwhich_indices <- function(l, lens, pos_counts, offsets, positive) {
+  if (positive) {
+    active <- which(lens > 0L & pos_counts > 0L)
+    parts <- vector("list", length(active))
+    for (i in seq_along(active)) {
+      src <- active[i]
+      n <- lens[src]
+      p <- pos_counts[src]
+      off <- offsets[src]
+      w <- l[[src]]
+      if (p == n) {
+        parts[[i]] <- seq.int(off + 1L, off + n)
+      } else if (bitwhich_representation(w) > 0L) {
+        parts[[i]] <- copy_vector(w) + off
+      } else {
+        parts[[i]] <- merge_rangediff(c(1L, n), w, revx = FALSE, revy = TRUE) + off
+      }
+    }
+    return(unlist(parts, use.names = FALSE))
+  }
+  active <- rev(which(lens > 0L & pos_counts < lens))
+  parts <- vector("list", length(active))
+  for (i in seq_along(active)) {
+    src <- active[i]
+    n <- lens[src]
+    p <- pos_counts[src]
+    off <- offsets[src]
+    w <- l[[src]]
+    if (p == 0L) {
+      parts[[i]] <- seq.int(-(off + n), -(off + 1L))
+    } else if (bitwhich_representation(w) < 0L) {
+      parts[[i]] <- copy_vector(w) - off
+    } else {
+      parts[[i]] <- merge_rangediff(c(1L, n), w, revx = TRUE, revy = TRUE) - off
+    }
+  }
+  unlist(parts, use.names = FALSE)
 }
 
 
