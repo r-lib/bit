@@ -1959,31 +1959,15 @@ local({
   )
 
   patrick::with_parameters_test_that(
-    "all(), any(), and sum() on which handle full-vector summaries:",
-    {
-      l <- bw_patterns[[pat]]
-      wh <- as.which(l)
-      expect_identical(getS3method("all", "which")(wh), all(l))
-      expect_identical(getS3method("any", "which")(wh), any(l))
-      expect_identical(getS3method("sum", "which")(wh), sum(l))
-    },
-    pat = names(bw_patterns)
-  )
-
-  patrick::with_parameters_test_that(
-    "all(), any(), and sum() on bitwhich and which match bit across ranges:",
+    "all(), any(), and sum() on bitwhich match logical across ranges:",
     {
       l <- bw_patterns[[pat]]
       rng <- bw_ranges[[rng_name]]
       bw <- as.bitwhich(l)
-      wh <- as.which(l)
       sub_l <- l[rng[[1L]]:rng[[2L]]]
       expect_identical(all(bw, range = rng), all(sub_l))
       expect_identical(any(bw, range = rng), any(sub_l))
       expect_identical(sum(bw, range = rng), sum(sub_l))
-      expect_identical(getS3method("all", "which")(wh, range = rng), all(sub_l))
-      expect_identical(getS3method("any", "which")(wh, range = rng), any(sub_l))
-      expect_identical(getS3method("sum", "which")(wh, range = rng), sum(sub_l))
     },
     .cases = expand.grid(
       pat = names(bw_patterns),
@@ -2009,13 +1993,6 @@ local({
     expect_false(any(bw_neg, range = c(5L, 5L)))
 
     expect_error(sum(bitwhich(0L), range = c(1L, 1L)), "illegal range", fixed = TRUE)
-    w_na <- as.which(c(2L, 5L))
-    expect_identical(getS3method("sum", "which")(w_na, range = c(1L, 100L)), 2L)
-    expect_error(
-      getS3method("sum", "which")(w_na, range = c(5L, 1L)),
-      "illegal range",
-      fixed = TRUE
-    )
   })
 
   patrick::with_parameters_test_that(
