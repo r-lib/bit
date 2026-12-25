@@ -142,6 +142,8 @@
 
 1. `merge_in()`, `merge_notin()`, and `merge_match()` are dramatically faster on asymmetric inputs.
 
+1. `rep()` on sparse `bitwhich` vectors is dramatically faster and avoids allocating dense `bit` vectors.
+
 # bit 4.6.0
 
 ## BUG FIXES

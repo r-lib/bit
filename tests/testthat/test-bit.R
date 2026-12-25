@@ -2105,3 +2105,81 @@ local({
     )
   )
 })
+
+local({
+  bw_reps <- list(
+    empty = bitwhich(0L),
+    all_false = bitwhich(5L, FALSE),
+    all_true = bitwhich(5L, TRUE),
+    pos = bitwhich(5L, c(1L, 2L)),
+    pos_tail = bitwhich(5L, c(4L, 5L)),
+    neg = bitwhich(5L, c(-4L, -1L)),
+    neg_head = bitwhich(5L, c(-2L, -1L)),
+    neg_tail = bitwhich(5L, c(-5L, -4L))
+  )
+
+  patrick::with_parameters_test_that(
+    "rep(..., times=) on bitwhich matches logical:",
+    {
+      w <- bw_reps[[r]]
+      expect_identical(rep(w, times = tm), as.bitwhich(rep(as.logical(w), times = tm)))
+    },
+    .cases = expand.grid(r = names(bw_reps), tm = c(0L, 1L, 2L, 3L), stringsAsFactors = FALSE)
+  )
+
+  # nolint start: rep_len_linter. Specifically testing rep.bitwhich().
+  patrick::with_parameters_test_that(
+    "rep(..., length.out=) on bitwhich matches logical:",
+    {
+      w <- bw_reps[[r]]
+      l <- as.logical(w)
+      expect_identical(
+        rep(w, length.out = lo),
+        as.bitwhich(if (length(l)) rep(l, length.out = lo) else logical(lo))
+      )
+    },
+    .cases = expand.grid(
+      r = names(bw_reps),
+      lo = c(0L, 1L, 2L, 3L, 5L, 7L, 13L),
+      stringsAsFactors = FALSE
+    )
+  )
+  # nolint end: rep_len_linter.
+
+  patrick::with_parameters_test_that(
+    "rep(..., each=) on bitwhich matches bit:",
+    {
+      w <- bw_reps[[r]]
+      expect_identical(rep(w, each = 2L), as.bitwhich(rep(as.bit(w), each = 2L)))
+    },
+    r = names(bw_reps)
+  )
+
+  test_that("rep() on bitwhich handles empty, large, and invalid arguments", {
+    # nolint start: rep_len_linter. Specifically testing rep.bitwhich().
+    expect_identical(rep(bitwhich(0L), length.out = 5L), bitwhich(5L, FALSE))
+    expect_identical(rep(bitwhich(0L), times = 3L), bitwhich(0L))
+    expect_identical(rep(bitwhich(0L), length.out = 0L), bitwhich(0L))
+    expect_identical(rep(bw_reps$pos, times = 2L, length.out = 3L), bitwhich(3L, -3L))
+    expect_identical(rep(bitwhich(1e7L, TRUE), 10L), bitwhich(1e8L, TRUE))
+    expect_identical(
+      rep(bitwhich(1e7L, 5L), 2L),
+      bitwhich(2e7L, c(5L, 10000005L), poslength = 2L)
+    )
+    expect_identical(
+      rep(bitwhich(1e7L, -5L), 2L),
+      bitwhich(2e7L, c(-10000005L, -5L), poslength = 19999998L)
+    )
+    expect_error(rep(bw_reps$pos, times = c(1L, 2L)), "only scalar times supported", fixed = TRUE)
+    expect_error(rep(bw_reps$pos, times = -1L), "invalid 'times' argument", fixed = TRUE)
+    expect_error(rep(bw_reps$pos, times = NA_integer_), "invalid 'times' argument", fixed = TRUE)
+    expect_error(rep(bw_reps$pos, length.out = -1L), "invalid 'length.out' argument", fixed = TRUE)
+    expect_error(rep(bw_reps$pos, length.out = 1:2), "invalid 'length.out' argument", fixed = TRUE)
+    expect_error(
+      rep(bitwhich(1e9L, 1L), times = 3L),
+      "replicated bitwhich length exceeds integer max",
+      fixed = TRUE
+    )
+    # nolint end: rep_len_linter.
+  })
+})
