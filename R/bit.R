@@ -847,7 +847,7 @@ c.bitwhich <- function(...) {
   if (...length() == 1L)
     return(as.bitwhich(...elt(1L)))
 
-  l <- lapply(list(...), as.bitwhich)
+  l <- lapply(unname(list(...)), as.bitwhich)
   lens <- lengths(l)
   total_len_dbl <- sum(as.double(lens))
   if (total_len_dbl > .Machine$integer.max)
@@ -870,41 +870,25 @@ c.bitwhich <- function(...) {
 
 c_bitwhich_indices <- function(l, lens, pos_counts, offsets, positive) {
   if (positive) {
-    active <- which(lens > 0L & pos_counts > 0L)
-    parts <- vector("list", length(active))
-    for (i in seq_along(active)) {
-      src <- active[i]
-      n <- lens[src]
-      p <- pos_counts[src]
-      off <- offsets[src]
-      w <- l[[src]]
-      if (p == n) {
-        parts[[i]] <- seq.int(off + 1L, off + n)
-      } else if (bitwhich_representation(w) > 0L) {
-        parts[[i]] <- copy_vector(w) + off
-      } else {
-        parts[[i]] <- merge_rangediff(c(1L, n), w, revx = FALSE, revy = TRUE) + off
-      }
-    }
+    active <- which(pos_counts > 0L)
+    sign <- 1L
   } else {
-    active <- rev(which(lens > 0L & pos_counts < lens))
-    parts <- vector("list", length(active))
-    for (i in seq_along(active)) {
-      src <- active[i]
-      n <- lens[src]
-      p <- pos_counts[src]
-      off <- offsets[src]
-      w <- l[[src]]
-      if (p == 0L) {
-        parts[[i]] <- seq.int(-(off + n), -(off + 1L))
-      } else if (bitwhich_representation(w) < 0L) {
-        parts[[i]] <- copy_vector(w) - off
-      } else {
-        parts[[i]] <- merge_rangediff(c(1L, n), w, revx = TRUE, revy = TRUE) - off
-      }
-    }
+    active <- rev(which(pos_counts < lens))
+    sign <- -1L
   }
-  unlist(parts, use.names = FALSE)
+  unlist(lapply(active, function(src) {
+    n <- lens[src]
+    off <- offsets[src]
+    w <- l[[src]]
+    w_rep <- bitwhich_representation(w)
+    if (identical(w_rep, positive)) {
+      if (positive) seq.int(off + 1L, off + n) else seq.int(-(off + n), -(off + 1L))
+    } else if (identical(w_rep, sign)) {
+      copy_vector(w) + sign * off
+    } else {
+      merge_rangediff(c(1L, n), w, revx = !positive, revy = TRUE) + sign * off
+    }
+  }))
 }
 
 

@@ -2206,8 +2206,12 @@ local({
     .cases = expand.grid(r1 = names(bw_reps), r2 = names(bw_reps), stringsAsFactors = FALSE)
   )
 
-  test_that("c() on bitwhich handles single, multi-element, large, and overflowing inputs", {
+  test_that("c() on bitwhich handles single, named, multi-element, large, and overflowing inputs", {
     expect_identical(c(bw_reps$pos), bw_reps$pos)
+    expect_identical(
+      c(a = bitwhich(5L, 1L), b = bitwhich(5L, 2L)),
+      bitwhich(10L, c(1L, 7L), poslength = 2L)
+    )
     expect_identical(
       c(bw_reps$empty, bw_reps$pos, bw_reps$all_true, bw_reps$neg, bw_reps$all_false),
       as.bitwhich(c(
