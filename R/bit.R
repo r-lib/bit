@@ -999,26 +999,26 @@ rep_bitwhich_indices <- function(x, nx, out_len, positive) {
     }
     if (out_pos > out_len %/% 2L)
       idx <- merge_rangediff(c(1L, out_len), idx, revx = TRUE, revy = TRUE)
-    return(make_bitwhich(idx, out_len, out_pos))
-  }
-  u_tail <- if (rem > 0L) u[u >= -rem] else integer()
-  out_neg <- n_full * nu + length(u_tail)
-  out_pos <- out_len - out_neg
-  if (out_pos == 0L)
-    return(bitwhich(out_len, FALSE, poslength = 0L))
-  if (out_pos == out_len)
-    return(bitwhich(out_len, TRUE, poslength = out_len))
-  if (n_full == 0L) {
-    idx <- u_tail
-  } else if (n_full == 1L) {
-    idx <- if (length(u_tail)) c(u_tail - nx, u) else u
   } else {
-    offsets <- rev(seq_len(n_full) - 1L) * nx
-    full_idx <- rep(u, times = n_full) - rep(offsets, each = nu)
-    idx <- if (length(u_tail)) c(u_tail - n_full * nx, full_idx) else full_idx
+    u_tail <- if (rem > 0L) u[u >= -rem] else integer()
+    out_neg <- n_full * nu + length(u_tail)
+    out_pos <- out_len - out_neg
+    if (out_pos == 0L)
+      return(bitwhich(out_len, FALSE, poslength = 0L))
+    if (out_pos == out_len)
+      return(bitwhich(out_len, TRUE, poslength = out_len))
+    if (n_full == 0L) {
+      idx <- u_tail
+    } else if (n_full == 1L) {
+      idx <- if (length(u_tail)) c(u_tail - nx, u) else u
+    } else {
+      offsets <- rev(seq_len(n_full) - 1L) * nx
+      full_idx <- rep(u, times = n_full) - rep(offsets, each = nu)
+      idx <- if (length(u_tail)) c(u_tail - n_full * nx, full_idx) else full_idx
+    }
+    if (out_pos <= out_len %/% 2L)
+      idx <- merge_rangediff(c(1L, out_len), idx, revx = FALSE, revy = TRUE)
   }
-  if (out_pos <= out_len %/% 2L)
-    idx <- merge_rangediff(c(1L, out_len), idx, revx = FALSE, revy = TRUE)
   make_bitwhich(idx, out_len, out_pos)
 }
 
