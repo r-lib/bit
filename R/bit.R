@@ -886,22 +886,22 @@ c_bitwhich_indices <- function(l, lens, pos_counts, offsets, positive) {
         parts[[i]] <- merge_rangediff(c(1L, n), w, revx = FALSE, revy = TRUE) + off
       }
     }
-    return(unlist(parts, use.names = FALSE))
-  }
-  active <- rev(which(lens > 0L & pos_counts < lens))
-  parts <- vector("list", length(active))
-  for (i in seq_along(active)) {
-    src <- active[i]
-    n <- lens[src]
-    p <- pos_counts[src]
-    off <- offsets[src]
-    w <- l[[src]]
-    if (p == 0L) {
-      parts[[i]] <- seq.int(-(off + n), -(off + 1L))
-    } else if (bitwhich_representation(w) < 0L) {
-      parts[[i]] <- copy_vector(w) - off
-    } else {
-      parts[[i]] <- merge_rangediff(c(1L, n), w, revx = TRUE, revy = TRUE) - off
+  } else {
+    active <- rev(which(lens > 0L & pos_counts < lens))
+    parts <- vector("list", length(active))
+    for (i in seq_along(active)) {
+      src <- active[i]
+      n <- lens[src]
+      p <- pos_counts[src]
+      off <- offsets[src]
+      w <- l[[src]]
+      if (p == 0L) {
+        parts[[i]] <- seq.int(-(off + n), -(off + 1L))
+      } else if (bitwhich_representation(w) < 0L) {
+        parts[[i]] <- copy_vector(w) - off
+      } else {
+        parts[[i]] <- merge_rangediff(c(1L, n), w, revx = TRUE, revy = TRUE) - off
+      }
     }
   }
   unlist(parts, use.names = FALSE)
