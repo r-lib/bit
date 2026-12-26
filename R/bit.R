@@ -2727,22 +2727,57 @@ in.bitwhich <- function(x, table, is.unsorted=NULL) {
           }
         }
       } else {
-        i <- range_nanozero(as.integer(i))
-        r <- getsetattr(i, "range_na", NULL)
-        n <- length(i)
-        if (r[3] == n) { # if allNA
-          ret <- rep(NA, n)
-        } else {
-          if (r[1] < 0L && r[2] > 0L)
-            stop("only 0's may be mixed with negative subscripts")
-          ret <- as.bit(x)[i]
-        }
+        ret <- extract_bitwhich_by_index(x, i, nx)
       }
     } else {
       stop("subscript must be integer (or double) or ri or bitwhich or TRUE or FALSE or missing")
     }
   }
   setattr(ret, "vmode", "boolean")
+  ret
+}
+
+extract_bitwhich_by_index <- function(x, i, nx) {
+  i <- range_nanozero(as.integer(i))
+  r <- getsetattr(i, "range_na", NULL)
+  n <- length(i)
+  if (r[3L] == n)
+    return(rep(NA, n))
+  if (r[1L] < 0L) {
+    if (r[2L] > 0L || r[3L] > 0L)
+      stop("only 0's may be mixed with negative subscripts")
+    return(extract_bitwhich_negative(x, i, nx, r[1L]))
+  }
+  if (nx == 0L)
+    return(rep(NA, n))
+  ret <- if (is.logical(x)) rep(copy_vector(x), n) else in.bitwhich(i, x)
+  if (r[3L] > 0L || r[2L] > nx)
+    ret[is.na(i) | i > nx] <- NA
+  ret
+}
+
+extract_bitwhich_negative <- function(x, i, nx, min_i) {
+  if (nx == 0L)
+    return(logical())
+  if (min_i < -nx) {
+    i <- i[i >= -nx]
+    if (length(i) == 0L)
+      return(as.logical(x))
+  }
+  if (!intisasc(i, na.method = "none"))
+    i <- sort.int(i, method = "radix")
+  excl <- merge_unique(i)
+  out_len <- nx - length(excl)
+  if (out_len == 0L)
+    return(logical())
+  if (is.logical(x))
+    return(rep(copy_vector(x), out_len))
+  pos_excl <- merge_rev(excl)
+  positive <- bitwhich_representation(x) > 0L
+  ret <- if (positive) logical(out_len) else rep(TRUE, out_len)
+  keep <- merge_setdiff(x, excl, revx = !positive, revy = TRUE, method = "exact")
+  if (length(keep))
+    ret[keep - findInterval(keep, pos_excl)] <- positive
   ret
 }
 
