@@ -871,10 +871,10 @@ c.bitwhich <- function(...) {
 c_bitwhich_indices <- function(l, lens, pos_counts, offsets, positive) {
   if (positive) {
     active <- which(pos_counts > 0L)
-    sign <- 1L
+    idx_sign <- 1L
   } else {
     active <- rev(which(pos_counts < lens))
-    sign <- -1L
+    idx_sign <- -1L
   }
   unlist(lapply(active, function(src) {
     n <- lens[src]
@@ -883,10 +883,10 @@ c_bitwhich_indices <- function(l, lens, pos_counts, offsets, positive) {
     w_rep <- bitwhich_representation(w)
     if (identical(w_rep, positive)) {
       if (positive) seq.int(off + 1L, off + n) else seq.int(-(off + n), -(off + 1L))
-    } else if (identical(w_rep, sign)) {
-      copy_vector(w) + sign * off
+    } else if (identical(w_rep, idx_sign)) {
+      copy_vector(w) + idx_sign * off
     } else {
-      merge_rangediff(c(1L, n), w, revx = !positive, revy = TRUE) + sign * off
+      merge_rangediff(c(1L, n), w, revx = !positive, revy = TRUE) + idx_sign * off
     }
   }))
 }
