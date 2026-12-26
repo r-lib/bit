@@ -2773,17 +2773,11 @@ extract_bitwhich_negative <- function(x, i, nx, min_i) {
   if (is.logical(x))
     return(rep(copy_vector(x), out_len))
   pos_excl <- merge_rev(excl)
-  if (bitwhich_representation(x) > 0L) {
-    ret <- logical(out_len)
-    keep <- merge_setdiff(x, excl, revy = TRUE, method = "exact")
-    if (length(keep))
-      ret[keep - findInterval(keep, pos_excl)] <- TRUE
-    return(ret)
-  }
-  ret <- rep(TRUE, out_len)
-  keep_false <- merge_setdiff(x, excl, revx = TRUE, revy = TRUE, method = "exact")
-  if (length(keep_false))
-    ret[keep_false - findInterval(keep_false, pos_excl)] <- FALSE
+  positive <- bitwhich_representation(x) > 0L
+  ret <- if (positive) logical(out_len) else rep(TRUE, out_len)
+  keep <- merge_setdiff(x, excl, revx = !positive, revy = TRUE, method = "exact")
+  if (length(keep))
+    ret[keep - findInterval(keep, pos_excl)] <- positive
   ret
 }
 
