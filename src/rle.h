@@ -16,7 +16,7 @@ SEXP R_int_rle(SEXP x_);
 // overflow prevents lossless encoding.
 SEXP R_int_diffrle(SEXP x_);
 // Unpacks a delta-encoded rle (starting at first_ with step values_ and run
-// lengths_) into an INTSXP, propagating NA and warning on integer overflow.
+// lengths_) into an INTSXP.
 SEXP R_int_rleunpack(SEXP first_, SEXP values_, SEXP lengths_);
 
 #endif  // BIT_SRC_RLE_H_

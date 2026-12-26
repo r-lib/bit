@@ -292,63 +292,24 @@ SEXP R_int_diffrle(SEXP x_)
 SEXP R_int_rleunpack(SEXP first_, SEXP values_, SEXP lengths_)
 {
   int k = LENGTH(values_);
-  if (LENGTH(lengths_) != k)
-    Rf_error("lengths and values must have the same length");
-  const int *lengths = INTEGER_RO(lengths_);
-  int64_t total = 1;
-  for (int i = 0; i < k; i++) {
-    if (lengths[i] < 0)
-      Rf_error("lengths must be non-negative");
-    total += lengths[i];
-  }
-  if (total > INT_MAX)
-    Rf_error("unpacked length exceeds maximum integer vector length");
-
-  SEXP ret_ = PROTECT(allocVector(INTSXP, (R_xlen_t) total));
-  int *ret = INTEGER(ret_);
   const int *values = INTEGER_RO(values_);
-  lengths = INTEGER_RO(lengths_);
+  const int *lengths = INTEGER_RO(lengths_);
+  R_xlen_t total = 1;
+  for (int i = 0; i < k; i++)
+    total += lengths[i];
 
-  int first = asInteger(first_);
-  ret[0] = first;
-  int64_t acc = first;
-  Rboolean has_na = (first == NA_INTEGER);
-  int pos = 1;
-
+  SEXP ret_ = PROTECT(allocVector(INTSXP, total));
+  int *p = INTEGER(ret_);
+  int v = asInteger(first_);
+  *p++ = v;
   for (int i = 0; i < k; i++) {
-    int len = lengths[i];
-    if (len == 0)
-      continue;
     int step = values[i];
-    if (has_na || step == NA_INTEGER) {
-      has_na = TRUE;
-      for (int j = 0; j < len; j++)
-        ret[pos++] = NA_INTEGER;
-      continue;
-    }
-    int64_t end = acc + (int64_t) len * (int64_t) step;
-    if (end <= (int64_t) INT_MAX && end >= -(int64_t) INT_MAX) {
-      int v = (int) acc;
-      for (int j = 0; j < len; j++) {
-        v += step;
-        ret[pos++] = v;
-      }
-      acc = v;
-    } else {
-      for (int j = 0; j < len; j++) {
-        acc += step;
-        if (acc > (int64_t) INT_MAX || acc < -(int64_t) INT_MAX) {
-          has_na = TRUE;
-          Rf_warning("NAs produced by integer overflow");
-          for (; j < len; j++)
-            ret[pos++] = NA_INTEGER;
-          break;
-        }
-        ret[pos++] = (int) acc;
-      }
+    int len = lengths[i];
+    for (int j = 0; j < len; j++) {
+      v += step;
+      *p++ = v;
     }
   }
-
   UNPROTECT(1);
   return ret_;
 }
