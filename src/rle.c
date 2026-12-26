@@ -7,6 +7,8 @@
 # Last changed: 2007-11-29
 */
 
+#include <limits.h>
+#include <stdint.h>
 #include <string.h>
 
 #include <R.h>
@@ -169,23 +171,55 @@ SEXP R_int_is_desc_break(SEXP x)
 
 
 
+// Requires c > 0 (and non-NULL val/len) so (size_t) c and memcpy() are safe.
+static SEXP make_rle_sexp(const int *val, const int *len, int c)
+{
+  SEXP values_ = PROTECT(allocVector(INTSXP, c));
+  memcpy(INTEGER(values_), val, (size_t) c * sizeof(int));
+  SEXP lengths_ = PROTECT(allocVector(INTSXP, c));
+  memcpy(INTEGER(lengths_), len, (size_t) c * sizeof(int));
+
+  SEXP ret_ = PROTECT(allocVector(VECSXP, 2));
+  SEXP names_ = PROTECT(allocVector(STRSXP, 2));
+  SEXP class_ = PROTECT(allocVector(STRSXP, 1));
+
+  SET_STRING_ELT(names_, 0, mkChar("lengths"));
+  SET_STRING_ELT(names_, 1, mkChar("values"));
+  SET_STRING_ELT(class_, 0, mkChar("rle"));
+  SET_VECTOR_ELT(ret_, 0, lengths_);
+  SET_VECTOR_ELT(ret_, 1, values_);
+  setAttrib(ret_, R_NamesSymbol, names_);
+  classgets(ret_, class_);
+
+  UNPROTECT(5);
+  return ret_;
+}
+
+static inline Rboolean safe_int_diff(int a, int b, int *out)
+{
+  if (a == NA_INTEGER || b == NA_INTEGER)
+    return FALSE;
+  int64_t diff = (int64_t) b - (int64_t) a;
+  if (diff > (int64_t) INT_MAX || diff < -(int64_t) INT_MAX)
+    return FALSE;
+  *out = (int) diff;
+  return TRUE;
+}
+
 /* create integer rle
    NOTE if rle is not efficient we return NULL instead of an rle object
 */
 SEXP R_int_rle(SEXP x_)
 {
-  int lv,ln,i,c=0;
+  int lv, ln, i, c = 0;
   int n2, n = LENGTH(x_);
-  if (n<3)
+  if (n < 3)
     return R_NilValue;
   n2 = n / 3; /* xx EXPLANATION: max RAM requirement 2x, but rle only if at least 2/3 savings, using 2 instead of 3 would need 50% more time, have max RAM requirement 2.5x for savings of any size */
 
+  int *val = (int *) R_alloc((size_t) n2, sizeof(int));
+  int *len = (int *) R_alloc((size_t) n2, sizeof(int));
   const int *x = INTEGER_RO(x_);
-  int *val, *len, *values, *lengths;
-  SEXP ret_, lengths_, values_, names_, class_;
-
-  val = (int *) R_alloc((size_t) n2, sizeof(int));
-  len = (int *) R_alloc((size_t) n2, sizeof(int));
   lv = x[0];
   ln = 1;
   for (i = 1; i < n; i++) {
@@ -205,26 +239,78 @@ SEXP R_int_rle(SEXP x_)
   val[c] = lv;
   len[c] = ln;
   c++;
-  PROTECT(values_ = allocVector(INTSXP, c));
-  values = INTEGER(values_);
-  memcpy(values, val, (size_t) c * sizeof(int));
-  PROTECT(lengths_ = allocVector(INTSXP, c));
-  lengths = INTEGER(lengths_);
-  memcpy(lengths, len, (size_t) c * sizeof(int));
+  return make_rle_sexp(val, len, c);
+}
 
-  PROTECT( ret_ = allocVector(VECSXP, 2) );
-  PROTECT( names_ = allocVector(STRSXP, 2));
-  PROTECT( class_ = allocVector(STRSXP, 1));
+SEXP R_int_diffrle(SEXP x_)
+{
+  int n = LENGTH(x_);
+  if (n < 4)
+    return R_NilValue;
+  const int *x = INTEGER_RO(x_);
+  int lv;
+  if (!safe_int_diff(x[0], x[1], &lv))
+    return R_NilValue;
 
-  SET_STRING_ELT(names_, 0, mkChar("lengths"));
-  SET_STRING_ELT(names_, 1, mkChar("values"));
-  SET_STRING_ELT(class_, 0, mkChar("rle"));
-  SET_VECTOR_ELT(ret_, 0, lengths_);
-  SET_VECTOR_ELT(ret_, 1, values_);
-  setAttrib(ret_, R_NamesSymbol, names_);
-  classgets(ret_, class_);
+  int n2 = (n - 1) / 3;
+  int ln = 1;
+  int c = 0;
+  int prev = x[1];
+  int *val = NULL;
+  int *len = NULL;
 
-  UNPROTECT(5);
+  for (int i = 2; i < n; i++) {
+    int curr = x[i];
+    int d;
+    if (!safe_int_diff(prev, curr, &d))
+      return R_NilValue;
+    if (d == lv) {
+      ln++;
+    } else {
+      if (c + 1 == n2)
+        return R_NilValue;
+      if (val == NULL) {
+        val = (int *) R_alloc((size_t) n2, sizeof(int));
+        len = (int *) R_alloc((size_t) n2, sizeof(int));
+      }
+      val[c] = lv;
+      len[c] = ln;
+      c++;
+      lv = d;
+      ln = 1;
+    }
+    prev = curr;
+  }
+  if (c == 0)
+    return make_rle_sexp(&lv, &ln, 1);
+  val[c] = lv;
+  len[c] = ln;
+  c++;
+  return make_rle_sexp(val, len, c);
+}
+
+SEXP R_int_rleunpack(SEXP first_, SEXP values_, SEXP lengths_)
+{
+  int k = LENGTH(values_);
+  const int *values = INTEGER_RO(values_);
+  const int *lengths = INTEGER_RO(lengths_);
+  R_xlen_t total = 1;
+  for (int i = 0; i < k; i++)
+    total += lengths[i];
+
+  SEXP ret_ = PROTECT(allocVector(INTSXP, total));
+  int *p = INTEGER(ret_);
+  int v = asInteger(first_);
+  *p++ = v;
+  for (int i = 0; i < k; i++) {
+    int step = values[i];
+    int len = lengths[i];
+    for (int j = 0; j < len; j++) {
+      v += step;
+      *p++ = v;
+    }
+  }
+  UNPROTECT(1);
   return ret_;
 }
 

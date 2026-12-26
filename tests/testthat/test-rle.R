@@ -57,6 +57,70 @@ test_that("rlepack() handles pack = FALSE, length 1, and empty vectors", {
   p_empty <- rlepack(integer())
   expect_identical(rleunpack(p_empty), integer())
   expect_identical(anyDuplicated(p_empty), 0L)
+
+  p_four <- rlepack(1:4)
+  expect_s3_class(p_four$dat, "rle")
+  expect_identical(p_four$dat, intrle(diff(1:4)))
+  expect_identical(rleunpack(p_four), 1:4)
+
+  p_four_unpacked <- rlepack(c(1L, 2L, 4L, 5L))
+  expect_identical(p_four_unpacked$dat, c(1L, 2L, 4L, 5L))
+  expect_identical(rleunpack(p_four_unpacked), c(1L, 2L, 4L, 5L))
+})
+
+patrick::with_parameters_test_that(
+  "rlepack() leaves short integer vectors unpacked:",
+  {
+    x_short <- seq_len(len)
+    p_short <- rlepack(x_short)
+    expect_identical(p_short$dat, x_short)
+    expect_identical(rleunpack(p_short), x_short)
+  },
+  len = 2:3
+)
+
+local({
+  imax <- .Machine$integer.max
+  rle_edge_cases <- list(
+    na_first = c(NA_integer_, 1L, 2L, 3L, 4L),
+    na_second = c(1L, NA_integer_, 2L, 3L, 4L),
+    na_mid = c(1L, 2L, 3L, NA_integer_, 5L, 6L, 7L),
+    all_na = rep(NA_integer_, 10L),
+    overflow_start_pos = c(-imax, imax, 0L, 0L, 0L),
+    overflow_start_neg = c(imax, -imax, 0L, 0L, 0L),
+    overflow_int_min = c(1L, -imax, 0L, 0L, 0L),
+    overflow_later = c(0L, 0L, 0L, -imax, imax, 0L, 0L),
+    extreme_valid_pos = c(-imax, 0L, imax, imax, imax, imax, imax),
+    extreme_valid_neg = c(imax, 0L, -imax, -imax, -imax, -imax, -imax),
+    constant = rep(5L, 10L),
+    boundary_pack = cumsum(c(0L, rep(1L, 60L), 1:30)),
+    boundary_abort = cumsum(c(0L, rep(1L, 60L), 1:31))
+  )
+
+  patrick::with_parameters_test_that(
+    "rlepack() handles NA, extreme integer diffs, and constant vectors safely:",
+    {
+      x <- rle_edge_cases[[nm]]
+      p <- rlepack(x)
+      expect_s3_class(p, "rlepack")
+      expect_identical(p$first, x[1L])
+      expect_identical(p$last, x[length(x)])
+      expect_identical(rleunpack(p), x)
+      expect_identical(rleunpack(rev(p)), rev(x))
+      expect_identical(rleunpack(unique(p)), unique(x))
+      expect_identical(anyDuplicated(p), anyDuplicated(x))
+    },
+    nm = names(rle_edge_cases)
+  )
+
+  test_that("rlepack() chooses packed vs unpacked representation on edge cases", {
+    expect_s3_class(rlepack(rle_edge_cases$extreme_valid_pos)$dat, "rle")
+    expect_s3_class(rlepack(rle_edge_cases$extreme_valid_neg)$dat, "rle")
+    expect_s3_class(rlepack(rle_edge_cases$boundary_pack)$dat, "rle")
+    expect_false(inherits(rlepack(rle_edge_cases$boundary_abort)$dat, "rle"))
+    expect_false(inherits(rlepack(rle_edge_cases$overflow_start_pos)$dat, "rle"))
+    expect_false(inherits(rlepack(rle_edge_cases$na_mid)$dat, "rle"))
+  })
 })
 
 patrick::with_parameters_test_that(
