@@ -171,6 +171,7 @@ SEXP R_int_is_desc_break(SEXP x)
 
 
 
+// Requires c > 0 (and non-NULL val/len) so (size_t) c and memcpy() are safe.
 static SEXP make_rle_sexp(const int *val, const int *len, int c)
 {
   SEXP values_ = PROTECT(allocVector(INTSXP, c));
