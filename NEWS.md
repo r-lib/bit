@@ -106,6 +106,8 @@
 
 1. `as.ri()` now raises a clear error on empty or all-`FALSE` inputs (and `ri()` rejects `NA` bounds) instead of failing with `missing value where TRUE/FALSE needed`, #138.
 
+1. Deterministic integer sorting functions (`bit_sort()`, `bit_sort_unique()`, `bitsort()`, `quicksort2()`, `quicksort3()`, and `bit_rangediff()`) no longer mutate `.Random.seed`, #132.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).
@@ -122,7 +124,7 @@
 
 1. `bit_sort_unique()` is dramatically faster and uses much less memory on sparse integer inputs.
 
-1. `bit_sort()` is faster on sparse inputs and no longer mutates `.Random.seed` on those inputs.
+1. `bit_sort()` is faster on sparse inputs.
 
 1. Extracting indices from `bit` vectors with `as.which()` and `as.bitwhich()` is substantially faster, especially on sparse or very dense vectors.
 

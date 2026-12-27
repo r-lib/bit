@@ -80,6 +80,21 @@ range_sortna <- function(x, decreasing = FALSE, na.last=NA) {
 }
 
 
+with_preserved_seed <- function(expr) {
+  env <- globalenv()
+  old_seed <- get0(".Random.seed", envir=env, inherits=FALSE)
+  if (is.null(old_seed)) {
+    on.exit(
+      if (exists(".Random.seed", envir=env, inherits=FALSE))
+        rm(".Random.seed", envir=env)
+    )
+  } else {
+    on.exit(assign(".Random.seed", old_seed, envir=env))
+  }
+  expr
+}
+
+
 #' Low-level sorting: binary quicksort
 #'
 #' In one pass over the vector `NA`s are handled according to parameter
@@ -106,7 +121,7 @@ quicksort2 <- function(x, na.last=NA) {
   if (is.na(range_sortna[1]))  # no numbers to sort
     return(rep(NA_integer_, range_sortna[3]))
   if (range_sortna[4])  # is.unsorted
-    .Call(C_R_int_quicksort2, x, range_sortna, as.logical(na.last))
+    with_preserved_seed(.Call(C_R_int_quicksort2, x, range_sortna, as.logical(na.last)))
   else
     x
 }
@@ -137,7 +152,7 @@ quicksort3 <- function(x, na.last=NA) {
   if (is.na(range_sortna[1]))  # no numbers to sort
     return(rep(NA_integer_, range_sortna[3]))
   if (range_sortna[4])  # is.unsorted
-    .Call(C_R_int_quicksort3, x, range_sortna, as.logical(na.last))
+    with_preserved_seed(.Call(C_R_int_quicksort3, x, range_sortna, as.logical(na.last)))
   else
     x
 }
@@ -204,7 +219,10 @@ bitsort <- function(x, na.last=NA, depth=1) {
   if (!range_sortna[4])  # already sorted
     return(x)
   n <- as.double(range_sortna[2]) - as.double(range_sortna[1]) + 1
-  .Call(C_R_bit_sort, tmp=bit(n), x, range_sortna, as.logical(na.last), depth=as.integer(depth))
+  tmp <- bit(n)
+  with_preserved_seed(
+    .Call(C_R_bit_sort, tmp=tmp, x, range_sortna, as.logical(na.last), depth=as.integer(depth))
+  )
 }
 
 
@@ -268,7 +286,10 @@ bit_sort <- function(x, decreasing = FALSE, na.last=NA, has.dup = TRUE) {
     if (d < 0.03125 || nr > .Machine$integer.max) {
       ret <- sort.int(x, decreasing = decreasing, na.last = as.logical(na.last), method = "radix")
     } else if (d <= 0.25) {
-      ret <- .Call(C_R_bit_sort, tmp=bit(nr), x, range_sortna, as.logical(na.last), depth=1L)
+      tmp <- bit(nr)
+      ret <- with_preserved_seed(
+        .Call(C_R_bit_sort, tmp=tmp, x, range_sortna, as.logical(na.last), depth=1L)
+      )
     } else {
       ret <- .Call(C_R_int_countsort, x, range_sortna, as.logical(na.last))
     }
