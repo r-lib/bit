@@ -906,10 +906,12 @@ test_that("bit_rangediff() sparse path and absent .Random.seed do not touch RNG 
   expect_identical(bit_rangediff(c(1L, 20000L), y), setdiff(1:20000, y))
   expect_identical(.Random.seed, seed_before)
 
-  # Also verify sorting does not create .Random.seed when none exists yet
+  # Also verify sorting does not leave .Random.seed behind when none existed yet
   rm(".Random.seed", envir = .GlobalEnv)
   expect_identical(quicksort2(100:1), 1:100)
   expect_identical(quicksort3(rep(50:1, 3L)), sort(rep(50:1, 3L)))
   expect_identical(bitsort(rep(50:1, 3L)), sort(rep(50:1, 3L)))
+  x_mid <- c(1L, 70000L, rep(2000:1, 2L))
+  expect_identical(bit_sort(x_mid), sort(x_mid))
   expect_false(exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE))
 })

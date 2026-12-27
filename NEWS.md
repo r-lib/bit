@@ -106,7 +106,7 @@
 
 1. `as.ri()` now raises a clear error on empty or all-`FALSE` inputs (and `ri()` rejects `NA` bounds) instead of failing with `missing value where TRUE/FALSE needed`, #138.
 
-1. Deterministic integer sorting functions (`bit_sort()`, `bit_sort_unique()`, `bitsort()`, `quicksort2()`, `quicksort3()`, and `bit_rangediff()`) no longer read or mutate `.Random.seed`, #132.
+1. Deterministic integer sorting functions (`bit_sort()`, `bit_sort_unique()`, `bitsort()`, `quicksort2()`, `quicksort3()`, and `bit_rangediff()`) no longer mutate `.Random.seed`, #132.
 
 ## NOTES
 
