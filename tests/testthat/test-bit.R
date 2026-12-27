@@ -2311,3 +2311,53 @@ local({
     )
   })
 })
+
+patrick::with_parameters_test_that(
+  "as.ri() raises a clear error on empty or all-FALSE inputs (#138):",
+  {
+    expect_error(
+      as.ri(x),
+      "cannot coerce to ri from object with no TRUE elements",
+      fixed = TRUE
+    )
+    expect_error(
+      as.booltype(x, "ri"),
+      "cannot coerce to ri from object with no TRUE elements",
+      fixed = TRUE
+    )
+  },
+  .cases = patrick::cases(
+    bit_false = list(x = bit(10L)),
+    bit_empty = list(x = bit(0L)),
+    logical_false = list(x = logical(10L)),
+    logical_empty = list(x = logical()),
+    logical_na_false = list(x = c(NA, FALSE, NA)),
+    bitwhich_false = list(x = bitwhich(10L, FALSE)),
+    bitwhich_empty = list(x = bitwhich(0L)),
+    which_empty_known = list(x = as.which(logical(10L))),
+    which_empty_na = list(x = as.which(integer())),
+    integer_zero = list(x = integer(5L)),
+    double_zero = list(x = double(5L)),
+    null_input = list(x = NULL)
+  )
+)
+
+test_that("ri() rejects NA bounds clearly (#138)", {
+  expect_error(ri(NA_integer_, 5L), "lower and upper bound must not be NA", fixed = TRUE)
+  expect_error(ri(1L, NA_integer_), "lower and upper bound must not be NA", fixed = TRUE)
+  expect_error(
+    ri(NA_integer_, NA_integer_, 10L),
+    "lower and upper bound must not be NA",
+    fixed = TRUE
+  )
+  expect_error(
+    ri(c(NA_integer_, 5L), maxindex = 10L),
+    "lower and upper bound must not be NA",
+    fixed = TRUE
+  )
+  expect_error(
+    ri(c(1L, NA_integer_), maxindex = 10L),
+    "lower and upper bound must not be NA",
+    fixed = TRUE
+  )
+})
