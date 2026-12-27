@@ -81,16 +81,15 @@ range_sortna <- function(x, decreasing = FALSE, na.last=NA) {
 
 
 with_preserved_seed <- function(expr) {
-  old_seed <- get0(".Random.seed", envir = globalenv(), inherits = FALSE)
+  env <- globalenv()
+  old_seed <- get0(".Random.seed", envir=env, inherits=FALSE)
   if (is.null(old_seed)) {
     on.exit(
-      if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
-        rm(".Random.seed", envir = globalenv())
-      },
-      add = TRUE
+      if (exists(".Random.seed", envir=env, inherits=FALSE))
+        rm(".Random.seed", envir=env)
     )
   } else {
-    on.exit(assign(".Random.seed", old_seed, envir = globalenv()), add = TRUE)
+    on.exit(assign(".Random.seed", old_seed, envir=env))
   }
   expr
 }
