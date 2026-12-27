@@ -1349,13 +1349,90 @@ patrick::with_parameters_test_that(
 )
 
 patrick::with_parameters_test_that(
-  "ri summaries reject range parameter:",
+  "ri range summaries match bit across overlap shapes and range types (#139):",
   {
-    r <- ri(2L, 4L, 5L)
-    expect_error(match.fun(fn)(r, range = c(1L, 3L)), "parameter 'range' allowed only for 'bit'")
+    r <- ri(3L, 7L, 10L)
+    b <- as.bit(r)
+    rng <- switch(kind,
+      int = c(range_lower, range_upper),
+      dbl = as.double(c(range_lower, range_upper)),
+      ri = ri(range_lower, range_upper, 10L)
+    )
+    expect_identical(all(r, range = rng), all(b, range = rng))
+    expect_identical(any(r, range = rng), any(b, range = rng))
+    expect_identical(sum(r, range = rng), sum(b, range = rng))
+    expect_identical(min(r, range = rng), min(b, range = rng))
+    expect_identical(max(r, range = rng), max(b, range = rng))
+    expect_identical(range(r, range = rng), range(b, range = rng))
+    expect_identical(summary(r, range = rng), summary(b, range = rng))
+
+    expect_identical(all.booltype(r, range = rng), all(b, range = rng))
+    expect_identical(any.booltype(r, range = rng), any(b, range = rng))
+    expect_identical(sum.booltype(r, range = rng), sum(b, range = rng))
+    expect_identical(min.booltype(r, range = rng), min(b, range = rng))
+    expect_identical(max.booltype(r, range = rng), max(b, range = rng))
+    expect_identical(range.booltype(r, range = rng), range(b, range = rng))
+    expect_identical(summary.booltype(r, range = rng), summary(b, range = rng))
   },
-  fn = c("sum", "min", "max", "range", "summary")
+  .cases = data.frame(
+    range_lower = c(1L, 8L, 1L, 7L, 1L, 5L, 4L, 3L, 1L, 4L, 5L),
+    range_upper = c(2L, 10L, 3L, 10L, 5L, 10L, 6L, 7L, 10L, 6L, 8L),
+    kind = c(rep("int", 9L), "dbl", "ri"),
+    stringsAsFactors = FALSE
+  )
 )
+
+patrick::with_parameters_test_that(
+  "ri summaries reject illegal range (#139):",
+  {
+    r <- ri(3L, 7L, 10L)
+    fun <- match.fun(fn)
+    expect_error(fun(r, range = c(0L, 5L)), "illegal range", fixed = TRUE)
+    expect_error(fun(r, range = c(1L, 11L)), "illegal range", fixed = TRUE)
+    expect_error(fun(r, range = c(5L, 2L)), "illegal range", fixed = TRUE)
+    expect_error(fun(r, range = c(NA_integer_, 5L)), "illegal range", fixed = TRUE)
+    expect_error(fun(r, range = c(1L, NA_integer_)), "illegal range", fixed = TRUE)
+  },
+  fn = c("all", "any", "sum", "min", "max", "range", "summary")
+)
+
+test_that("ri summaries handle range with NA maxindex and large ranges (#139)", {
+  r_na <- ri(3L, 7L)
+  expect_false(all(r_na))
+  expect_identical(all(ri(1L, 5L)), NA)
+  expect_true(all(r_na, range = c(4L, 6L)))
+  expect_false(all(r_na, range = c(1L, 10L)))
+  expect_identical(sum(r_na, range = c(5L, 10L)), 3L)
+  expect_identical(sum(r_na, range = c(8L, 10L)), 0L)
+  expect_identical(min(r_na, range = c(5L, 10L)), 5L)
+  expect_identical(min(r_na, range = c(8L, 10L)), NA_integer_)
+  expect_identical(max(r_na, range = c(1L, 5L)), 5L)
+  expect_identical(max(r_na, range = c(8L, 10L)), NA_integer_)
+  expect_identical(range(r_na, range = c(5L, 10L)), c(5L, 7L))
+  expect_identical(range(r_na, range = c(8L, 10L)), c(NA_integer_, NA_integer_))
+  expect_identical(
+    summary(r_na),
+    c(`FALSE` = NA_integer_, `TRUE` = 5L, Min. = 3L, Max. = 7L)
+  )
+  expect_identical(
+    summary(r_na, range = c(1L, 10L)),
+    c(`FALSE` = 5L, `TRUE` = 5L, Min. = 3L, Max. = 7L)
+  )
+  expect_identical(
+    summary(r_na, range = c(8L, 10L)),
+    c(`FALSE` = 3L, `TRUE` = 0L, Min. = NA_integer_, Max. = NA_integer_)
+  )
+  expect_error(sum(r_na, range = c(5L, 2L)), "illegal range", fixed = TRUE)
+
+  # Large range near .Machine$integer.max does not overflow or allocate
+  imax <- .Machine$integer.max
+  r_big <- ri(10L, imax - 5L, imax)
+  expect_identical(sum(r_big, range = c(1L, imax)), imax - 14L)
+  expect_identical(
+    summary(r_big, range = c(1L, imax)),
+    c(`FALSE` = 14L, `TRUE` = imax - 14L, Min. = 10L, Max. = imax - 5L)
+  )
+})
 
 test_that("any.ri() checks overlap with range and returns TRUE when maxindex is NA (#113)", {
   expect_true(any(ri(3L, 7L, 10L)))

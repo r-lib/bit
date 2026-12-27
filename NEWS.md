@@ -8,6 +8,8 @@
 
 1. Character vector support is restored to `still.identical()`.
 
+1. `sum()`, `min()`, `max()`, `range()`, and `summary()` on `ri` objects now accept the `range` argument (matching `all()`, `any()`, and other boolean vector types), #139.
+
 ## BUG FIXES
 
 1. Avoid some 0-length accesses in coercions to/from bit, #44.
