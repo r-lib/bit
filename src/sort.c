@@ -14,10 +14,18 @@
 
 #include "sort.h"
 
-static inline int rand_index(int n) {
-  int r;
-  while ((r = (int) (unif_rand() * n)) >= n);
-  return r;
+// SplitMix64 (Steele et al., 2014): deterministic local PRNG for quicksort
+// pivot selection so sorting never reads or mutates R's global .Random.seed.
+static const uint64_t SPLITMIX64_GAMMA = UINT64_C(0x9e3779b97f4a7c15);
+static const uint64_t SPLITMIX64_MIX1  = UINT64_C(0xbf58476d1ce4e5b9);
+static const uint64_t SPLITMIX64_MIX2  = UINT64_C(0x94d049bb133111eb);
+
+static inline int rand_index(uint64_t *state, int n) {
+  uint64_t z = (*state += SPLITMIX64_GAMMA);
+  z = (z ^ (z >> 30)) * SPLITMIX64_MIX1;
+  z = (z ^ (z >> 27)) * SPLITMIX64_MIX2;
+  z ^= z >> 31;
+  return (int) (((z >> 32) * (uint64_t) n) >> 32);
 }
 
 static inline void exch_int(int *a, int *b) {
@@ -44,12 +52,12 @@ static void int_insertionsort(int *x, int l, int r) {
   }
 }
 
-static void int_quicksort2(int *x, int l, int r) {
+static void int_quicksort2(int *x, int l, int r, uint64_t *rng_state) {
   if (r - l < INSERTIONSORT_LIMIT) {
     int_insertionsort(x, l, r);
     return;
   }
-  int i = l + rand_index(r - l + 1);
+  int i = l + rand_index(rng_state, r - l + 1);
   int v = x[i];
   exch_int(&x[i], &x[r]); // pivot now in v and x[r]
   i = l - 1;
@@ -65,16 +73,16 @@ static void int_quicksort2(int *x, int l, int r) {
     exch_int(&x[i], &x[j]);
   }
   exch_int(&x[i], &x[r]);
-  int_quicksort2(x, l, i - 1);
-  int_quicksort2(x, i + 1, r);
+  int_quicksort2(x, l, i - 1, rng_state);
+  int_quicksort2(x, i + 1, r, rng_state);
 }
 
-void int_quicksort3(int *x, int l, int r) {
+static void int_quicksort3_impl(int *x, int l, int r, uint64_t *rng_state) {
   if (r - l < INSERTIONSORT_LIMIT) {
     int_insertionsort(x, l, r);
     return;
   }
-  int i = l + rand_index(r - l + 1);
+  int i = l + rand_index(rng_state, r - l + 1);
   int v = x[i];
   exch_int(&x[i], &x[r]); // pivot now in v and x[r]
   int p = l - 1;
@@ -106,8 +114,13 @@ void int_quicksort3(int *x, int l, int r) {
     exch_int(&x[k], &x[j]);
   for (int k = r - 1; k > q; k--, i++)
     exch_int(&x[i], &x[k]);
-  int_quicksort3(x, l, j);
-  int_quicksort3(x, i, r);
+  int_quicksort3_impl(x, l, j, rng_state);
+  int_quicksort3_impl(x, i, r, rng_state);
+}
+
+void int_quicksort3(int *x, int l, int r) {
+  uint64_t rng_state = 0;
+  int_quicksort3_impl(x, l, r, &rng_state);
 }
 
 static void int_countsort(int *x, int *count, int offset, int nrange, int l, int r) {
@@ -157,13 +170,12 @@ SEXP R_int_quicksort2(SEXP x_, SEXP range_, SEXP na_last_) {
   int n = LENGTH(x_);
   const int *range = INTEGER_RO(range_);
   int na_last = asLogical(na_last_);
-  GetRNGstate();
+  uint64_t rng_state = 0;
   if (na_last == FALSE) {
-    int_quicksort2(x, range[2], n - 1);
+    int_quicksort2(x, range[2], n - 1, &rng_state);
   } else {
-    int_quicksort2(x, 0, n - range[2] - 1);
+    int_quicksort2(x, 0, n - range[2] - 1, &rng_state);
   }
-  PutRNGstate();
   return x_;
 }
 
@@ -172,12 +184,10 @@ SEXP R_int_quicksort3(SEXP x_, SEXP range_, SEXP na_last_) {
   int n = LENGTH(x_);
   const int *range = INTEGER_RO(range_);
   int na_last = asLogical(na_last_);
-  GetRNGstate();
   if (na_last == FALSE) {
     int_quicksort3(x, range[2], n - 1);
   } else {
     int_quicksort3(x, 0, n - range[2] - 1);
   }
-  PutRNGstate();
   return x_;
 }

@@ -2363,7 +2363,6 @@ SEXP R_bit_sort(SEXP b_, SEXP i_, SEXP range_, SEXP na_last_, SEXP depth_){
   int *y = INTEGER(y_);
   int *z;
   int ii;
-  GetRNGstate();
   if (na_last==FALSE){
     // NAs at beginning
     //for(ii=ni-1;ii>=r[2]; ii--)
@@ -2380,7 +2379,6 @@ SEXP R_bit_sort(SEXP b_, SEXP i_, SEXP range_, SEXP na_last_, SEXP depth_){
     for(ii=ni-r[2]; ii<ni; ii++)
       z[ii] = NA_INTEGER;
   }
-  PutRNGstate();
   UNPROTECT(1);
   if (z==i){
     return i_;

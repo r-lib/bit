@@ -397,6 +397,9 @@ patrick::with_parameters_test_that(
   "sparse bit_sort() matches sort() and does not mutate .Random.seed:",
   {
     withr::local_preserve_seed()
+    if (!exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) {
+      invisible(runif(1L))
+    }
     imax <- .Machine$integer.max
     sparse_cases <- list(
       small_sparse = c(200L, 1L, 100L, 50L, 100L, NA_integer_, NA_integer_),
@@ -848,3 +851,65 @@ patrick::with_parameters_test_that(
     "bit_sort_unique", "bit_unique", "bit_duplicated", "bit_anyDuplicated", "bit_sumDuplicated"
   )
 )
+
+patrick::with_parameters_test_that(
+  "deterministic integer sorting functions do not mutate .Random.seed (#132):",
+  {
+    withr::local_preserve_seed()
+    if (!exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) {
+      invisible(runif(1L))
+    }
+    x_dup <- c(NA_integer_, rep(50:1, 3L), NA_integer_)
+    x_sparse_dup <- c(NA_integer_, rep(50:1 * 10000L, 3L), NA_integer_)
+    x_uniq <- c(NA_integer_, 100:1 * 10000L)
+    # Wide moderate-density input (nr > 65536, 0.03125 <= d <= 0.25) with > 32 duplicates
+    # so bit_sort() takes the C_R_bit_sort + int_quicksort3 path.
+    x_mid <- c(NA_integer_, 1L, 70000L, rep(2000:1, 2L), NA_integer_)
+
+    seed_before <- .Random.seed
+    res <- switch(fn,
+      quicksort2 = quicksort2(x_dup, na.last = na.last),
+      quicksort3 = quicksort3(x_dup, na.last = na.last),
+      bitsort = bitsort(x_dup, na.last = na.last),
+      bit_sort = bit_sort(x_mid, na.last = na.last),
+      bit_sort_unique_dup = bit_sort_unique(x_sparse_dup, na.last = na.last, has.dup = TRUE),
+      bit_sort_unique_nodup = bit_sort_unique(x_uniq, na.last = na.last, has.dup = FALSE)
+    )
+    expected <- switch(fn,
+      quicksort2 = sort(x_dup, na.last = na.last),
+      quicksort3 = sort(x_dup, na.last = na.last),
+      bitsort = sort(x_dup, na.last = na.last),
+      bit_sort = sort(x_mid, na.last = na.last),
+      bit_sort_unique_dup = sort(unique(x_sparse_dup), na.last = na.last),
+      bit_sort_unique_nodup = sort(unique(x_uniq), na.last = na.last)
+    )
+    expect_identical(.Random.seed, seed_before)
+    expect_identical(res, expected)
+  },
+  .cases = expand.grid(
+    fn = c(
+      "quicksort2", "quicksort3", "bitsort", "bit_sort",
+      "bit_sort_unique_dup", "bit_sort_unique_nodup"
+    ),
+    na.last = c(NA, FALSE, TRUE),
+    stringsAsFactors = FALSE
+  )
+)
+
+test_that("bit_rangediff() sparse path and absent .Random.seed do not touch RNG (#132)", {
+  withr::local_preserve_seed()
+  if (!exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) {
+    invisible(runif(1L))
+  }
+  y <- 100:1 * 2L
+  seed_before <- .Random.seed
+  expect_identical(bit_rangediff(c(1L, 20000L), y), setdiff(1:20000, y))
+  expect_identical(.Random.seed, seed_before)
+
+  # Also verify sorting does not create .Random.seed when none exists yet
+  rm(".Random.seed", envir = .GlobalEnv)
+  expect_identical(quicksort2(100:1), 1:100)
+  expect_identical(quicksort3(rep(50:1, 3L)), sort(rep(50:1, 3L)))
+  expect_identical(bitsort(rep(50:1, 3L)), sort(rep(50:1, 3L)))
+  expect_false(exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE))
+})
