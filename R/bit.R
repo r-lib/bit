@@ -1897,11 +1897,8 @@ xor.booltype <- function(x, y) {
 #'
 #' Fast aggregation functions for [booltype()] vectors, namely [all()], [any()],
 #'   [anyNA()], [min()], [max()], [range()], [sum()] and [summary()].
-# TODO(#139): simplify once summary.bitwhich() (#134), summary.which(), and *.ri() support range=
-#' Most boolean summaries (except `anyNA`, because the generic does not allow it) have an
-#'   optional `range` argument to restrict the range of evaluation for `bit`, `bitwhich`,
-#'   and `which` objects; note that `summary.bitwhich` and `summary.which` ignore `range`,
-#'   and `sum.ri`, `min.ri`, `max.ri`, `range.ri`, and `summary.ri` do not accept `range`.
+#' All boolean summaries except `anyNA` (whose generic does not accept `range`) have an
+#'   optional `range` argument to restrict the range of evaluation.
 #' Note that the boolean summaries have meaning and return values differing from logical
 #'   aggregation functions: they treat `NA` as `FALSE`, `min`, `max` and `range` give the
 #'   minimum and maximum positions of `TRUE`, `summary` returns counts of `FALSE`,  `TRUE`
@@ -3000,10 +2997,10 @@ length.ri <- function(x) x[[3]]
 #' @export
 all.ri <- function(x, range=NULL, ...) {
   if (is.null(range)) {
-    range[[1]] <- 1L
-    range[[2]] <- x[[3]]
+    return(x[[1L]] == 1L && x[[2L]] == x[[3L]])
   }
-  x[[1]] <= range[[1]] && x[[2]] >= range[[2]]
+  range <- bit_range(range, x[[3L]])
+  x[[1L]] <= range[[1L]] && x[[2L]] >= range[[2L]]
 }
 
 #' @rdname Summaries
@@ -3011,7 +3008,8 @@ all.ri <- function(x, range=NULL, ...) {
 any.ri <- function(x, range=NULL, ...) {
   if (is.null(range))
     return(TRUE)
-  x[[1]] <= range[[2]] && x[[2]] >= range[[1]]
+  range <- bit_range(range, x[[3L]])
+  x[[1L]] <= range[[2L]] && x[[2L]] >= range[[1L]]
 }
 
 #' @rdname Summaries
@@ -3020,43 +3018,60 @@ anyNA.ri <- function(x, recursive = FALSE) FALSE
 
 #' @rdname Summaries
 #' @export
-sum.ri <- function(x, ...) {
-  if (any(names(match.call(expand.dots = TRUE)) == "range") && !is.null(list(...)$range))
-    stop("parameter 'range' allowed only for 'bit' but not for 'ri'")
-  x[[2]] - x[[1]] + 1L
+sum.ri <- function(x, range=NULL, ...) {
+  if (is.null(range))
+    return(x[[2L]] - x[[1L]] + 1L)
+  range <- bit_range(range, x[[3L]])
+  lo <- max(x[[1L]], range[[1L]])
+  hi <- min(x[[2L]], range[[2L]])
+  if (lo > hi) 0L else hi - lo + 1L
 }
 
 #' @rdname Summaries
 #' @export
-min.ri <- function(x, ...) {
-  if (any(names(match.call(expand.dots = TRUE)) == "range") && !is.null(list(...)$range))
-    stop("parameter 'range' allowed only for 'bit' but not for 'ri'")
-  x[[1]]
+min.ri <- function(x, range=NULL, ...) {
+  if (is.null(range))
+    return(x[[1L]])
+  range <- bit_range(range, x[[3L]])
+  lo <- max(x[[1L]], range[[1L]])
+  if (lo > min(x[[2L]], range[[2L]])) NA_integer_ else lo
 }
 
 #' @rdname Summaries
 #' @export
-max.ri <- function(x, ...) {
-  if (any(names(match.call(expand.dots = TRUE)) == "range") && !is.null(list(...)$range))
-    stop("parameter 'range' allowed only for 'bit' but not for 'ri'")
-  x[[2]]
+max.ri <- function(x, range=NULL, ...) {
+  if (is.null(range))
+    return(x[[2L]])
+  range <- bit_range(range, x[[3L]])
+  hi <- min(x[[2L]], range[[2L]])
+  if (hi < max(x[[1L]], range[[1L]])) NA_integer_ else hi
 }
 
 #' @rdname Summaries
 #' @export
-range.ri <- function(x, ...) {
-  if (any(names(match.call(expand.dots = TRUE)) == "range") && !is.null(list(...)$range))
-    stop("parameter 'range' allowed only for 'bit' but not for 'ri'")
-  x[1:2]
+range.ri <- function(x, range=NULL, ...) {
+  if (is.null(range))
+    return(x[1:2])
+  range <- bit_range(range, x[[3L]])
+  lo <- max(x[[1L]], range[[1L]])
+  hi <- min(x[[2L]], range[[2L]])
+  if (lo > hi) c(NA_integer_, NA_integer_) else c(lo, hi)
 }
 
 #' @rdname Summaries
 #' @export
-summary.ri <- function(object, ...) {
-  if (any(names(match.call(expand.dots = TRUE)) == "range") && !is.null(list(...)$range))
-    stop("parameter 'range' allowed only for 'bit' but not for 'ri'")
-  s <- object[[2]] - object[[1]] + 1L
-  c(`FALSE` = object[[3]] - s, `TRUE` = s, Min. = object[[1]], Max. = object[[2]])
+summary.ri <- function(object, range=NULL, ...) {
+  if (is.null(range)) {
+    n <- object[[3L]]
+    r <- object[1:2]
+    s <- r[[2L]] - r[[1L]] + 1L
+  } else {
+    range <- bit_range(range, object[[3L]])
+    n <- range[[2L]] - range[[1L]] + 1L
+    r <- range.ri(object, range=range)
+    s <- if (is.na(r[[1L]])) 0L else r[[2L]] - r[[1L]] + 1L
+  }
+  c(`FALSE` = n - s, `TRUE` = s, Min. = r[[1L]], Max. = r[[2L]])
 }
 
 # this version without vmode() will be overwritte by the version in package ff

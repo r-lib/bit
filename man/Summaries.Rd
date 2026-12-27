@@ -114,15 +114,15 @@
 
 \method{anyNA}{ri}(x, recursive = FALSE)
 
-\method{sum}{ri}(x, ...)
+\method{sum}{ri}(x, range = NULL, ...)
 
-\method{min}{ri}(x, ...)
+\method{min}{ri}(x, range = NULL, ...)
 
-\method{max}{ri}(x, ...)
+\method{max}{ri}(x, range = NULL, ...)
 
-\method{range}{ri}(x, ...)
+\method{range}{ri}(x, range = NULL, ...)
 
-\method{summary}{ri}(object, ...)
+\method{summary}{ri}(object, range = NULL, ...)
 }
 \arguments{
 \item{x}{an object of class \code{bit}, \code{bitwhich}, \code{which}, \code{ri}, or \code{booltype} (or any
@@ -153,10 +153,8 @@ range restriction for chunked processing}
 \description{
 Fast aggregation functions for \code{\link[=booltype]{booltype()}} vectors, namely \code{\link[=all]{all()}}, \code{\link[=any]{any()}},
 \code{\link[=anyNA]{anyNA()}}, \code{\link[=min]{min()}}, \code{\link[=max]{max()}}, \code{\link[=range]{range()}}, \code{\link[=sum]{sum()}} and \code{\link[=summary]{summary()}}.
-Most boolean summaries (except \code{anyNA}, because the generic does not allow it) have an
-optional \code{range} argument to restrict the range of evaluation for \code{bit}, \code{bitwhich},
-and \code{which} objects; note that \code{summary.bitwhich} and \code{summary.which} ignore \code{range},
-and \code{sum.ri}, \code{min.ri}, \code{max.ri}, \code{range.ri}, and \code{summary.ri} do not accept \code{range}.
+All boolean summaries except \code{anyNA} (whose generic does not accept \code{range}) have an
+optional \code{range} argument to restrict the range of evaluation.
 Note that the boolean summaries have meaning and return values differing from logical
 aggregation functions: they treat \code{NA} as \code{FALSE}, \code{min}, \code{max} and \code{range} give the
 minimum and maximum positions of \code{TRUE}, \code{summary} returns counts of \code{FALSE},  \code{TRUE}
