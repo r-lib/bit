@@ -141,6 +141,10 @@ as.which <- function(x, ...) UseMethod("as.which")
 
 #' Coerce to ri
 #'
+#' Coerce a boolean vector to an [ri()] range index spanning from the first to
+#' the last `TRUE` element. Because an [ri()] object must select at least one
+#' element, coercing an empty or all-`FALSE` object raises an error.
+#'
 #' @param x object to coerce
 #' @param ... further arguments
 #'

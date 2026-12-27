@@ -532,8 +532,10 @@ as.ri.ri <- function(x, ...) x
 #' @export
 as.ri.default <- function(x, ...) {
   r <- range.booltype(x)
+  if (is.na(r[[1L]]))
+    stop("cannot coerce to ri from object with no TRUE elements")
   n <- maxindex(x)
-  ri(r[[1]], r[[2]], n)
+  ri(r[[1L]], r[[2L]], n)
 }
 
 #' @describeIn maxindex default method for `maxindex`
@@ -2971,6 +2973,8 @@ ri <- function(from, to=NULL, maxindex=NA) {
   }
   if (length(x) != 3)
     stop("range must have exactly three elements")
+  if (is.na(x[[1L]]) || is.na(x[[2L]]))
+    stop("lower and upper bound must not be NA")
   if (x[[1]] < 1L)
     stop("range must at least select one element")
   if (x[[1]] > x[[2]])

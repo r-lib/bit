@@ -104,6 +104,8 @@
 
 1. `rev()` on `bit` vectors returns correct results when the length is a multiple of 32 (`>= 64`) and is substantially faster, #97.
 
+1. `as.ri()` now raises a clear error on empty or all-`FALSE` inputs (and `ri()` rejects `NA` bounds) instead of failing with `missing value where TRUE/FALSE needed`, #138.
+
 ## NOTES
 
 1. Minimum R version dependency has been bumped to `R (>= 3.6.0)` (matching {bit64}).

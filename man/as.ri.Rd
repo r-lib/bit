@@ -21,7 +21,9 @@ as.ri(x, ...)
 an \code{\link[=ri]{ri()}} object
 }
 \description{
-Coerce to ri
+Coerce a boolean vector to an \code{\link[=ri]{ri()}} range index spanning from the first to
+the last \code{TRUE} element. Because an \code{\link[=ri]{ri()}} object must select at least one
+element, coercing an empty or all-\code{FALSE} object raises an error.
 }
 \section{Methods (by class)}{
 \itemize{
